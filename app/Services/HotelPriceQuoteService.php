@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\HotelPrebook;
 use App\Models\HotelPriceQuote;
+use App\Models\TboHotel;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -12,7 +13,10 @@ class HotelPriceQuoteService
 {
     private const QUOTE_RETENTION_DAYS = 30;
 
-    public function __construct(private readonly CurrencyConversionService $currencyConversionService) {}
+    public function __construct(
+        private readonly CurrencyConversionService $currencyConversionService,
+        private readonly HotelMarginService $hotelMarginService,
+    ) {}
 
     public function create(
         HotelPrebook $prebook,
@@ -25,13 +29,36 @@ class HotelPriceQuoteService
             $providerMoney['amount'],
             $providerMoney['currency'],
         );
+
+        // Margin is calculated in AED on the TBO cost; TBO itself always receives provider_amount.
+        $session = $prebook->searchSession;
+        $context = $this->hotelMarginService->contextFor(
+            (string) $prebook->hotel_code,
+            TboHotel::where('hotel_code', $prebook->hotel_code)->first(),
+            $session,
+        );
+        $stay = $this->hotelMarginService->stayShape($session);
+        $margin = $this->hotelMarginService->apply(
+            $providerAedMoney['amount'],
+            $this->hotelMarginService->resolveRule($context),
+            $stay,
+            $context,
+        );
+        $sellingAedMoney = $this->currencyConversionService->makeMoney($margin['amount_after'], 'AED');
+        $adjustments = $margin['snapshot'] ? [$margin['snapshot']] : [];
+
+        $expectedAed = bcadd($providerAedMoney['amount'], $margin['signed_amount'], 8);
+        if (bccomp($expectedAed, $sellingAedMoney['amount'], 2) !== 0) {
+            throw new \UnexpectedValueException('Hotel quote does not reconcile with its margin adjustment.');
+        }
+
         $sellingMoney = $this->currencyConversionService->convertMoney(
-            $providerMoney['amount'],
-            $providerMoney['currency'],
+            $sellingAedMoney['amount'],
+            'AED',
             $sellingCurrency,
         );
 
-        return DB::transaction(function () use ($prebook, $providerMoney, $providerAedMoney, $sellingMoney) {
+        return DB::transaction(function () use ($prebook, $providerMoney, $providerAedMoney, $sellingMoney, $sellingAedMoney, $adjustments) {
             $quote = HotelPriceQuote::firstOrNew([
                 'hotel_prebook_id' => $prebook->id,
             ]);
@@ -44,12 +71,11 @@ class HotelPriceQuoteService
                 'provider_currency' => $providerMoney['currency'],
                 'provider_rate_to_aed' => $this->currencyConversionService->rateToBase($providerMoney['currency']),
                 'provider_aed_amount' => $providerAedMoney['amount'],
-                // There is no hotel markup rule yet. Selling is therefore the locked converted provider fare.
                 'selling_amount' => $sellingMoney['amount'],
                 'selling_currency' => $sellingMoney['currency'],
                 'selling_rate_to_aed' => $this->currencyConversionService->rateToBase($sellingMoney['currency']),
-                'aed_amount' => $providerAedMoney['amount'],
-                'adjustments_snapshot' => [],
+                'aed_amount' => $sellingAedMoney['amount'],
+                'adjustments_snapshot' => $adjustments,
                 'expires_at' => $prebook->expires_at,
                 'retain_until' => now()->addDays(self::QUOTE_RETENTION_DAYS),
             ]);

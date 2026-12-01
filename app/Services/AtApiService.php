@@ -350,7 +350,7 @@ class AtApiService
                 "IsLCCSearch" => $params['is_lcc_search'] ?? true,
                 "IsNDCSearch" => $params['is_ndc_search'] ?? true,
                 'Refundable' => $params['refundable'] ?? '',
-                // 'IsExtendedSearch' => $params['is_extended_search'] ?? false,
+                'IsExtendedSearch' => $params['is_extended_search'] ?? false,
             ],
         ];
 

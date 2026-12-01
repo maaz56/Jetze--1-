@@ -128,7 +128,19 @@ onMounted(loadBooking);
             <div><dt class="text-gray-500">Check-in</dt><dd class="mt-1 font-medium">{{ booking.check_in || "—" }}</dd></div>
             <div><dt class="text-gray-500">Check-out</dt><dd class="mt-1 font-medium">{{ booking.check_out || "—" }}</dd></div>
             <div><dt class="text-gray-500">Final total</dt><dd class="mt-1 text-base font-semibold">{{ formatMoney(booking.price_snapshot?.selling_money || { amount: booking.total_fare, currency: booking.currency }) }}</dd></div>
-            <div><dt class="text-gray-500">Provider fare</dt><dd class="mt-1 font-medium">{{ formatMoney(booking.price_snapshot?.provider_money || { amount: booking.total_fare, currency: booking.currency }) }}</dd></div>
+            <div><dt class="text-gray-500">Provider fare (cost)</dt><dd class="mt-1 font-medium">{{ formatMoney(booking.price_snapshot?.provider_money || { amount: booking.provider_total_fare, currency: booking.provider_currency }) }}</dd></div>
+            <div><dt class="text-gray-500">Provider fare in AED</dt><dd class="mt-1 font-medium">{{ formatMoney(booking.price_snapshot?.provider_base_money) }}</dd></div>
+            <div>
+              <dt class="text-gray-500">Margin</dt>
+              <dd class="mt-1 font-medium">
+                {{ formatMoney(booking.price_snapshot?.margin_money) }}
+                <span v-if="booking.price_snapshot?.adjustments?.[0]" class="block text-xs font-normal text-gray-500">
+                  {{ booking.price_snapshot.adjustments[0].rule_title }}
+                  ({{ booking.price_snapshot.adjustments[0].calculation_type === 'percentage' ? `${booking.price_snapshot.adjustments[0].configured_value}%` : `AED ${booking.price_snapshot.adjustments[0].configured_value} ${String(booking.price_snapshot.adjustments[0].amount_basis || '').replace(/_/g, ' ')}` }})
+                </span>
+                <span v-else class="block text-xs font-normal text-gray-500">No margin rule applied</span>
+              </dd>
+            </div>
           </dl>
         </article>
       </div>

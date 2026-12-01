@@ -143,6 +143,24 @@ export default {
         });
     },
 
+    getHotelMargins() {
+        return apiClient.get("/admin/hotels/margins");
+    },
+
+    getHotelMargin(id) {
+        return apiClient.get(`/admin/hotels/margins/${id}`);
+    },
+
+    saveHotelMargin(payload, id = null) {
+        return id
+            ? apiClient.put(`/admin/hotels/margins/${id}`, payload)
+            : apiClient.post("/admin/hotels/margins", payload);
+    },
+
+    deleteHotelMargin(id) {
+        return apiClient.delete(`/admin/hotels/margins/${id}`);
+    },
+
     getHotelSuggestions(params) {
         return apiClient.get("/hotels/suggestions", {
             params: params,

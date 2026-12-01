@@ -385,6 +385,12 @@ const menuSections = [
         icon: LandmarkIcon,
         permission: ["airlines_view"],
       },
+      {
+        name: "Hotel Margins",
+        to: { name: "HotelMargins" },
+        icon: LandmarkIcon,
+        permission: ["manage-bookings"],
+      },
     ],
   },
   {
@@ -530,6 +536,7 @@ function isItemActive(item) {
     Staff: ["Staff", "NewStaff", "UpdateStaff"],
     Promotions: ["Promotions", "NewPromotion", "UpdatePromotion"],
     SegmentMargins: ["SegmentMargins", "NewSegmentMargin", "UpdateSegmentMargin"],
+    HotelMargins: ["HotelMargins", "NewHotelMargin", "EditHotelMargin"],
     Customers: ["Customers", "CustomerDetails", "UpdateCustomer"],
   };
   return relatedRoutes[item.to.name]?.includes(route.name) ?? false;

@@ -26,6 +26,7 @@ use App\Http\Controllers\Api\GroupTicketController;
 use App\Http\Controllers\Api\HolidayPackageController;
 use App\Http\Controllers\Api\HotDealController;
 use App\Http\Controllers\Api\HotelController;
+use App\Http\Controllers\Api\HotelMarginController;
 use App\Http\Controllers\Api\HotelNomodCheckoutController;
 use App\Http\Controllers\Api\HotelTabbyCheckoutController;
 use App\Http\Controllers\Api\ModifyRequestController;
@@ -97,6 +98,12 @@ Route::prefix('admin/hotels')->middleware('auth:sanctum')->group(function () {
     Route::get('bookings/{bookingUuid}', [HotelController::class, 'adminShowBooking'])->whereUuid('bookingUuid');
     Route::post('bookings/{bookingUuid}/details', [HotelController::class, 'adminRefreshBookingDetails'])->whereUuid('bookingUuid');
     Route::post('bookings/{bookingUuid}/cancel', [HotelController::class, 'adminCancelBooking'])->whereUuid('bookingUuid');
+
+    Route::get('margins', [HotelMarginController::class, 'index']);
+    Route::post('margins', [HotelMarginController::class, 'store']);
+    Route::get('margins/{id}', [HotelMarginController::class, 'show'])->whereNumber('id');
+    Route::put('margins/{id}', [HotelMarginController::class, 'update'])->whereNumber('id');
+    Route::delete('margins/{id}', [HotelMarginController::class, 'destroy'])->whereNumber('id');
 });
 
 // full CRUD

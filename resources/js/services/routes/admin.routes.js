@@ -223,6 +223,25 @@ export const adminRoutes = [
                 meta: { permission: 'view-bookings' },
             },
             {
+                path: "hotel-margins",
+                name: "HotelMargins",
+                component: () => import("@/pages/admin/HotelMargins.vue"),
+                meta: { permission: 'manage-bookings' },
+            },
+            {
+                path: "hotel-margins/new",
+                name: "NewHotelMargin",
+                component: () => import("@/pages/admin/HotelMarginForm.vue"),
+                meta: { permission: 'manage-bookings' },
+            },
+            {
+                path: "hotel-margins/:id/edit",
+                name: "EditHotelMargin",
+                component: () => import("@/pages/admin/HotelMarginForm.vue"),
+                props: true,
+                meta: { permission: 'manage-bookings' },
+            },
+            {
                 path: "hotel-bookings/:bookingId",
                 name: "AdminHotelBookingDetails",
                 component: () => import("@/pages/admin/HotelBookingDetails.vue"),

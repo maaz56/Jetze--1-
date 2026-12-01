@@ -16,6 +16,7 @@ use App\Services\TabbyService;
 use App\Services\TboHotelService;
 use App\Services\CurrencyConversionService;
 use App\Services\HotelPriceQuoteService;
+use App\Services\HotelMarginService;
 use App\Services\HotelBookingPricingService;
 use App\Services\AgentWalletBalanceService;
 use Carbon\Carbon;
@@ -46,11 +47,15 @@ class HotelController extends Controller
         protected HotelPriceQuoteService $hotelPriceQuoteService,
         protected HotelBookingPricingService $hotelBookingPricingService,
         protected AgentWalletBalanceService $agentWalletBalanceService,
+        protected HotelMarginService $hotelMarginService,
     ) {}
 
     public function suggestions(Request $request): JsonResponse
     {
         $query = trim((string) $request->query('q', ''));
+        // Optional filter, e.g. types=city,country (the margin form does not need hotels).
+        $types = array_filter(array_map('trim', explode(',', (string) $request->query('types', ''))));
+        $wants = fn (string $type): bool => $types === [] || in_array($type, $types, true);
 
         if (mb_strlen($query) < 2) {
             $cities = TboHotelCity::with('country')
@@ -68,7 +73,7 @@ class HotelController extends Controller
 
         $likeQuery = '%'.$query.'%';
 
-        $cities = TboHotelCity::with('country')
+        $cities = ! $wants('city') ? collect() : TboHotelCity::with('country')
             ->where(function ($builder) use ($likeQuery, $query) {
                 $builder->where('name', 'like', $likeQuery)
                     ->orWhere('city_code', $query);
@@ -77,7 +82,7 @@ class HotelController extends Controller
             ->get()
             ->map(fn (TboHotelCity $city) => $this->citySuggestion($city));
 
-        $hotels = TboHotel::query()
+        $hotels = ! $wants('hotel') ? collect() : TboHotel::query()
             ->where(function ($builder) use ($likeQuery, $query) {
                 $builder->where('hotel_name', 'like', $likeQuery)
                     ->orWhere('city_name', 'like', $likeQuery)
@@ -91,7 +96,7 @@ class HotelController extends Controller
             ->get()
             ->map(fn (TboHotel $hotel) => $this->hotelSuggestion($hotel));
 
-        $countries = TboHotelCountry::query()
+        $countries = ! $wants('country') ? collect() : TboHotelCountry::query()
             ->where(function ($builder) use ($likeQuery, $query) {
                 $builder->where('name', 'like', $likeQuery)
                     ->orWhere('code', strtoupper($query));
@@ -249,7 +254,7 @@ class HotelController extends Controller
 
         $statusCode = (int) data_get($tboResponse, 'Status.Code', 500);
         $hotels = $statusCode === 200
-            ? $this->normalizeSearchResults($tboResponse, $displayCurrency)
+            ? $this->normalizeSearchResults($tboResponse, $displayCurrency, $session)
             : collect();
 
         return response()->json([
@@ -396,7 +401,7 @@ class HotelController extends Controller
             $displayCurrency = $this->currencyCodeForRequest($request, $validated['currency_code'] ?? null);
             $normalizedHotels = $this->normalizeSearchResults([
                 'HotelResult' => $newHotelResults->all(),
-            ], $displayCurrency);
+            ], $displayCurrency, $session);
 
             Log::info('TBO Hotel Progressive Search Wave Completed', [
                 'search_session_id' => $session->uuid,
@@ -638,7 +643,7 @@ class HotelController extends Controller
             $this->storeDetailedSearchHotel($session, $detailedHotel);
         }
 
-        $searchHotel = $this->normalizeSearchResults($tboResponse, $displayCurrency)
+        $searchHotel = $this->normalizeSearchResults($tboResponse, $displayCurrency, $session)
             ->first(fn (array $hotel) => $hotel['hotel_code'] === $hotelCode);
         $hotel = TboHotel::where('hotel_code', $hotelCode)->first();
 
@@ -1917,13 +1922,15 @@ class HotelController extends Controller
         ];
     }
 
-    protected function normalizeSearchResults(array $tboResponse, string $displayCurrency): Collection
+    protected function normalizeSearchResults(array $tboResponse, string $displayCurrency, ?HotelSearchSession $session = null): Collection
     {
         $results = collect($tboResponse['HotelResult'] ?? []);
         $hotelCodes = $results->pluck('HotelCode')->map(fn ($code) => (string) $code)->all();
         $staticHotels = TboHotel::whereIn('hotel_code', $hotelCodes)->get()->keyBy('hotel_code');
 
-        return $results->map(function (array $result) use ($staticHotels, $displayCurrency) {
+        $stay = $this->hotelMarginService->stayShape($session);
+
+        return $results->map(function (array $result) use ($staticHotels, $displayCurrency, $session, $stay) {
             $hotelCode = (string) ($result['HotelCode'] ?? '');
             $hotel = $staticHotels->get($hotelCode);
             $hotelImages = collect($hotel?->images ?? [])
@@ -1931,8 +1938,23 @@ class HotelController extends Controller
                 ->unique()
                 ->values();
             $providerCurrency = strtoupper((string) ($result['Currency'] ?? ''));
+            $marginContext = $this->hotelMarginService->contextFor($hotelCode, $hotel, $session);
             $rooms = collect($result['Rooms'] ?? [])
-                ->map(fn (array $room) => $this->normalizeRoom($room, $displayCurrency, $providerCurrency))
+                ->map(function (array $room) use ($displayCurrency, $providerCurrency, $marginContext, $stay) {
+                    $roomCurrency = strtoupper((string) ($room['Currency'] ?? $providerCurrency));
+                    $displayMoney = null;
+                    if (isset($room['TotalFare']) && preg_match('/^[A-Z]{3}$/', $roomCurrency)) {
+                        try {
+                            $displayMoney = $this->hotelMarginService->priceInCurrency(
+                                $room['TotalFare'], $roomCurrency, $displayCurrency, $marginContext, $stay,
+                            )['display'];
+                        } catch (ValidationException) {
+                            $displayMoney = null;
+                        }
+                    }
+
+                    return $this->normalizeRoom($room, $displayCurrency, $providerCurrency, ['display_money' => $displayMoney]);
+                })
                 ->values();
             $lowestFare = $rooms->pluck('total_fare')->filter(fn ($fare) => $fare !== null)->min();
             $lowestRoom = $rooms
@@ -1965,7 +1987,7 @@ class HotelController extends Controller
                 // images and exposes the rest on demand.
                 'images' => $hotelImages->all(),
                 'image_count' => $hotelImages->count(),
-                'currency' => $providerCurrency ?: null,
+                'currency' => $displayCurrency,
                 'lowest_total_fare' => $lowestFare,
                 'lowest_display_money' => $lowestRoom['display_money'] ?? null,
                 'lowest_room' => $lowestRoom,
@@ -2283,28 +2305,34 @@ class HotelController extends Controller
         return null;
     }
 
-    protected function normalizeRoom(array $room, string $displayCurrency, ?string $fallbackCurrency = null): array
+    protected function normalizeRoom(array $room, string $displayCurrency, ?string $fallbackCurrency = null, ?array $pricing = null): array
     {
         $currency = strtoupper((string) ($room['Currency'] ?? $fallbackCurrency ?? ''));
         $totalFare = isset($room['TotalFare']) ? (float) $room['TotalFare'] : null;
         $totalTax = isset($room['TotalTax']) ? (float) $room['TotalTax'] : null;
 
+        // Customer-facing rooms never carry the TBO net fare. When $pricing is given, the
+        // marked-up display money replaces every provider cost field.
+        $priced = $pricing !== null;
+        $displayMoney = $priced ? ($pricing['display_money'] ?? null) : $this->convertSearchMoney($totalFare, $currency, $displayCurrency);
+        $displayTaxMoney = $this->convertSearchMoney($totalTax, $currency, $displayCurrency);
+
         return [
             'name' => $room['Name'] ?? [],
-            'currency' => $currency ?: null,
+            'currency' => $priced ? ($displayMoney['currency'] ?? $displayCurrency) : ($currency ?: null),
             'room_id' => $this->normalizeRoomId(
                 $room['TBORoomID'] ?? null,
                 $room['RoomID'] ?? null,
             ),
             'booking_code' => $room['BookingCode'] ?? null,
             'inclusion' => $room['Inclusion'] ?? null,
-            'day_rates' => $room['DayRates'] ?? [],
-            'total_fare' => $totalFare,
-            'total_tax' => $totalTax,
-            'display_money' => $this->convertSearchMoney($totalFare, $currency, $displayCurrency),
-            'display_tax_money' => $this->convertSearchMoney($totalTax, $currency, $displayCurrency),
-            'extra_guest_charges' => isset($room['ExtraGuestCharges']) ? (float) $room['ExtraGuestCharges'] : null,
-            'recommended_selling_rate' => $room['RecommendedSellingRate'] ?? null,
+            'day_rates' => $priced ? [] : ($room['DayRates'] ?? []),
+            'total_fare' => $priced ? (isset($displayMoney['amount']) ? (float) $displayMoney['amount'] : null) : $totalFare,
+            'total_tax' => $priced ? (isset($displayTaxMoney['amount']) ? (float) $displayTaxMoney['amount'] : null) : $totalTax,
+            'display_money' => $displayMoney,
+            'display_tax_money' => $displayTaxMoney,
+            'extra_guest_charges' => $priced ? null : (isset($room['ExtraGuestCharges']) ? (float) $room['ExtraGuestCharges'] : null),
+            'recommended_selling_rate' => $priced ? null : ($room['RecommendedSellingRate'] ?? null),
             'room_promotion' => $room['RoomPromotion'] ?? [],
             'rate_conditions' => $room['RateConditions'] ?? [],
             'bedding_group' => $room['BeddingGroup'] ?? null,
@@ -2363,11 +2391,15 @@ class HotelController extends Controller
     {
         $room = $this->prebookProviderRoom($prebook);
         $hotel = TboHotel::where('hotel_code', $prebook->hotel_code)->first();
+        $quoteSelling = $prebook->priceQuote
+            ? ['amount' => $prebook->priceQuote->selling_amount, 'currency' => $prebook->priceQuote->selling_currency]
+            : null;
         $normalizedRoom = $this->normalizeRoom(
             $room,
             $prebook->priceQuote?->selling_currency ?? strtoupper((string) ($room['Currency'] ?? 'AED')),
+            null,
+            ['display_money' => $quoteSelling],
         );
-        $normalizedRoom['currency'] = $room['Currency'] ?? null;
         $searchSession = $prebook->searchSession;
 
         return [
@@ -2402,10 +2434,6 @@ class HotelController extends Controller
 
         return [
             'quote_id' => $quote->uuid,
-            'provider_money' => [
-                'amount' => $quote->provider_amount,
-                'currency' => $quote->provider_currency,
-            ],
             'base_money' => [
                 'amount' => $quote->aed_amount,
                 'currency' => 'AED',
@@ -2493,8 +2521,9 @@ class HotelController extends Controller
             'hotel_confirmation_number' => $booking->hotel_confirmation_number,
             'booking_reference_id' => $booking->booking_reference_id,
             'client_reference_id' => $booking->client_reference_id,
-            'currency' => $booking->currency,
-            'total_fare' => $booking->total_fare,
+            // The stored fare is TBO's net cost; customers see the locked selling price.
+            'currency' => $booking->priceSnapshot?->selling_currency ?? $booking->currency,
+            'total_fare' => $booking->priceSnapshot?->selling_amount ?? $booking->total_fare,
             'reservation_expires_at' => $reservationExpiresAt?->toIso8601String(),
             'remaining_seconds' => $reservationExpiresAt ? max(0, now()->diffInSeconds($reservationExpiresAt, false)) : 0,
             'price_snapshot' => $this->normalizeBookingPriceSnapshot($booking->priceSnapshot),
@@ -2525,18 +2554,30 @@ class HotelController extends Controller
         ];
     }
 
-    protected function normalizeBookingPriceSnapshot($snapshot): ?array
+    protected function normalizeBookingPriceSnapshot($snapshot, bool $includeCost = false): ?array
     {
         if (! $snapshot) {
             return null;
         }
 
-        return [
-            'quote_id' => $snapshot->quote_uuid,
+        $cost = $includeCost ? [
             'provider_money' => [
                 'amount' => $snapshot->provider_amount,
                 'currency' => $snapshot->provider_currency,
             ],
+            'provider_base_money' => [
+                'amount' => $snapshot->provider_aed_amount,
+                'currency' => 'AED',
+            ],
+            'margin_money' => [
+                'amount' => bcsub((string) $snapshot->aed_amount, (string) $snapshot->provider_aed_amount, 2),
+                'currency' => 'AED',
+            ],
+            'adjustments' => $snapshot->adjustments_snapshot ?? [],
+        ] : [];
+
+        return $cost + [
+            'quote_id' => $snapshot->quote_uuid,
             'base_money' => [
                 'amount' => $snapshot->aed_amount,
                 'currency' => 'AED',
@@ -2552,6 +2593,9 @@ class HotelController extends Controller
     {
         $booking->loadMissing('user');
         $data = $this->normalizeBooking($booking, $includeDetails);
+        $data['provider_currency'] = $booking->currency;
+        $data['provider_total_fare'] = $booking->total_fare;
+        $data['price_snapshot'] = $this->normalizeBookingPriceSnapshot($booking->priceSnapshot, true);
 
         $data['customer'] = $booking->user ? [
             'id' => $booking->user->id,
