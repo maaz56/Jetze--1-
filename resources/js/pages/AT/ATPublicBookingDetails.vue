@@ -412,6 +412,9 @@ async function fetchBookingDetails() {
     try {
         await store.dispatch(`flight/${FETCH_CUSTOMER_BOOKING_DETAILS}`, { bookingId: booking_id, bookingSource: route.query.booking_source });
         parsePnrResponse();
+        // A completed AT booking must always be refreshed from the supplier
+        // when this details page opens. The helper skips deferred/unpaid fares.
+        await fetchPnrDetails();
         // parseSooperResponse();
     } catch (err) {
         error.value = "Failed to fetch booking details.";
@@ -530,13 +533,25 @@ async function handleCancelBooking() {
 
 
 async function fetchPnrDetails() {
-    if (!pnr) {
-        error.value = "No PNR provided.";
+    const currentBooking = bookingDetails.value?.[0];
+    const deferred = pnrData.value?.deferred_at_booking === true;
+    const transactionId = String(
+        currentBooking?.transaction_id || pnrData.value?.TransactionID || ''
+    ).trim();
+
+    // Instant-ticketing bookings do not have an AT reservation until payment
+    // completes. Every booking with a real transaction ID is refreshed using
+    // that trusted local reference, not an optional/stale URL PNR.
+    if (deferred || !transactionId) {
         isPnrDetailsLoading.value = false;
         return;
     }
     try {
-        await store.dispatch(`flight/${FETCH_PNR_DETAILS}`, { flight_provider: route.query.flight_provider, pnr: route.query.pnr });
+        await store.dispatch(`flight/${FETCH_PNR_DETAILS}`, {
+            booking_id,
+            flight_provider: 'at',
+            pnr: transactionId,
+        });
     } catch (err) {
         error.value = "Failed to fetch PNR details.";
     } finally {
@@ -1141,7 +1156,6 @@ onMounted(() => {
     fetchModifyRequestData();
     fetchBookingDetails();
     fetchCustomerMarginValues();
-    fetchPnrDetails();
 });
 </script>
 

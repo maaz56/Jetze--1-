@@ -1194,9 +1194,23 @@ async function pollAtPnr() {
   const provider = String(flight_provider || booking?.flight_provider || '').toLowerCase();
   const itineraryRef = String(booking?.itinerary_ref || '').trim();
   const transactionId = String(booking?.transaction_id || '').trim();
+  let reservation = null;
 
-  // A CRS PNR is already available, or this is not an AT booking.
-  if (provider !== 'at' || (itineraryRef && itineraryRef !== transactionId)) {
+  try {
+    reservation = JSON.parse(booking?.pnr_response || 'null');
+  } catch {
+    // A malformed legacy response is not a reason to block an existing AT hold.
+  }
+
+  // Instant-ticketing AT fares deliberately do not have a supplier itinerary
+  // until payment succeeds. Never call RetrieveBooking for them. Likewise, a
+  // supplier lookup is impossible without CreateItinerary's transaction ID.
+  if (
+    provider !== 'at'
+    || reservation?.deferred_at_booking === true
+    || !transactionId
+    || (itineraryRef && itineraryRef !== transactionId)
+  ) {
     return;
   }
 

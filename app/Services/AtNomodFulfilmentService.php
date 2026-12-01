@@ -4,6 +4,8 @@ namespace App\Services;
 
 use App\Models\FlightBookings;
 use App\Models\PaymentAttempt;
+use App\Jobs\SyncAtBookingPnrJob;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -34,6 +36,49 @@ class AtNomodFulfilmentService
 
         try {
             $reservation = $this->reservationFrom($context['booking']);
+            if (($reservation['deferred_at_booking'] ?? false) === true) {
+                $bookingParams = $reservation['booking_params'] ?? null;
+                if (! is_array($bookingParams)) {
+                    $this->markFailed(
+                        $paymentAttemptId,
+                        'Your payment was received, but the flight booking details are unavailable. Please contact an administrator.',
+                        ['error' => 'Deferred AT booking parameters are missing.'],
+                    );
+
+                    return;
+                }
+
+                $bookingParams['NetAmount'] = $this->supplierNetAmount($context['attempt']);
+                $reservation = $this->atApiService->atBooking($bookingParams);
+                if (! is_array($reservation) || empty($reservation['TransactionID'])) {
+                    $this->markFailed(
+                        $paymentAttemptId,
+                        'Your payment was received, but we could not confirm the flight booking. Please contact an administrator.',
+                        ['response' => $reservation],
+                    );
+
+                    return;
+                }
+
+                $crsPnr = data_get($reservation, 'Trips.0.Journey.0.Segments.0.Flight.CRSPNR');
+                $reference = is_string($crsPnr) && trim($crsPnr) !== ''
+                    ? trim($crsPnr)
+                    : (string) $reservation['TransactionID'];
+                $context['booking']->update([
+                    'pnr_response' => json_encode($reservation),
+                    'transaction_id' => (string) $reservation['TransactionID'],
+                    'itinerary_ref' => $reference,
+                    'pnr' => $reference,
+                ]);
+                $this->providerBookingEventService->record(
+                    $context['booking'],
+                    'at',
+                    'create_itinerary_after_payment',
+                    $reservation,
+                    $reference,
+                );
+            }
+
             // Held (HB) and non-held bookings are both ticketed with HP.
             $response = $this->atApiService->startDepositPayment(
                 $reservation,
@@ -55,7 +100,7 @@ class AtNomodFulfilmentService
         if (($response['status'] ?? true) === false) {
             $this->markFailed(
                 $paymentAttemptId,
-                (string) ($response['error'] ?? $response['message'] ?? 'AT rejected the supplier settlement.'),
+                'Your payment was received, but we could not issue the ticket. Please contact an administrator.',
                 $response,
             );
 
@@ -67,6 +112,23 @@ class AtNomodFulfilmentService
             $response['itinerary_status'] = $this->atApiService->itineraryStatusForReservation($reservation, $response);
         } catch (Throwable $exception) {
             Log::warning('AT itinerary status lookup failed after StartPay (HP).', [
+                'payment_attempt_id' => $paymentAttemptId,
+                'message' => $exception->getMessage(),
+            ]);
+        }
+
+        try {
+            // HP may return before AT has published TicketInfo/PNRs. Fetch the
+            // authoritative booking details after issuance; this is read-only
+            // and must never cause a second StartPay request.
+            $transactionId = trim((string) data_get($reservation, 'TransactionID'));
+            if ($transactionId !== '') {
+                $response['ticket_details'] = $this->atApiService->getBookingDetails(
+                    new Request(['pnr' => $transactionId]),
+                );
+            }
+        } catch (Throwable $exception) {
+            Log::warning('AT booking-details lookup failed after StartPay (HP).', [
                 'payment_attempt_id' => $paymentAttemptId,
                 'message' => $exception->getMessage(),
             ]);
@@ -168,6 +230,10 @@ class AtNomodFulfilmentService
             );
 
             $this->bookingNotificationService->ticketed($booking);
+
+            // AT can publish CRS/airline PNRs after TicketInfo; finish syncing
+            // them asynchronously without retrying supplier settlement.
+            SyncAtBookingPnrJob::dispatch($booking->id)->delay(now()->addSeconds(10));
         });
     }
 
@@ -180,7 +246,7 @@ class AtNomodFulfilmentService
     {
         $this->markTerminalFailure(
             $paymentAttemptId,
-            $error,
+            'Your payment was received, but we could not confirm the flight booking. Please contact an administrator.',
             PaymentAttempt::FULFILMENT_RECONCILIATION_REQUIRED,
             ['error' => Str::limit($error, 1000)],
         );
@@ -204,6 +270,7 @@ class AtNomodFulfilmentService
                 'fulfilment_error' => Str::limit($error, 4000),
                 'fulfilment_failed_at' => now(),
             ]);
+            $booking->update(['status' => 'booking_failed']);
 
             $this->providerBookingEventService->record(
                 $booking,

@@ -211,7 +211,18 @@ class AtFlightTransformer
                     ];
                 }
 
-                $connections = max(count($segments) - 1, 0);
+                // Some AT results describe a technical stop in Connections/Hops but
+                // provide a one-segment JourneyKey (for example CEB → CRK → DXB).
+                // Keep that supplier-reported stop in the card metadata instead of
+                // incorrectly advertising the itinerary as non-stop.
+                $segmentConnections = max(count($segments) - 1, 0);
+                $reportedConnections = is_array($flight['Connections'] ?? null)
+                    ? count($flight['Connections'])
+                    : 0;
+                $reportedHops = is_numeric($flight['Hops'] ?? null)
+                    ? max(0, (int) $flight['Hops'])
+                    : 0;
+                $connections = max($segmentConnections, $reportedConnections, $reportedHops);
                 // Process fares
                 $fares = [];
                 foreach ($legData['fares'] as $fare) {
@@ -414,7 +425,9 @@ class AtFlightTransformer
                     }, $segments)),
                     "has_layovers" => $connections > 0,
                     "layovers_count" => $connections,
-                    "change_of_plane" => $connections > 0,
+                    // A technical stop is still a layover, but does not necessarily
+                    // involve changing aircraft.
+                    "change_of_plane" => $segmentConnections > 0,
                     "marketing_carrier" => $segments[0]['marketing_carrier'],
                     "operating_carrier" => $segments[0]['operating_carrier'],
                     "validating_carrier" => $segments[0]['validating_carrier'],

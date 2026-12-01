@@ -2590,7 +2590,6 @@ onMounted(() => {
     isDomestic.value = localStorage.getItem("isDomestic") === "true";
     passengerCount.value = route.query.passenger_count ? parseInt(route.query.passenger_count) : 1
     window.scrollTo({ top: 0, behavior: "smooth" });
-    initializeStripe();
     fetchMargins();
     fetchBookingStatus();
     fetchFlight();

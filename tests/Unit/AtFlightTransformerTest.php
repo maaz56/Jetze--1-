@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Airline;
+use App\Models\Airport;
 use App\Transformers\AtFlightTransformer;
 use Tests\TestCase;
 
@@ -360,6 +361,45 @@ it('keeps one-way fares supplied by a provider different from the validating car
         ->and(array_column($processed['flights'][0]['legs']['fares'], 'Provider'))->toBe(['FZ', 'FZ'])
         ->and($processed['flights'][1]['legs']['fares'])->toHaveCount(1)
         ->and(array_column($processed['flights'][1]['legs']['fares'], 'Provider'))->toBe(['SB']);
+});
+
+it('keeps a supplier-reported technical stop when the JourneyKey has one segment', function () {
+    $transformer = new AtFlightTransformer();
+    $reflection = new ReflectionClass($transformer);
+
+    $airportCache = $reflection->getProperty('airportsByIata');
+    $airportCache->setValue($transformer, [
+        'CEB' => new Airport(['iata_code' => 'CEB']),
+        'DXB' => new Airport(['iata_code' => 'DXB']),
+    ]);
+    $airlineCache = $reflection->getProperty('airlinesByIataCache');
+    $airlineCache->setValue($transformer, ['EK' => collect()]);
+
+    $results = $transformer->fromAT([
+        'CurrencyCode' => 'AED',
+        'Trips' => [[
+            'Journey' => [atJourney([
+                'Provider' => 'EK',
+                'VAC' => 'EK',
+                'MAC' => 'EK',
+                'OAC' => 'EK',
+                'From' => 'CEB',
+                'To' => 'DXB',
+                'Hops' => 1,
+                'Connections' => [[
+                    'Airport' => 'CRK',
+                    'Duration' => '01h 30m ',
+                ]],
+                'JourneyKey' => 'EK,338,CEB,DXB,2026-12-19T17:00:00,2026-12-20T01:10:00,2,3,12h 10m ,',
+            ])],
+        ]],
+    ], ['flight_type' => 'one-way', 'currency_code' => 'AED']);
+
+    $leg = $results[0]['leg']['flights'][0];
+
+    expect($leg['has_layovers'])->toBeTrue()
+        ->and($leg['layovers_count'])->toBe(1)
+        ->and($leg['change_of_plane'])->toBeFalse();
 });
 
 it('uses AT airline names to distinguish airlines that share an IATA code', function () {

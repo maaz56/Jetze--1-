@@ -327,7 +327,7 @@ class AtApiService
             'CHD' => (int) ($params['children'] ?? 0),
             'INF' => (int) ($params['infants'] ?? 0),
             'Cabin' => $this->mapCabinClass($params['cabin_class'] ?? 'Y'),
-            'Source' => 'CF', // Changed from 'LV' to 'CF' for consistency
+            'Source' => 'LV', // Changed from 'LV' to 'CF' for consistency
             'Mode' => 'AS',
             'ClientID' => $this->clientId,
             "MoreFltKey" => "",
@@ -350,7 +350,7 @@ class AtApiService
                 "IsLCCSearch" => $params['is_lcc_search'] ?? true,
                 "IsNDCSearch" => $params['is_ndc_search'] ?? true,
                 'Refundable' => $params['refundable'] ?? '',
-                'IsExtendedSearch' => $params['is_extended_search'] ?? false,
+                // 'IsExtendedSearch' => $params['is_extended_search'] ?? false,
             ],
         ];
 
@@ -1791,7 +1791,6 @@ private function extractTrips($tripsData): array
 
     public function atPaymentRequest($params)
     {
-        return;
         $reservation = is_array($params['pnrData'] ?? null) ? $params['pnrData'] : [];
         // Preserve the established wallet-flow contract, where FareType was
         // supplied alongside pnrData by the browser.

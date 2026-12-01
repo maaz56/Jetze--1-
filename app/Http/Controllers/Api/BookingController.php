@@ -327,6 +327,25 @@ class BookingController extends Controller
         return false;
     }
 
+    /**
+     * Preserve only the server-validated AT inputs needed to create an
+     * instant-ticketing itinerary after the external payment has settled.
+     */
+    private function deferredAtBookingParams(Request $request): array
+    {
+        return [
+            'TUI' => $request->input('TUI'),
+            'fareType' => $request->input('fareType') ?? $request->input('FareType'),
+            'fare_type' => $request->input('fare_type'),
+            'NetAmount' => $request->input('NetAmount'),
+            'flight' => $request->input('flight'),
+            'fare_reference' => $request->input('fare_reference', []),
+            'quote_ancillary_items' => $request->input('quote_ancillary_items', []),
+            'main_contact' => $request->input('main_contact', []),
+            'travellers' => $request->input('travellers', []),
+        ];
+    }
+
     public function store(Request $request)
     {
         $this->ensureMainContactCountry($request);
@@ -340,6 +359,7 @@ class BookingController extends Controller
         $pnrResponse = null;
         $airlinePnr = null;
         $transactionId = null;
+        $isDeferredAtBooking = false;
         $cacheKeyPrefix = auth()->id() ? 'flights_' . auth()->id() : 'flights_' . session()->getId();
         $flightData = $request['flight'];
         $fareRefernce = $request['fare_reference'];
@@ -405,6 +425,29 @@ class BookingController extends Controller
                     $localPnr = "null";
                     $pnr = null;
                     $service = new AtApiService();
+                    $isHoldableAtFare = $service->isHoldBooking(
+                        $flightData,
+                        (array) $fareRefernce,
+                        $request->input('fareType'),
+                        $request->input('TUI'),
+                    );
+
+                    // An instant-ticketing fare cannot be held at AT. Do not create
+                    // a supplier itinerary until the customer's payment succeeds;
+                    // persist only the trusted booking input required for that later
+                    // CreateItinerary -> StartPay (HP) sequence.
+                    if (! $isHoldableAtFare) {
+                        $isDeferredAtBooking = true;
+                        $response = [
+                            'deferred_at_booking' => true,
+                            'booking_params' => $this->deferredAtBookingParams($request),
+                        ];
+                        $pnrResponse = json_encode($response);
+                        $flightData = json_encode($flightData);
+                        $itineraryRef = null;
+                        break;
+                    }
+
                     $pnrResponse = $service->atBooking($request);
                     $response = $pnrResponse;
                     if (!isset($response['TransactionID']) || $response['TransactionID'] === 0) {
@@ -428,7 +471,7 @@ class BookingController extends Controller
                     // Holdable fares were created with BookingType HB; place the
                     // hold now. Non-holdable fares are only saved, and both are
                     // ticketed later by StartPay (HP) on confirm.
-                    if ($service->isHoldBooking($flightData, (array) $fareRefernce, $request->input('fareType'), $request->input('TUI'))) {
+                    if ($isHoldableAtFare) {
                         // StartPay must use AT's final CreateItinerary amount. This
                         // includes any locked SSRs and can legitimately be decimal.
                         $holdAmount = $response['NetAmount'] ?? $priceQuote?->provider_amount;
@@ -569,7 +612,12 @@ class BookingController extends Controller
         // ]);
 
         $isAtBooking = strtolower((string) $request->flight_provider) === 'at';
-        $paymentExpiryTime = now()->addMinutes($isAtBooking ? 40 : 20);
+        // AT holds keep their supplier-provided window. An instant-ticketing
+        // fare has no supplier reservation yet, so keep its local payment
+        // window deliberately short to avoid repricing after payment.
+        $paymentExpiryTime = now()->addMinutes(
+            $isDeferredAtBooking ? 5 : ($isAtBooking ? 40 : 20)
+        );
         if ($isAtBooking) {
             $expiryTime = $paymentExpiryTime;
         }
@@ -609,7 +657,9 @@ class BookingController extends Controller
             'itinerary_ref' => $itineraryRef ?? null,
             'expiry_time' => $expiryTime ?? null,
             'payment_expires_at' => $paymentExpiryTime,
-            'status' => $request->booking_status ?? 'booked', // falls back to safe default
+            'status' => $isDeferredAtBooking
+                ? 'pending_payment'
+                : ($request->booking_status ?? 'booked'),
         ]);
 
         if ($priceQuote) {
@@ -1243,12 +1293,34 @@ class BookingController extends Controller
         $pnrData = null;
         $booking = $this->findBookingForProviderEvent($request);
         if ($request->flight_provider == 'at') {
+            $storedReservation = is_array($booking?->pnr_response)
+                ? $booking->pnr_response
+                : json_decode((string) ($booking?->pnr_response ?? ''), true);
+
+            // Instant-ticketing fares have no AT itinerary before payment.
+            // Do not turn a payment-page refresh into a RetrieveBooking call.
+            if (($storedReservation['deferred_at_booking'] ?? false) === true) {
+                return response()->json([
+                    'success' => false,
+                    'deferred' => true,
+                    'message' => 'AT booking details are not available until payment is confirmed.',
+                ]);
+            }
+
+            $transactionId = $this->atTransactionId($booking);
+            if (blank($transactionId)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'AT booking details are not available because no supplier transaction exists yet.',
+                ]);
+            }
+
             $atApiService = new AtApiService();
             // AT RetrieveBooking requires the supplier transaction ID, while
             // the booking list displays the CRS PNR in itinerary_ref.
             $atRequest = clone $request;
             $atRequest->merge([
-                'pnr' => $this->atTransactionId($booking) ?? $request->pnr,
+                'pnr' => $transactionId,
             ]);
             $pnrData = $atApiService->getBookingDetails($atRequest);
 
@@ -1595,6 +1667,55 @@ class BookingController extends Controller
                 ], 422);
             }
 
+            // Instant-ticketing fares deliberately have no AT reservation before
+            // payment. Create it now, after the wallet payment has been approved,
+            // then issue it with StartPay (HP) below.
+            if (($storedReservation['deferred_at_booking'] ?? false) === true) {
+                $bookingParams = $storedReservation['booking_params'] ?? null;
+                if (!is_array($bookingParams)) {
+                    if ($walletPaymentLock) { $walletPaymentLock->release(); }
+                    return response()->json([
+                        'message' => 'Your payment was received, but the booking details are unavailable. Please contact an administrator.',
+                    ], 409);
+                }
+
+                $bookingParams['NetAmount'] = $lockedProviderAmount ?? $bookingParams['NetAmount'] ?? 0;
+                $atApiService = new AtApiService();
+                $createdReservation = $atApiService->atBooking($bookingParams);
+
+                if (!is_array($createdReservation) || empty($createdReservation['TransactionID'])) {
+                    $booking->update(['status' => 'booking_failed']);
+                    $this->providerBookingEventService->record(
+                        $booking,
+                        'at',
+                        'create_itinerary_failed_after_payment',
+                        ['response' => $createdReservation],
+                        $booking->itinerary_ref,
+                    );
+                    if ($walletPaymentLock) { $walletPaymentLock->release(); }
+
+                    return response()->json([
+                        'message' => 'Your payment was received, but we could not confirm the flight booking. Please contact an administrator.',
+                    ], 409);
+                }
+
+                $createdCrsPnr = $this->atCrsPnr($createdReservation);
+                $booking->update([
+                    'pnr_response' => json_encode($createdReservation),
+                    'transaction_id' => (string) $createdReservation['TransactionID'],
+                    'itinerary_ref' => $createdCrsPnr ?: (string) $createdReservation['TransactionID'],
+                    'pnr' => $createdCrsPnr ?: $booking->pnr,
+                ]);
+                $this->providerBookingEventService->record(
+                    $booking,
+                    'at',
+                    'create_itinerary_after_payment',
+                    $createdReservation,
+                    $createdCrsPnr ?: (string) $createdReservation['TransactionID'],
+                );
+                $storedReservation = $createdReservation;
+            }
+
             $supplierPaymentAmount = data_get($storedReservation, 'NetAmount') ?? $lockedProviderAmount;
             if (!is_numeric($supplierPaymentAmount) || (float) $supplierPaymentAmount <= 0) {
                 if ($walletPaymentLock) { $walletPaymentLock->release(); }
@@ -1629,9 +1750,8 @@ class BookingController extends Controller
             if ($res == null) {
                 if ($walletPaymentLock) { $walletPaymentLock->release(); }
                 return response()->json([
-                    'message ' => 'Booking confirmation failed',
-                    'error ' => 'No response from NDC WT API'
-                ], 400);
+                    'message' => 'Your payment was received, but we could not confirm the flight booking. Please contact an administrator.',
+                ], 409);
 
             }
 
@@ -1650,10 +1770,8 @@ class BookingController extends Controller
                     ]);
 
                     return response()->json([
-                        'message' => 'Booking confirmation failed',
-                        'error' => $atPaymentFailureMessage,
-                        'provider_response' => $res,
-                    ], 400);
+                        'message' => 'Your payment was received, but we could not issue the ticket. Please contact an administrator.',
+                    ], 409);
                 }
 
                 if ($walletPaymentLock) { $walletPaymentLock->release(); }
@@ -1666,8 +1784,7 @@ class BookingController extends Controller
                 ]);
 
                 return response()->json([
-                    'message' => 'AT booking is not yet confirmed.',
-                    'provider_response' => $res,
+                    'message' => 'Your payment was received, but the booking is still being confirmed. Please contact an administrator.',
                 ], 409);
             }
 
@@ -1682,6 +1799,12 @@ class BookingController extends Controller
                 $booking,
                 $storedReservation,
             );
+
+            // The direct lookup above captures TicketInfo promptly. Continue
+            // syncing the final CRS/airline PNR in the background because AT
+            // can publish those fields a few seconds later.
+            \App\Jobs\SyncAtBookingPnrJob::dispatch($booking->id)
+                ->delay(now()->addSeconds(10));
         } elseif ($flightProvider === 'hakimi') {
             // Hakimi has already accepted the supplier booking before this
             // payment screen is reached. Wallet payment only confirms the

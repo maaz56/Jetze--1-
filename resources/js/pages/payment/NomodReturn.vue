@@ -65,7 +65,8 @@ const stateMessage = computed(() => {
     }
 
     if (needsAttention.value) {
-        return "Your payment is safely recorded. Our team is checking the booking confirmation; please do not pay again.";
+        return payment.value?.fulfilment_error
+            || "Your payment is safely recorded, but we could not complete the booking. Please contact an administrator and do not pay again.";
     }
 
     if (payment.value?.status === "cancelled" || outcome.value === "cancelled") {
