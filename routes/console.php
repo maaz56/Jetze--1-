@@ -25,6 +25,12 @@ Schedule::command('payments:tabby:sync-pending')
     ->everyFiveMinutes()
     ->withoutOverlapping();
 
+// Delayed expiry jobs handle the normal path; this catches records if a worker
+// was unavailable when a five-minute instant-booking payment window ended.
+Schedule::command('bookings:expire-pending-flights')
+    ->everyMinute()
+    ->withoutOverlapping();
+
 Schedule::command('popular-routes:refresh-prices')
     ->everyFifteenMinutes()
     ->withoutOverlapping()

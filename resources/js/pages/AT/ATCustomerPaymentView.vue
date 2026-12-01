@@ -1094,6 +1094,10 @@ const findAncillaryItem = (itemCode) => {
 const pnrData = ref(null);
 const sooperResponse = ref(null);
 const flightData = ref(null);
+// Instant-ticketing AT fares intentionally do not have a supplier PNR until
+// after payment succeeds. Their persisted booking data is the authority for
+// confirmation instead.
+const isDeferredAtBooking = computed(() => pnrData.value?.deferred_at_booking === true);
 let bookingSource = route.query.booking_source;
 let flight_provider = route.query.flight_provider || route.query.provider || null;
 let booking_id = route.query.booking_id;
@@ -1756,13 +1760,16 @@ async function confirmBooking() {
             return;
         }
 
-        if (!pnr) {
+        // A normal AT reservation must have a PNR. Deferred instant bookings
+        // deliberately do not: the backend creates their itinerary from the
+        // stored booking parameters only after the wallet payment is approved.
+        if (!pnr && !isDeferredAtBooking.value) {
             error.value = "No PNR provided.";
             return;
         }
 
         await store.dispatch("flight/" + CONFIRM_BOOKING, {
-            pnr: route.query.pnr,
+            pnr: pnr || null,
             bookingId: bookingDetails.value[0].id,
             TUI: pnrData.value?.TUI ?? "null",
             pnrData: pnrData.value ?? "null",

@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Jobs\CancelBookingJob;
+use App\Jobs\ExpirePendingFlightBooking;
 use App\Mail\BookingCanceledMail;
 use App\Mail\BookingConfirmedMail;
 use App\Mail\BookingCreatedMail;
@@ -739,8 +739,12 @@ class BookingController extends Controller
         );
         // The booking owner must not receive an /admin/... link they can't open.
         $flightBooking->user?->notify(new SystemNotification(['url' => null] + $notification));
-        Log::info('Expiry Time: ' . $expiryTime);
-        CancelBookingJob::dispatch($flightBooking)->delay($expiryTime);
+        // Instant-ticketing fares have no supplier hold. Expire their local
+        // pending-payment record when the five-minute payment window closes.
+        if ($isDeferredAtBooking) {
+            ExpirePendingFlightBooking::dispatch($flightBooking->id)
+                ->delay($paymentExpiryTime);
+        }
 
         // AT omits the CRS PNR right after booking/hold; fetch it in the
         // background and map it onto the booking once it is available.
