@@ -1101,7 +1101,7 @@ const submitSearch = async () => {
                 <div class="flex items-center justify-between py-1.5 border-t border-border/50">
                   <div>
                     <p class="text-xs font-semibold text-foreground">Children</p>
-                    <p class="text-[10px] text-muted-foreground">Ages 0 – 17</p>
+                    <p class="text-[10px] text-muted-foreground">Ages 1 – 17</p>
                   </div>
                   <div class="flex items-center gap-2">
                     <button

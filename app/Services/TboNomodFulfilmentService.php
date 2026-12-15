@@ -198,8 +198,10 @@ class TboNomodFulfilmentService
             $booking->update(['status' => 'unknown']);
 
             $this->recordEvent($booking, 'tbo', 'book_transport_error', [
-                'message' => 'No authoritative response was received from TBO. Manual reconciliation is required.',
+                'message' => 'No authoritative response was received from TBO. BookingDetail will be checked after the Book cut-off.',
             ]);
+
+            HotelBookingDetailSyncService::scheduleAfterBook($booking);
         });
 
         Log::error('TBO paid hotel booking result is uncertain.', [
@@ -275,20 +277,9 @@ class TboNomodFulfilmentService
         });
     }
 
+    /** TBO requires BookingDetail 120 seconds after the Book response, so it runs as a delayed job. */
     private function syncBookingDetails(HotelBooking $booking): void
     {
-        if (! $booking->prebook) {
-            return;
-        }
-
-        $payload = [];
-        if ($booking->booking_reference_id) {
-            $payload['BookingReferenceId'] = $booking->booking_reference_id;
-        }
-        if ($booking->confirmation_number) {
-            $payload['ConfirmationNumber'] = $booking->confirmation_number;
-        }
-        $payload['PaymentMode'] = $booking->prebook->payment_mode;
         if (! $booking->confirmation_number && ! $booking->booking_reference_id) {
             Log::warning('TBO hotel details lookup skipped after Nomod fulfilment.', [
                 'hotel_booking_uuid' => $booking->uuid,
@@ -298,48 +289,7 @@ class TboNomodFulfilmentService
             return;
         }
 
-        HotelBookingEvent::create([
-            'hotel_prebook_id' => $booking->hotel_prebook_id,
-            'hotel_booking_id' => $booking->id,
-            'provider' => 'tbo',
-            'stage' => 'detail_request',
-            'provider_reference' => $booking->confirmation_number ?: $booking->booking_reference_id,
-            'request_data' => $payload,
-            'occurred_at' => now(),
-        ]);
-
-        try {
-            $response = $this->tboHotelService->bookingDetail($payload);
-        } catch (Throwable $exception) {
-            $this->recordEvent($booking, 'tbo', 'detail_transport_error', [
-                'trigger' => 'after_nomod_book',
-                'message' => 'No response was received from the provider.',
-            ]);
-            Log::warning('TBO hotel details lookup failed after Nomod fulfilment.', [
-                'hotel_booking_uuid' => $booking->uuid,
-                'message' => $exception->getMessage(),
-            ]);
-
-            return;
-        }
-
-        $statusCode = (int) data_get($response, 'Status.Code', 500);
-        DB::transaction(function () use ($booking, $response, $statusCode): void {
-            $lockedBooking = HotelBooking::query()->lockForUpdate()->findOrFail($booking->id);
-            $details = data_get($response, 'BookingDetail', []);
-            $lockedBooking->update([
-                'tbo_booking_detail_response' => $response,
-                'booking_details_checked_at' => now(),
-                'booking_reference_id' => data_get($details, 'BookingReferenceId')
-                    ?? data_get($response, 'BookingReferenceId')
-                    ?? $lockedBooking->booking_reference_id,
-                'confirmation_number' => data_get($details, 'ConfirmationNumber')
-                    ?? $lockedBooking->confirmation_number,
-                'hotel_confirmation_number' => data_get($details, 'HotelConfirmationNumber')
-                    ?? $lockedBooking->hotel_confirmation_number,
-            ]);
-            $this->recordEvent($lockedBooking, 'tbo', 'detail', $response, $statusCode);
-        });
+        HotelBookingDetailSyncService::scheduleAfterBook($booking);
     }
 
     /** @param array<string, mixed> $responseData */

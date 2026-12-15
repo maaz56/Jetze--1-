@@ -41,6 +41,7 @@ import {
 } from "lucide-vue-next";
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
+import { formatRoomNames } from "@/lib/hotelRoomName";
 
 const route = useRoute();
 const router = useRouter();
@@ -181,10 +182,7 @@ const formatMoney = (money) => {
 };
 
 /** Make TBO's room-name array readable in the UI. */
-const formatRoomName = (room) =>
-  Array.isArray(room?.name)
-    ? room.name.filter(Boolean).join(", ")
-    : room?.name || "Standard Room";
+const formatRoomName = (room) => formatRoomNames(room?.name, "Standard Room");
 
 const roomPromotions = (room) =>
   Array.isArray(room?.room_promotion)

@@ -30,6 +30,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue"
 import { useRoute, useRouter } from "vue-router";
 import { debounce } from "lodash";
 import { getSelectedCurrencyCode } from "@/lib/utils";
+import { formatRoomNames } from "@/lib/hotelRoomName";
 
 const route = useRoute();
 const router = useRouter();
@@ -426,7 +427,7 @@ const incrementChildren = (room) => {
     return;
   }
 
-  room.children_ages.push(0);
+  room.children_ages.push(1);
 };
 
 const decrementChildren = (room) => {
@@ -437,10 +438,8 @@ const updateChildAge = (room, childIndex, value) => {
   room.children_ages[childIndex] = Number(value);
 };
 
-const childAgeOptions = [
-  { label: "Under 1", value: 0 },
-  ...Array.from({ length: 18 }, (_, index) => ({ label: String(index + 1), value: index + 1 })),
-];
+// TBO accepts child ages 1 to 17 on this platform.
+const childAgeOptions = Array.from({ length: 17 }, (_, index) => ({ label: String(index + 1), value: index + 1 }));
 
 const closeGuestsPanel = () => {
   showGuestsPanel.value = false;
@@ -860,17 +859,7 @@ const selectChosenRoom = (hotelItem) => {
 
 const isSelectedRoom = (room) => selectedBookingCode.value && room?.booking_code === selectedBookingCode.value;
 
-const formatRoomName = (room) => {
-  if (!room) {
-    return "Room option";
-  }
-
-  if (Array.isArray(room.name)) {
-    return room.name.filter(Boolean).join(", ") || "Room option";
-  }
-
-  return room.name || "Room option";
-};
+const formatRoomName = (room) => formatRoomNames(room?.name, "Room option");
 
 const formatRating = (rating) => {
   if (!rating || rating === "All") {

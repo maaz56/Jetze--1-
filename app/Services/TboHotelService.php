@@ -83,7 +83,17 @@ class TboHotelService
 
     public function search(array $payload): array
     {
-        return $this->request('POST', 'Search', $payload, $this->searchTimeout);
+        return $this->request('POST', 'Search', $this->normalizeSearchPayload($payload), $this->searchTimeout);
+    }
+
+    /** TBO rejects a fractional ResponseTime (23.0): it must be sent as a whole number. */
+    protected function normalizeSearchPayload(array $payload): array
+    {
+        if (array_key_exists('ResponseTime', $payload)) {
+            $payload['ResponseTime'] = (int) round((float) $payload['ResponseTime']);
+        }
+
+        return $payload;
     }
 
     /**
@@ -93,7 +103,7 @@ class TboHotelService
      */
     public function searchConcurrent(array $payloads): array
     {
-        $payloads = array_values($payloads);
+        $payloads = array_map(fn (array $payload) => $this->normalizeSearchPayload($payload), array_values($payloads));
 
         if (count($payloads) > 3) {
             throw new RuntimeException('A maximum of three hotel search batches may run concurrently.');

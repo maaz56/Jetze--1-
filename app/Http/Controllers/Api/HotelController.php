@@ -15,6 +15,7 @@ use App\Models\TboHotelCountry;
 use App\Services\TabbyService;
 use App\Services\TboHotelService;
 use App\Services\CurrencyConversionService;
+use App\Services\HotelBookingDetailSyncService;
 use App\Services\HotelPriceQuoteService;
 use App\Services\HotelMarginService;
 use App\Services\HotelBookingPricingService;
@@ -41,6 +42,9 @@ class HotelController extends Controller
 
     private const SEARCH_CARD_IMAGE_LIMIT = 8;
 
+    // TBO accepts only letters and spaces in guest names (2 to 25 characters).
+    private const GUEST_NAME_REGEX = '/^[A-Za-z]+(?: [A-Za-z]+)*$/';
+
     public function __construct(
         protected TboHotelService $tboHotelService,
         protected CurrencyConversionService $currencyConversionService,
@@ -48,6 +52,7 @@ class HotelController extends Controller
         protected HotelBookingPricingService $hotelBookingPricingService,
         protected AgentWalletBalanceService $agentWalletBalanceService,
         protected HotelMarginService $hotelMarginService,
+        protected HotelBookingDetailSyncService $hotelBookingDetailSyncService,
     ) {}
 
     public function suggestions(Request $request): JsonResponse
@@ -196,7 +201,7 @@ class HotelController extends Controller
             'HotelCodes' => $initialHotelCodes->implode(','),
             'GuestNationality' => strtoupper($validated['guest_nationality']),
             'PaxRooms' => $paxRooms,
-            'ResponseTime' => (float) config('tbohotel.timeout_search', 23),
+            'ResponseTime' => (int) config('tbohotel.timeout_search', 23),
             'IsDetailedResponse' => false,
             'Filters' => [
                 'Refundable' => (bool) data_get($validated, 'filters.refundable', false),
@@ -875,9 +880,10 @@ class HotelController extends Controller
             'customer_details' => 'required|array|min:1|max:8',
             'customer_details.*.customer_names' => 'required|array|min:1|max:12',
             'customer_details.*.customer_names.*.title' => 'required|string|in:Mr,Mrs,Ms',
-            'customer_details.*.customer_names.*.first_name' => ['required', 'string', 'min:2', 'max:25', 'regex:/^[A-Za-z]+$/'],
-            'customer_details.*.customer_names.*.last_name' => ['required', 'string', 'min:2', 'max:25', 'regex:/^[A-Za-z]+$/'],
+            'customer_details.*.customer_names.*.first_name' => ['required', 'string', 'min:2', 'max:25', 'regex:'.self::GUEST_NAME_REGEX],
+            'customer_details.*.customer_names.*.last_name' => ['required', 'string', 'min:2', 'max:25', 'regex:'.self::GUEST_NAME_REGEX],
             'customer_details.*.customer_names.*.type' => 'required|string|in:Adult,Child',
+            'price_change_acknowledged' => 'nullable|boolean',
         ]);
 
         $prebook = HotelPrebook::with(['searchSession', 'priceQuote'])
@@ -892,6 +898,16 @@ class HotelController extends Controller
         }
         if ($prebook->user_id && $prebook->user_id !== optional($request->user())->id) {
             return response()->json(['message' => 'This hotel prebook belongs to another user.'], 403);
+        }
+
+        // A fare increase above the tolerance stops the booking until the guest accepts the new price.
+        $priceChange = $this->prebookPriceChange($prebook);
+        if ($priceChange['requires_confirmation'] && ! ($validated['price_change_acknowledged'] ?? false)) {
+            return response()->json([
+                'code' => 'HOTEL_PRICE_CHANGED',
+                'message' => 'The room price has changed since your search. Please review the new price and confirm again.',
+                'price_change' => $priceChange,
+            ], 409);
         }
 
         $this->validateBookingGuests($prebook, $validated['customer_details']);
@@ -976,8 +992,8 @@ class HotelController extends Controller
                 'customer_details' => 'required|array|min:1|max:8',
                 'customer_details.*.customer_names' => 'required|array|min:1|max:12',
                 'customer_details.*.customer_names.*.title' => 'required|string|in:Mr,Mrs,Ms',
-                'customer_details.*.customer_names.*.first_name' => ['required', 'string', 'min:2', 'max:25', 'regex:/^[A-Za-z]+$/'],
-                'customer_details.*.customer_names.*.last_name' => ['required', 'string', 'min:2', 'max:25', 'regex:/^[A-Za-z]+$/'],
+                'customer_details.*.customer_names.*.first_name' => ['required', 'string', 'min:2', 'max:25', 'regex:'.self::GUEST_NAME_REGEX],
+                'customer_details.*.customer_names.*.last_name' => ['required', 'string', 'min:2', 'max:25', 'regex:'.self::GUEST_NAME_REGEX],
                 'customer_details.*.customer_names.*.type' => 'required|string|in:Adult,Child',
             ]);
         } catch (ValidationException $e) {
@@ -1156,17 +1172,9 @@ class HotelController extends Controller
                 ]);
             });
 
-            // TBO can accept a booking even when the Book response is lost. Reconcile by the
-            // booking reference before asking the user to retry or treating it as failed.
-            $this->fetchAndStoreBookingDetailsAfterBooking($booking->fresh(['prebook']));
-            $booking = $booking->fresh();
-
-            if ($booking->status === 'confirmed') {
-                return response()->json([
-                    'message' => 'The booking was confirmed after its provider status was checked.',
-                    'data' => $this->normalizeBooking($booking),
-                ]);
-            }
+            // TBO can accept a booking even when the Book response is lost. After the Book
+            // cut-off, BookingDetail is called by BookingReferenceId 120 seconds later.
+            HotelBookingDetailSyncService::scheduleAfterBook($booking);
 
             Log::error('TBO hotel booking request did not receive a response', [
                 'hotel_booking_id' => $booking->uuid,
@@ -1175,7 +1183,7 @@ class HotelController extends Controller
             ]);
 
             return response()->json([
-                'message' => 'The booking result is unknown. Do not submit again; verify it using the booking reference.',
+                'message' => 'The booking result is unknown. Do not submit again; its status will be verified with the provider automatically.',
                 'booking_reference_id' => $booking->booking_reference_id,
             ], 502);
         }
@@ -1217,9 +1225,8 @@ class HotelController extends Controller
             ], $this->httpStatusForProviderStatus($statusCode));
         }
 
-        // A confirmed booking must be immediately reconciled with TBO's BookingDetail response.
-        // A lookup failure is recorded but must not turn an already confirmed booking into a failed one.
-        $this->fetchAndStoreBookingDetailsAfterBooking($booking->fresh(['prebook']));
+        // TBO requires BookingDetail 120 seconds after the Book response, so it runs as a delayed job.
+        HotelBookingDetailSyncService::scheduleAfterBook($booking);
 
         return response()->json([
             'message' => 'Hotel booking confirmed successfully.',
@@ -1324,7 +1331,9 @@ class HotelController extends Controller
             } catch (Throwable $e) {
                 $booking->update(['status' => 'unknown']);
                 Log::error('TBO hotel reservation confirmation failed', ['hotel_booking_id' => $booking->uuid, 'message' => $e->getMessage()]);
-                return response()->json(['message' => 'The booking result is unknown. Do not submit again; verify it using the booking reference.'], 502);
+                // The Book cut-off has passed; BookingDetail runs 120 seconds later to find the final status.
+                HotelBookingDetailSyncService::scheduleAfterBook($booking);
+                return response()->json(['message' => 'The booking result is unknown. Do not submit again; its status will be verified with the provider automatically.'], 502);
             }
 
             $statusCode = (int) data_get($tboResponse, 'Status.Code', 500);
@@ -1345,7 +1354,7 @@ class HotelController extends Controller
                 return response()->json(['message' => $this->statusMessage($statusCode, data_get($tboResponse, 'Status.Description')), 'data' => $this->normalizeBooking($booking->fresh(), true)], $this->httpStatusForProviderStatus($statusCode));
             }
 
-            $this->fetchAndStoreBookingDetailsAfterBooking($booking->fresh(['prebook']));
+            HotelBookingDetailSyncService::scheduleAfterBook($booking);
 
             return response()->json(['message' => 'Hotel booking confirmed successfully.', 'data' => $this->normalizeBooking($booking->fresh(), true)]);
         } finally {
@@ -1615,6 +1624,9 @@ class HotelController extends Controller
             }
 
             $payload = ['ConfirmationNumber' => $lockedBooking->confirmation_number];
+            if ($lockedBooking->booking_reference_id) {
+                $payload['BookingReferenceId'] = $lockedBooking->booking_reference_id;
+            }
 
             $lockedBooking->update(['status' => 'cancellation_pending']);
             HotelBookingEvent::create([
@@ -1647,9 +1659,24 @@ class HotelController extends Controller
 
         /** @var HotelBooking $booking */
         $booking = $cancellation['booking'];
+        $tboResponse = null;
+        $statusCode = null;
 
         try {
             $tboResponse = $this->tboHotelService->cancel($cancellation['payload']);
+            $statusCode = (int) data_get($tboResponse, 'Status.Code', 500);
+
+            $booking->update(['tbo_cancel_response' => $tboResponse]);
+            HotelBookingEvent::create([
+                'hotel_prebook_id' => $booking->hotel_prebook_id,
+                'hotel_booking_id' => $booking->id,
+                'provider' => 'tbo',
+                'stage' => 'cancel',
+                'provider_status_code' => $statusCode,
+                'provider_reference' => $booking->confirmation_number,
+                'response_data' => $tboResponse,
+                'occurred_at' => now(),
+            ]);
         } catch (Throwable $e) {
             HotelBookingEvent::create([
                 'hotel_prebook_id' => $booking->hotel_prebook_id,
@@ -1666,146 +1693,59 @@ class HotelController extends Controller
                 'confirmation_number' => $booking->confirmation_number,
                 'message' => $e->getMessage(),
             ]);
+        }
+
+        // Whatever Cancel answered (200, 405 already cancelled, an error, a timeout or nothing),
+        // TBO's BookingDetail is the source of truth. Only "Cancelled" marks the booking cancelled.
+        $detail = $this->hotelBookingDetailSyncService->sync($booking->fresh(['prebook']), 'after_cancel', true);
+        $booking = $booking->fresh();
+
+        if ($booking->status === 'cancelled') {
+            $booking->update(['cancelled_at' => $booking->cancelled_at ?? now()]);
 
             return response()->json([
-                'message' => 'The cancellation result is unknown. Refresh booking details before trying again.',
+                'message' => 'Hotel booking cancelled successfully.',
+                'provider_status' => data_get($tboResponse, 'Status'),
                 'data' => $this->normalizeBooking($booking->fresh(), true),
-            ], 502);
+            ]);
         }
 
-        $statusCode = (int) data_get($tboResponse, 'Status.Code', 500);
-        $isCancelled = $statusCode === 200;
-        DB::transaction(function () use ($booking, $statusCode, $isCancelled, $tboResponse) {
-            $booking->update([
-                'status' => $isCancelled ? 'cancelled' : 'confirmed',
-                'provider_status_code' => $isCancelled ? $statusCode : $booking->provider_status_code,
-                'tbo_cancel_response' => $tboResponse,
-                'cancelled_at' => $isCancelled ? now() : null,
-            ]);
+        // Cancel was accepted, or the outcome could not be read: stay pending and re-check later.
+        $cancelAccepted = $statusCode === 200;
+        if ($cancelAccepted || ! $detail['reached']) {
+            if ($booking->status !== 'cancellation_pending') {
+                $booking->update(['status' => 'cancellation_pending']);
+            }
+            HotelBookingDetailSyncService::scheduleRecheck($booking);
 
-            HotelBookingEvent::create([
-                'hotel_prebook_id' => $booking->hotel_prebook_id,
-                'hotel_booking_id' => $booking->id,
-                'provider' => 'tbo',
-                'stage' => 'cancel',
-                'provider_status_code' => $statusCode,
-                'provider_reference' => $booking->confirmation_number,
-                'response_data' => $tboResponse,
-                'occurred_at' => now(),
-            ]);
-        });
-
-        if (! $isCancelled) {
             return response()->json([
-                'message' => $this->statusMessage($statusCode, data_get($tboResponse, 'Status.Description')),
+                'message' => $cancelAccepted
+                    ? 'The cancellation was accepted and is awaiting confirmation from the hotel provider.'
+                    : 'The cancellation result is unknown. Its status will be verified with the provider automatically; do not cancel again.',
                 'provider_status' => data_get($tboResponse, 'Status'),
                 'data' => $this->normalizeBooking($booking->fresh(), true),
-            ], $this->httpStatusForProviderStatus($statusCode));
+            ], $cancelAccepted ? 202 : 502);
         }
 
-        return response()->json([
-            'message' => 'Hotel booking cancelled successfully.',
-            'provider_status' => data_get($tboResponse, 'Status'),
-            'data' => $this->normalizeBooking($booking->fresh(), true),
-        ]);
-    }
-
-    /** Fetch and persist the authoritative TBO details immediately after a confirmed booking. */
-    protected function fetchAndStoreBookingDetailsAfterBooking(HotelBooking $booking): void
-    {
-        $booking->loadMissing('prebook');
-
-        if (! $booking->prebook) {
-            Log::error('TBO Hotel BookingDetails After Book Skipped', [
-                'hotel_booking_id' => $booking->uuid,
-                'reason' => 'The booking prebook record is unavailable.',
-            ]);
-
-            return;
-        }
-
-        $payload = $this->bookingDetailRequest($booking);
-
-        HotelBookingEvent::create([
-            'hotel_prebook_id' => $booking->hotel_prebook_id,
-            'hotel_booking_id' => $booking->id,
-            'provider' => 'tbo',
-            'stage' => 'detail_request',
-            'provider_reference' => $booking->confirmation_number,
-            'request_data' => $payload,
-            'occurred_at' => now(),
-        ]);
-
-        try {
-            $tboResponse = $this->tboHotelService->bookingDetail($payload);
-        } catch (Throwable $e) {
-            HotelBookingEvent::create([
-                'hotel_prebook_id' => $booking->hotel_prebook_id,
-                'hotel_booking_id' => $booking->id,
-                'provider' => 'tbo',
-                'stage' => 'detail_transport_error',
-                'provider_reference' => $booking->confirmation_number,
-                'response_data' => [
-                    'trigger' => 'after_book',
-                    'message' => 'No response was received from the provider.',
-                ],
-                'occurred_at' => now(),
-            ]);
-
-            Log::error('TBO Hotel BookingDetails After Book Failed', [
-                'hotel_booking_id' => $booking->uuid,
-                'confirmation_number' => $booking->confirmation_number,
-                'message' => $e->getMessage(),
-            ]);
-
-            return;
-        }
-
-        $statusCode = (int) data_get($tboResponse, 'Status.Code', 500);
-
-        DB::transaction(function () use ($booking, $statusCode, $tboResponse) {
-            $booking->update([
-                'tbo_booking_detail_response' => $tboResponse,
-                'booking_details_checked_at' => now(),
-            ]);
-
-            HotelBookingEvent::create([
-                'hotel_prebook_id' => $booking->hotel_prebook_id,
-                'hotel_booking_id' => $booking->id,
-                'provider' => 'tbo',
-                'stage' => 'detail',
-                'provider_status_code' => $statusCode,
-                'provider_reference' => $booking->confirmation_number,
-                'response_data' => $tboResponse,
-                'occurred_at' => now(),
-            ]);
-        });
-
-        if ($statusCode !== 200) {
-            Log::warning('TBO Hotel BookingDetails After Book Returned Error', [
-                'hotel_booking_id' => $booking->uuid,
-                'confirmation_number' => $booking->confirmation_number,
-                'provider_status' => data_get($tboResponse, 'Status'),
-            ]);
-
-            return;
-        }
-
-        $details = data_get($tboResponse, 'BookingDetail', []);
+        // Cancel failed and BookingDetail shows the booking is still active.
         $booking->update([
-            'status' => $this->localStatusForProviderBooking(data_get($details, 'BookingStatus'), $booking->status),
-            'booking_reference_id' => data_get($details, 'BookingReferenceId')
-                ?? data_get($tboResponse, 'BookingReferenceId')
-                ?? $booking->booking_reference_id,
-            'confirmation_number' => data_get($details, 'ConfirmationNumber') ?? $booking->confirmation_number,
-            'hotel_confirmation_number' => data_get($details, 'HotelConfirmationNumber') ?? $booking->hotel_confirmation_number,
+            'status' => 'confirmed',
+            'tbo_cancel_response' => $tboResponse,
+            'cancelled_at' => null,
         ]);
-
-        Log::info('TBO Hotel BookingDetails After Book Saved', [
+        Log::error('TBO hotel booking could not be cancelled via API; report to ops@tbo.com for manual cancellation.', [
             'hotel_booking_id' => $booking->uuid,
             'confirmation_number' => $booking->confirmation_number,
             'provider_status' => data_get($tboResponse, 'Status'),
         ]);
+
+        return response()->json([
+            'message' => $statusCode === null
+                ? 'The cancellation request did not complete and the booking is still active. Please try again.'
+                : $this->statusMessage($statusCode, data_get($tboResponse, 'Status.Description')),
+            'provider_status' => data_get($tboResponse, 'Status'),
+            'data' => $this->normalizeBooking($booking->fresh(), true),
+        ], $statusCode === null ? 502 : $this->httpStatusForProviderStatus($statusCode));
     }
 
     /** Build TBO's BookingDetail lookup with both provider identifiers. */
@@ -2410,6 +2350,7 @@ class HotelController extends Controller
             'payment_mode' => $prebook->payment_mode,
             'booking_code' => $room['BookingCode'] ?? $prebook->booking_code,
             'price_quote' => $this->normalizePriceQuote($prebook->priceQuote),
+            'price_change' => $this->prebookPriceChange($prebook),
             'stay' => [
                 'check_in' => $searchSession?->check_in?->toDateString(),
                 'check_out' => $searchSession?->check_out?->toDateString(),
@@ -2478,6 +2419,44 @@ class HotelController extends Controller
         return $room;
     }
 
+    /**
+     * Compare the Search fare with the final PreBook fare. TBO honours the PreBook price, so
+     * the guest must be told, and must accept it again when it moved by more than the tolerance.
+     *
+     * @return array{changed: bool, direction: string|null, percent: float, requires_confirmation: bool}
+     */
+    protected function prebookPriceChange(HotelPrebook $prebook): array
+    {
+        $none = ['changed' => false, 'direction' => null, 'percent' => 0.0, 'requires_confirmation' => false];
+
+        $searchFare = data_get($prebook->search_room, 'TotalFare');
+        $searchCurrency = strtoupper((string) data_get($prebook->search_room, 'Currency', ''));
+        $finalRoom = $this->prebookProviderRoom($prebook);
+        $finalFare = $finalRoom['TotalFare'] ?? null;
+        $finalCurrency = strtoupper((string) ($finalRoom['Currency'] ?? ''));
+
+        if (! is_numeric($searchFare) || ! is_numeric($finalFare) || (float) $searchFare <= 0
+            || ($searchCurrency !== '' && $finalCurrency !== '' && $searchCurrency !== $finalCurrency)) {
+            return $none;
+        }
+
+        $difference = (float) $finalFare - (float) $searchFare;
+        if (abs($difference) < 0.005) {
+            return $none;
+        }
+
+        $percent = round(abs($difference) / (float) $searchFare * 100, 2);
+        $tolerance = (float) config('tbohotel.price_change_tolerance_percent', 0.5);
+
+        return [
+            'changed' => true,
+            'direction' => $difference > 0 ? 'increase' : 'decrease',
+            'percent' => $percent,
+            // A price drop never needs re-confirmation; only an increase above the tolerance does.
+            'requires_confirmation' => $difference > 0 && $percent > $tolerance,
+        ];
+    }
+
     protected function validateBookingGuests(HotelPrebook $prebook, array $customerDetails): void
     {
         $paxRooms = $prebook->searchSession?->pax_rooms ?? [];
@@ -2497,6 +2476,20 @@ class HotelController extends Controller
                 throw ValidationException::withMessages([
                     "customer_details.$index.customer_names" => ['Guest types must match the adults and children in the hotel search.'],
                 ]);
+            }
+        }
+
+        // Every guest, across all rooms, needs their own first and last name.
+        $seenNames = [];
+        foreach ($customerDetails as $roomIndex => $room) {
+            foreach (($room['customer_names'] ?? []) as $guestIndex => $guest) {
+                $key = Str::lower(preg_replace('/\s+/', ' ', trim(($guest['first_name'] ?? '').' '.($guest['last_name'] ?? ''))));
+                if (isset($seenNames[$key])) {
+                    throw ValidationException::withMessages([
+                        "customer_details.$roomIndex.customer_names.$guestIndex.first_name" => ['Two guests have the same name - every guest needs their own first and last name.'],
+                    ]);
+                }
+                $seenNames[$key] = true;
             }
         }
     }
@@ -2651,17 +2644,7 @@ class HotelController extends Controller
 
     protected function localStatusForProviderBooking(?string $providerStatus, string $currentStatus): string
     {
-        $status = strtolower((string) $providerStatus);
-
-        if (str_contains($status, 'cancel')) {
-            return 'cancelled';
-        }
-
-        if (str_contains($status, 'confirm') || str_contains($status, 'voucher')) {
-            return 'confirmed';
-        }
-
-        return $currentStatus;
+        return HotelBookingDetailSyncService::localStatusForProviderBooking($providerStatus, $currentStatus);
     }
 
     protected function validateChildrenAges(array $rooms): void
@@ -2677,9 +2660,9 @@ class HotelController extends Controller
             }
 
             foreach ($ages as $age) {
-                if (! is_numeric($age) || (int) $age < 0 || (int) $age > 18) {
+                if (! is_numeric($age) || (int) $age < 1 || (int) $age > 17) {
                     throw ValidationException::withMessages([
-                        "rooms.$index.children_ages" => ['Child age must be between 0 and 18.'],
+                        "rooms.$index.children_ages" => ['Child age must be between 1 and 17.'],
                     ]);
                 }
             }

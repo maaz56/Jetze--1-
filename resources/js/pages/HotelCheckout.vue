@@ -21,6 +21,7 @@ import {
 } from "lucide-vue-next";
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
+import { formatRoomNames } from "@/lib/hotelRoomName";
 
 const route = useRoute();
 const router = useRouter();
@@ -72,12 +73,42 @@ const disclosureItems = (value) => {
 };
 const roomPromotions = computed(() => disclosureItems(prebook.value?.room?.room_promotion));
 const rateConditions = computed(() => disclosureItems(prebook.value?.room?.rate_conditions));
-const roomName = computed(() => {
-  const name = prebook.value?.room?.name;
-  return Array.isArray(name)
-    ? name.filter(Boolean).join(", ")
-    : name || "Selected room";
+const roomName = computed(() => formatRoomNames(prebook.value?.room?.name, "Selected room"));
+
+// A fare increase above TBO's tolerance must be accepted again before the booking continues.
+const priceChange = computed(() => prebook.value?.price_change || null);
+const priceChangeAccepted = ref(false);
+const needsPriceConfirmation = computed(() => Boolean(priceChange.value?.requires_confirmation));
+
+// TBO requires first/last names of 2 to 25 letters (spaces allowed); no digits or symbols.
+const NAME_PATTERN = /^[A-Za-z]+(?: [A-Za-z]+)*$/;
+const sanitizeName = (value) =>
+  String(value || "")
+    .replace(/[^A-Za-z ]/g, "")
+    .replace(/ {2,}/g, " ")
+    .replace(/^ /, "")
+    .slice(0, 25);
+const normalizedGuestName = (guest) =>
+  `${guest.first_name || ""} ${guest.last_name || ""}`.trim().replace(/\s+/g, " ").toLowerCase();
+const duplicateGuestKeys = computed(() => {
+  const seen = new Map();
+  const duplicates = new Set();
+  customerDetails.value.forEach((room, roomIndex) => {
+    room.customer_names.forEach((guest, guestIndex) => {
+      const name = normalizedGuestName(guest);
+      if (!guest.first_name || !guest.last_name) return;
+      const key = `${roomIndex}-${guestIndex}`;
+      if (seen.has(name)) {
+        duplicates.add(seen.get(name));
+        duplicates.add(key);
+      } else {
+        seen.set(name, key);
+      }
+    });
+  });
+  return duplicates;
 });
+const hasDuplicateGuests = computed(() => duplicateGuestKeys.value.size > 0);
 const stayNights = computed(() => {
   const checkIn = prebook.value?.stay?.check_in;
   const checkOut = prebook.value?.stay?.check_out;
@@ -173,6 +204,15 @@ const loadPrebook = async () => {
 const submitReservation = async () => {
   if (!prebook.value || isExpired.value) return;
 
+  if (hasDuplicateGuests.value) {
+    errorMessage.value = "";
+    return;
+  }
+
+  if (needsPriceConfirmation.value && !priceChangeAccepted.value) {
+    return;
+  }
+
   errorMessage.value = "";
   try {
     const response = await hotelStore.reserveHotel({
@@ -180,6 +220,7 @@ const submitReservation = async () => {
       email: email.value,
       phone_number: phoneNumber.value,
       customer_details: customerDetails.value,
+      price_change_acknowledged: priceChangeAccepted.value,
     });
     router.push({
       name: "HotelBookingDetails",
@@ -275,6 +316,35 @@ onBeforeUnmount(() => window.clearInterval(countdownTimer));
             </span>
           </div>
 
+          <!-- Price change since search -->
+          <div
+            v-if="priceChange?.changed"
+            class="rounded border p-3.5 text-xs"
+            :class="
+              needsPriceConfirmation
+                ? 'border-destructive/40 bg-destructive/10 text-foreground'
+                : 'border-chart-4/40 bg-chart-4/10 text-foreground'
+            "
+          >
+            <div class="flex items-start gap-2">
+              <AlertCircle class="mt-0.5 h-4 w-4 shrink-0" :class="needsPriceConfirmation ? 'text-destructive' : ''" />
+              <div class="space-y-1.5">
+                <p class="font-bold">
+                  The price {{ priceChange.direction === "decrease" ? "decreased" : "changed" }} by
+                  {{ priceChange.percent }}% since your search.
+                </p>
+                <p>
+                  The final price confirmed by the hotel provider is
+                  <strong>{{ formatMoney(finalFare) }}</strong>. This is the price you will be charged.
+                </p>
+                <label v-if="needsPriceConfirmation" class="mt-1 flex cursor-pointer items-start gap-2 font-semibold">
+                  <input v-model="priceChangeAccepted" type="checkbox" class="mt-0.5 h-4 w-4" />
+                  <span>I accept the new price and want to continue.</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
           <!-- Guest Details Form -->
           <form class="space-y-6" @submit.prevent="submitReservation">
             <!-- Rooms & Guests Input Cards -->
@@ -327,13 +397,15 @@ onBeforeUnmount(() => window.clearInterval(countdownTimer));
                         First Name <span class="text-destructive">*</span>
                       </label>
                       <input
-                        v-model.trim="guest.first_name"
+                        v-model="guest.first_name"
+                        @input="guest.first_name = sanitizeName($event.target.value)"
+                        @blur="guest.first_name = guest.first_name.trim()"
                         required
                         type="text"
                         minlength="2"
                         maxlength="25"
-                        pattern="[A-Za-z]+"
-                        title="Use 2 to 25 English letters only."
+                        pattern="[A-Za-z]+( [A-Za-z]+)*"
+                        title="Use 2 to 25 English letters (spaces allowed)."
                         placeholder="e.g. John"
                         class="h-11 w-full rounded border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none placeholder:text-muted-foreground/60 transition focus:border-primary focus:ring-1 focus:ring-primary shadow-2xs"
                       />
@@ -345,18 +417,26 @@ onBeforeUnmount(() => window.clearInterval(countdownTimer));
                         Last Name <span class="text-destructive">*</span>
                       </label>
                       <input
-                        v-model.trim="guest.last_name"
+                        v-model="guest.last_name"
+                        @input="guest.last_name = sanitizeName($event.target.value)"
+                        @blur="guest.last_name = guest.last_name.trim()"
                         required
                         type="text"
                         minlength="2"
                         maxlength="25"
-                        pattern="[A-Za-z]+"
-                        title="Use 2 to 25 English letters only."
+                        pattern="[A-Za-z]+( [A-Za-z]+)*"
+                        title="Use 2 to 25 English letters (spaces allowed)."
                         placeholder="e.g. Smith"
                         class="h-11 w-full rounded border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none placeholder:text-muted-foreground/60 transition focus:border-primary focus:ring-1 focus:ring-primary shadow-2xs"
                       />
                     </div>
                   </div>
+                  <p
+                    v-if="duplicateGuestKeys.has(`${roomIndex}-${guestIndex}`)"
+                    class="mt-2 text-xs font-semibold text-destructive"
+                  >
+                    Two guests have the same name - every guest needs their own first and last name.
+                  </p>
                 </div>
               </div>
             </div>
@@ -490,7 +570,7 @@ onBeforeUnmount(() => window.clearInterval(countdownTimer));
               <Button
                 type="submit"
                 class="h-12 px-8 text-sm font-bold shrink-0 shadow-md shadow-primary/20"
-                :disabled="isExpired || isSavingReservation"
+                :disabled="isExpired || isSavingReservation || hasDuplicateGuests || (needsPriceConfirmation && !priceChangeAccepted)"
                 :is-loading="isSavingReservation"
               >
                 {{ isSavingReservation ? "Saving reservation..." : "Proceed to payment" }}

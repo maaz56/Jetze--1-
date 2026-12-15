@@ -17,6 +17,7 @@ import {
   Wifi,
 } from "lucide-vue-next";
 import Button from "@/components/ui/button/Button.vue";
+import { formatRoomNames } from "@/lib/hotelRoomName";
 
 const props = defineProps({
   hotel: { type: Object, required: true },
@@ -240,11 +241,7 @@ const firstPromotion = computed(() => {
   return props.hotel?.promotions?.[0] || activeRoom.value?.room_promotion?.[0] || null;
 });
 
-const formatRoomName = (room) => {
-  if (!room) return "Standard Room";
-  if (Array.isArray(room.name)) return room.name.filter(Boolean).join(", ") || "Standard Room";
-  return room.name || "Standard Room";
-};
+const formatRoomName = (room) => formatRoomNames(room?.name, "Standard Room");
 
 const formatMeal = (mealType) => {
   if (!mealType) return "Room Only";

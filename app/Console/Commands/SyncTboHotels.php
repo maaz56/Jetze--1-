@@ -163,7 +163,9 @@ class SyncTboHotels extends Command
         $countryCode = strtoupper((string) ($hotel['CountryCode'] ?? $city->country_code));
         $countryName = $hotel['CountryName'] ?? $city->country?->name;
         $cityName = $hotel['CityName'] ?? $city->name;
+        $existing = TboHotel::where('hotel_code', $hotelCode)->first();
 
+        // The list endpoint carries less data than HotelDetails; never wipe what the details sync stored.
         TboHotel::updateOrCreate(
             ['hotel_code' => $hotelCode],
             [
@@ -177,10 +179,10 @@ class SyncTboHotels extends Command
                 'map' => $hotel['Map'] ?? null,
                 'latitude' => $latitude,
                 'longitude' => $longitude,
-                'images' => $hotel['Images'] ?? null,
-                'facilities' => $hotel['HotelFacilities'] ?? null,
-                'description' => $hotel['Description'] ?? null,
-                'raw_response' => $hotel,
+                'images' => $hotel['Images'] ?? $existing?->images,
+                'facilities' => $hotel['HotelFacilities'] ?? $existing?->facilities,
+                'description' => $hotel['Description'] ?? $existing?->description,
+                'raw_response' => array_merge($existing?->raw_response ?? [], $hotel),
                 'search_text' => trim(implode(' ', array_filter([
                     $hotelName,
                     $cityName,

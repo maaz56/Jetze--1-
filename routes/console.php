@@ -35,3 +35,28 @@ Schedule::command('popular-routes:refresh-prices')
     ->everyFifteenMinutes()
     ->withoutOverlapping()
     ->onOneServer();
+
+// Background TBO static-data sync. Switched on/off with `php artisan tbo-hotels:scheduler start|stop`.
+// Every run fetches details for the next batch of hotels that have none yet, or whose details are
+// older than the configured number of days, so the data also refreshes itself over time.
+Schedule::call(function () {
+    $state = \App\Console\Commands\TboHotelsScheduler::state();
+
+    \Illuminate\Support\Facades\Artisan::call('tbo-hotels:sync-details', [
+        '--limit' => (int) $state['limit'],
+        '--stale-days' => (int) $state['stale_days'],
+    ]);
+})
+    ->name('tbo-hotels-details-sync')
+    ->everyFiveMinutes()
+    ->when(fn () => \App\Console\Commands\TboHotelsScheduler::enabled())
+    ->withoutOverlapping(120)
+    ->onOneServer();
+
+// Pick up newly added cities and hotels once a month.
+Schedule::command('tbo-hotels:sync --skip-countries --skip-cities')
+    ->monthlyOn(1, '02:00')
+    ->when(fn () => \App\Console\Commands\TboHotelsScheduler::enabled())
+    ->withoutOverlapping(720)
+    ->runInBackground()
+    ->onOneServer();

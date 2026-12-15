@@ -19,7 +19,7 @@ import {
   User,
   Users,
 } from "lucide-vue-next";
-import { computed, onMounted, ref } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 
 const route = useRoute();
@@ -63,6 +63,21 @@ const formatPolicy = (policy) => {
   const charge = policy?.CancellationCharge;
   const type = policy?.ChargeType ? ` (${policy.ChargeType})` : "";
   return `From ${policy?.FromDate || "the stated date"}: ${charge ?? "—"}${type}`;
+};
+
+// Hold-period countdown, derived from the server's expiry so it survives refreshes.
+const nowMs = ref(Date.now());
+let countdownTimer;
+const remainingSeconds = computed(() => {
+  const expiresAt = booking.value?.reservation_expires_at;
+  if (!expiresAt) return Math.max(0, Math.floor(Number(booking.value?.remaining_seconds) || 0));
+  return Math.max(0, Math.floor((new Date(expiresAt).getTime() - nowMs.value) / 1000));
+});
+const isHoldExpired = computed(() => isPaymentPending.value && remainingSeconds.value <= 0);
+const formatCountdown = (seconds) => {
+  const safe = Math.max(0, Math.floor(Number(seconds) || 0));
+  const minutes = String(Math.floor(safe / 60)).padStart(2, "0");
+  return `${minutes}:${String(safe % 60).padStart(2, "0")}`;
 };
 
 const loadBooking = async () => {
@@ -119,7 +134,13 @@ const payNow = () => {
   });
 };
 
-onMounted(loadBooking);
+onMounted(() => {
+  countdownTimer = window.setInterval(() => {
+    nowMs.value = Date.now();
+  }, 1000);
+  loadBooking();
+});
+onBeforeUnmount(() => window.clearInterval(countdownTimer));
 </script>
 
 <template>
@@ -177,6 +198,7 @@ onMounted(loadBooking);
 
               <Button
                 v-if="isPaymentPending"
+                :disabled="isHoldExpired"
                 class="h-10 px-6 text-xs font-bold rounded bg-primary text-white shadow-xs hover:bg-primary/95"
                 @click="payNow"
               >
@@ -242,12 +264,22 @@ onMounted(loadBooking);
                   <p class="mt-1 text-xs opacity-85 leading-relaxed max-w-2xl">
                     {{
                       isPaymentPending
-                        ? "Complete payment before the hold period expires to secure your confirmed voucher."
+                        ? isHoldExpired
+                          ? "The hold period has expired. Please search again to book this room."
+                          : "Complete payment before the hold period expires to secure your confirmed voucher."
                         : booking.status === "cancelled"
                         ? `Cancelled at ${booking.cancelled_at ? new Date(booking.cancelled_at).toLocaleString() : 'requested time'}.`
                         : "A confirmation email with your official hotel voucher has been generated and your room is reserved."
                     }}
                   </p>
+                  <div
+                    v-if="isPaymentPending"
+                    class="mt-2 inline-flex items-center gap-2 rounded border px-2.5 py-1 text-xs font-bold"
+                    :class="isHoldExpired ? 'border-destructive/40 bg-destructive/10 text-destructive' : 'border-chart-4/40 bg-white/70 text-slate-900'"
+                  >
+                    <span>{{ isHoldExpired ? "Hold expired" : "Time left to pay" }}</span>
+                    <span class="font-mono tabular-nums">{{ formatCountdown(remainingSeconds) }}</span>
+                  </div>
                 </div>
               </div>
 

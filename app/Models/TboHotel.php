@@ -24,6 +24,7 @@ class TboHotel extends Model
         'description',
         'raw_response',
         'search_text',
+        'details_synced_at',
     ];
 
     protected $casts = [
@@ -32,6 +33,7 @@ class TboHotel extends Model
         'raw_response' => 'array',
         'latitude' => 'decimal:7',
         'longitude' => 'decimal:7',
+        'details_synced_at' => 'datetime',
     ];
 
     public function city(): BelongsTo
