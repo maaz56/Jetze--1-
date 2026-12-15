@@ -348,6 +348,10 @@ class BookingController extends Controller
 
     public function store(Request $request)
     {
+        if ($request->user()?->isDemo()) {
+            abort(403, 'Demo accounts cannot book flights.');
+        }
+
         $this->ensureMainContactCountry($request);
 
         $priceQuote = $this->loadBookingQuote($request);
@@ -1919,6 +1923,10 @@ class BookingController extends Controller
 
     public function saveAdminBooking(Request $request)
     {
+        if ($request->user()?->isDemo()) {
+            abort(403, 'Demo accounts cannot book flights.');
+        }
+
         $totalAmount = $request->bookingData['fares'][0]['totals']['total'] ?? 0;
         $bookingJsonData = json_encode($request->bookingData);
 

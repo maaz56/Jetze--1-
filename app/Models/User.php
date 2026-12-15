@@ -67,7 +67,7 @@ class User extends Authenticatable implements MustVerifyEmail
         ];
     }
 
-    /** Demo accounts may browse and book but must never issue a ticket. */
+    /** Demo accounts may browse flights but can never book or issue a ticket. */
     public function isDemo(): bool
     {
         return (bool) $this->is_demo;
