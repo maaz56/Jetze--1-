@@ -68,6 +68,17 @@ class SyncTboHotelDetails extends Command
             }
 
             $statusCode = (int) data_get($response, 'Status.Code', 500);
+
+            // TBO answers "No Hotels Found" when none of the codes have static content. Mark them as
+            // attempted so they do not sit at the front of the queue and block every later run.
+            if ($statusCode === 500 && stripos((string) data_get($response, 'Status.Description'), 'No Hotels Found') !== false) {
+                $this->markAttempted($hotels->pluck('id')->all());
+                $missing += $hotels->count();
+                $this->line("{$processed}/".($limit > 0 ? min($limit, $total) : $total)." processed, {$stored} stored, {$missing} not returned by TBO");
+
+                continue;
+            }
+
             if ($statusCode !== 200) {
                 $failedChunks++;
                 Log::warning('TBO hotel details returned a non-success status', [
@@ -88,6 +99,7 @@ class SyncTboHotelDetails extends Command
 
                 if (! is_array($details)) {
                     $missing++;
+                    $this->markAttempted([$hotel->id]);
 
                     continue;
                 }
@@ -179,6 +191,12 @@ class SyncTboHotelDetails extends Command
             'search_text' => trim(implode(' ', array_filter([$name, $cityName, $countryName, $address, $details['HotelRating'] ?? null]))),
             'details_synced_at' => now(),
         ])->save();
+    }
+
+    /** Stamp hotels TBO has no static content for; they are retried once --stale-days passes. */
+    protected function markAttempted(array $ids): void
+    {
+        TboHotel::whereIn('id', $ids)->update(['details_synced_at' => now()]);
     }
 
     protected function parseMap(?string $map): array
