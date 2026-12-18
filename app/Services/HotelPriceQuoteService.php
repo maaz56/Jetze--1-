@@ -23,12 +23,19 @@ class HotelPriceQuoteService
         mixed $providerAmount,
         string $providerCurrency,
         string $sellingCurrency,
+        mixed $marginBaseAmount = null,
     ): HotelPriceQuote {
         $providerMoney = $this->currencyConversionService->makeMoney($providerAmount, $providerCurrency);
         $providerAedMoney = $this->currencyConversionService->toBaseMoney(
             $providerMoney['amount'],
             $providerMoney['currency'],
         );
+
+        // TBO's Book API only accepts its own TotalFare, but the price sold to the customer is
+        // built from the RecommendedSellingRate, so the margin base can differ from the cost.
+        $baseAedMoney = is_numeric($marginBaseAmount) && (float) $marginBaseAmount > 0
+            ? $this->currencyConversionService->toBaseMoney($marginBaseAmount, $providerMoney['currency'])
+            : $providerAedMoney;
 
         // Margin is calculated in AED on the TBO cost; TBO itself always receives provider_amount.
         $session = $prebook->searchSession;
@@ -39,7 +46,7 @@ class HotelPriceQuoteService
         );
         $stay = $this->hotelMarginService->stayShape($session);
         $margin = $this->hotelMarginService->apply(
-            $providerAedMoney['amount'],
+            $baseAedMoney['amount'],
             $this->hotelMarginService->resolveRule($context),
             $stay,
             $context,
@@ -47,7 +54,7 @@ class HotelPriceQuoteService
         $sellingAedMoney = $this->currencyConversionService->makeMoney($margin['amount_after'], 'AED');
         $adjustments = $margin['snapshot'] ? [$margin['snapshot']] : [];
 
-        $expectedAed = bcadd($providerAedMoney['amount'], $margin['signed_amount'], 8);
+        $expectedAed = bcadd($baseAedMoney['amount'], $margin['signed_amount'], 8);
         if (bccomp($expectedAed, $sellingAedMoney['amount'], 2) !== 0) {
             throw new \UnexpectedValueException('Hotel quote does not reconcile with its margin adjustment.');
         }

@@ -73,6 +73,11 @@ const disclosureItems = (value) => {
 };
 const roomPromotions = computed(() => disclosureItems(prebook.value?.room?.room_promotion));
 const rateConditions = computed(() => disclosureItems(prebook.value?.room?.rate_conditions));
+const roomAmenities = computed(() => disclosureItems(prebook.value?.room?.amenities));
+const showAllAmenities = ref(false);
+const visibleAmenities = computed(() =>
+  showAllAmenities.value ? roomAmenities.value : roomAmenities.value.slice(0, 8),
+);
 const roomName = computed(() => formatRoomNames(prebook.value?.room?.name, "Selected room"));
 
 // A fare increase above TBO's tolerance must be accepted again before the booking continues.
@@ -638,6 +643,28 @@ onBeforeUnmount(() => window.clearInterval(countdownTimer));
                   >
                     {{ prebook.room.inclusion }}
                   </span>
+                </div>
+
+                <div v-if="roomAmenities.length" class="mt-3">
+                  <p class="text-[11px] font-bold uppercase tracking-wider text-slate-700">Room amenities</p>
+                  <ul class="mt-1.5 flex flex-wrap gap-1.5">
+                    <li
+                      v-for="(amenity, index) in visibleAmenities"
+                      :key="`amenity-${index}`"
+                      class="inline-flex items-center gap-1 rounded-sm border border-border bg-muted/60 px-2 py-0.5 text-[11px] text-foreground"
+                    >
+                      <Check class="h-3 w-3 shrink-0 text-primary" />
+                      {{ amenity }}
+                    </li>
+                  </ul>
+                  <button
+                    v-if="roomAmenities.length > 8"
+                    type="button"
+                    class="mt-1.5 text-[11px] font-bold text-primary hover:underline"
+                    @click="showAllAmenities = !showAllAmenities"
+                  >
+                    {{ showAllAmenities ? "Show fewer amenities" : `Show all ${roomAmenities.length} amenities` }}
+                  </button>
                 </div>
               </div>
 

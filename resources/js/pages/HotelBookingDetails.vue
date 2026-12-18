@@ -35,6 +35,10 @@ const isCancelling = computed(() => hotelStore.getIsCancelling);
 const isPaymentPending = computed(
   () => booking.value?.status === "payment_pending",
 );
+const isFailed = computed(() =>
+  ["failed", "expired"].includes(booking.value?.status),
+);
+const isProcessing = computed(() => booking.value?.status === "processing");
 const guestsByRoom = computed(() =>
   (booking.value?.guests || []).reduce((rooms, guest) => {
     const roomIndex = Number(guest.room_index || 0);
@@ -179,15 +183,16 @@ onBeforeUnmount(() => window.clearInterval(countdownTimer));
           <div class="flex flex-wrap items-center justify-between gap-4 print:hidden">
             <div>
               <p class="text-xs font-bold uppercase tracking-wider text-primary">
-                {{ isPaymentPending ? "Reservation Summary" : "Official Hotel Voucher" }}
+                {{ isPaymentPending || isFailed || isProcessing ? "Reservation Summary" : "Official Hotel Voucher" }}
               </p>
               <h1 class="mt-1 text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">
-                {{ isPaymentPending ? "Payment Pending" : "Booking Confirmed" }}
+                {{ isPaymentPending ? "Payment Pending" : isFailed ? "Booking Failed" : isProcessing ? "Booking In Progress" : "Booking Confirmed" }}
               </h1>
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
               <Button
+                v-if="!isFailed && !isProcessing"
                 variant="outline"
                 class="h-10 px-4 gap-2 text-xs font-semibold rounded border-slate-200 bg-white text-slate-700 shadow-2xs hover:bg-slate-50 hover:text-slate-900"
                 @click="printBooking"
@@ -229,7 +234,9 @@ onBeforeUnmount(() => window.clearInterval(countdownTimer));
             :class="
               isPaymentPending
                 ? 'border-amber-300/80 bg-amber-50/90 text-amber-950'
-                : booking.status === 'cancelled'
+                : isProcessing
+                ? 'border-amber-300/80 bg-amber-50/90 text-amber-950'
+                : booking.status === 'cancelled' || isFailed
                 ? 'border-rose-300/80 bg-rose-50/90 text-rose-950'
                 : 'border-emerald-300/80 bg-emerald-50/90 text-emerald-950'
             "
@@ -241,13 +248,15 @@ onBeforeUnmount(() => window.clearInterval(countdownTimer));
                   :class="
                     isPaymentPending
                       ? 'bg-amber-600 text-white'
-                      : booking.status === 'cancelled'
+                      : isProcessing
+                      ? 'bg-amber-600 text-white'
+                      : booking.status === 'cancelled' || isFailed
                       ? 'bg-rose-600 text-white'
                       : 'bg-emerald-600 text-white'
                   "
                 >
-                  <AlertCircle v-if="isPaymentPending" class="h-6 w-6" />
-                  <ShieldAlert v-else-if="booking.status === 'cancelled'" class="h-6 w-6" />
+                  <AlertCircle v-if="isPaymentPending || isProcessing" class="h-6 w-6" />
+                  <ShieldAlert v-else-if="booking.status === 'cancelled' || isFailed" class="h-6 w-6" />
                   <CheckCircle2 v-else class="h-6 w-6" />
                 </span>
 
@@ -256,6 +265,10 @@ onBeforeUnmount(() => window.clearInterval(countdownTimer));
                     {{
                       isPaymentPending
                         ? "Your room reservation is saved and waiting for payment"
+                        : isFailed
+                        ? "This hotel booking could not be completed"
+                        : isProcessing
+                        ? "Your hotel booking is being processed"
                         : booking.status === "cancelled"
                         ? "This hotel booking has been cancelled"
                         : "Your hotel booking is confirmed & guaranteed!"
@@ -267,6 +280,10 @@ onBeforeUnmount(() => window.clearInterval(countdownTimer));
                         ? isHoldExpired
                           ? "The hold period has expired. Please search again to book this room."
                           : "Complete payment before the hold period expires to secure your confirmed voucher."
+                        : isFailed
+                        ? "The provider did not confirm this booking, so no room is reserved. Please search again and try another booking."
+                        : isProcessing
+                        ? "We are waiting for the provider to confirm. Please do not book again; check My Trips shortly."
                         : booking.status === "cancelled"
                         ? `Cancelled at ${booking.cancelled_at ? new Date(booking.cancelled_at).toLocaleString() : 'requested time'}.`
                         : "A confirmation email with your official hotel voucher has been generated and your room is reserved."

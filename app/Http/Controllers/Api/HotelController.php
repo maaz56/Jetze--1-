@@ -808,6 +808,8 @@ class HotelController extends Controller
             ]);
 
             $providerRoom = $this->prebookProviderRoom($prebook);
+            // TBO's Book API validates TotalFare, so that stays the provider amount; the
+            // RecommendedSellingRate is only the base that the customer price is built from.
             $providerAmount = $providerRoom['TotalFare'] ?? null;
             $providerCurrency = strtoupper((string) ($providerRoom['Currency'] ?? ''));
 
@@ -822,6 +824,7 @@ class HotelController extends Controller
                 $providerAmount,
                 $providerCurrency,
                 $this->currencyCodeForRequest($request, $validated['currency_code'] ?? null),
+                $this->providerSellingBase($providerRoom, $prebook->search_room),
             );
 
             HotelBookingEvent::create([
@@ -1886,7 +1889,7 @@ class HotelController extends Controller
                     if (isset($room['TotalFare']) && preg_match('/^[A-Z]{3}$/', $roomCurrency)) {
                         try {
                             $displayMoney = $this->hotelMarginService->priceInCurrency(
-                                $room['TotalFare'], $roomCurrency, $displayCurrency, $marginContext, $stay,
+                                $this->providerSellingBase($room), $roomCurrency, $displayCurrency, $marginContext, $stay,
                             )['display'];
                         } catch (ValidationException) {
                             $displayMoney = null;
@@ -2266,6 +2269,14 @@ class HotelController extends Controller
             ),
             'booking_code' => $room['BookingCode'] ?? null,
             'inclusion' => $room['Inclusion'] ?? null,
+            // PreBook is the authoritative source for the room amenities shown at checkout.
+            'amenities' => collect($room['Amenities'] ?? [])
+                ->flatten()
+                ->filter(fn ($amenity) => is_string($amenity) && trim($amenity) !== '')
+                ->map(fn (string $amenity) => trim($amenity))
+                ->unique()
+                ->values()
+                ->all(),
             'day_rates' => $priced ? [] : ($room['DayRates'] ?? []),
             'total_fare' => $priced ? (isset($displayMoney['amount']) ? (float) $displayMoney['amount'] : null) : $totalFare,
             'total_tax' => $priced ? (isset($displayTaxMoney['amount']) ? (float) $displayTaxMoney['amount'] : null) : $totalTax,
@@ -2404,6 +2415,29 @@ class HotelController extends Controller
         return strtoupper($fallback ?: $request->input('currencyCode', 'AED'));
     }
 
+    /**
+     * The amount TBO wants sold and booked: RecommendedSellingRate, falling back to TotalFare.
+     * PreBook rooms usually omit the rate, so it is carried over from the Search room and
+     * scaled by any movement in TBO's own TotalFare between Search and PreBook.
+     */
+    protected function providerSellingBase(array $room, ?array $searchRoom = null): mixed
+    {
+        $rate = $room['RecommendedSellingRate'] ?? null;
+        if (is_numeric($rate) && (float) $rate > 0) {
+            return $rate;
+        }
+
+        $total = $room['TotalFare'] ?? null;
+        $searchRate = $searchRoom['RecommendedSellingRate'] ?? null;
+        $searchTotal = $searchRoom['TotalFare'] ?? null;
+        if (is_numeric($searchRate) && (float) $searchRate > 0 && is_numeric($total)
+            && is_numeric($searchTotal) && (float) $searchTotal > 0) {
+            return round((float) $searchRate * (float) $total / (float) $searchTotal, 2);
+        }
+
+        return $total;
+    }
+
     protected function prebookProviderRoom(HotelPrebook $prebook): array
     {
         $providerHotel = collect($prebook->tbo_response['HotelResult'] ?? [])
@@ -2429,10 +2463,10 @@ class HotelController extends Controller
     {
         $none = ['changed' => false, 'direction' => null, 'percent' => 0.0, 'requires_confirmation' => false];
 
-        $searchFare = data_get($prebook->search_room, 'TotalFare');
+        $searchFare = $this->providerSellingBase($prebook->search_room ?? []);
         $searchCurrency = strtoupper((string) data_get($prebook->search_room, 'Currency', ''));
         $finalRoom = $this->prebookProviderRoom($prebook);
-        $finalFare = $finalRoom['TotalFare'] ?? null;
+        $finalFare = $this->providerSellingBase($finalRoom, $prebook->search_room);
         $finalCurrency = strtoupper((string) ($finalRoom['Currency'] ?? ''));
 
         if (! is_numeric($searchFare) || ! is_numeric($finalFare) || (float) $searchFare <= 0
