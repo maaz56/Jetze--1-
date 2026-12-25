@@ -10,30 +10,9 @@ export function cn(...inputs) {
 const DEFAULT_CURRENCY_CODE = "AED";
 const selectedCurrencyCodeState = ref(readStoredCurrencyCode());
 
-/** Return the default currency assigned to the current public domain. */
-export function getDomainCurrencyCode(hostname) {
-    const host = String(
-        hostname ??
-            (typeof window !== "undefined" ? window.location.hostname : ""),
-    )
-        .trim()
-        .toLowerCase()
-        .replace(/^www\./, "");
-
-    if (host === "ae" || host.endsWith(".ae")) {
-        return "AED";
-    }
-
-    if (host === "pk" || host.endsWith(".pk")) {
-        return "PKR";
-    }
-
-    return null;
-}
-
 function readStoredCurrencyCode() {
     if (typeof localStorage === "undefined") {
-        return getDomainCurrencyCode() || DEFAULT_CURRENCY_CODE;
+        return DEFAULT_CURRENCY_CODE;
     }
 
     const storedCurrency = String(localStorage.getItem("currencyCode") || "")
@@ -44,7 +23,7 @@ function readStoredCurrencyCode() {
         return storedCurrency;
     }
 
-    return getDomainCurrencyCode() || DEFAULT_CURRENCY_CODE;
+    return DEFAULT_CURRENCY_CODE;
 }
 
 function normalizeCurrencyCode(currencyCode) {
