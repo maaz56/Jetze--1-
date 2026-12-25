@@ -4,8 +4,6 @@ import {
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuItem,
-    DropdownMenuLabel,
-    DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -37,7 +35,11 @@ import {
     Heart,
     Briefcase,
     Building2,
-    BadgeDollarSignIcon
+    BadgeDollarSignIcon,
+    ChevronRight,
+    CircleSlash,
+    LayoutDashboard,
+    ListChecks
 } from "lucide-vue-next";
 import {
     getSelectedCurrencyCode,
@@ -187,6 +189,17 @@ function goToDashboard(tab) {
         router.push({ name: 'Home' });
     }
 }
+
+// Account menu entries. Only customers have the sectioned dashboard.
+const accountLinks = computed(() => user.value?.role === 'customer'
+    ? [
+        { tab: 'bookings', text: 'Flight bookings', hint: 'Trips and tickets', icon: Plane },
+        { tab: 'hotel-bookings', text: 'Hotel bookings', hint: 'Stays and vouchers', icon: Building2 },
+        { tab: 'cancellation-requests', text: 'Cancellations', hint: 'Void and refund requests', icon: CircleSlash },
+        { tab: 'wallet', text: 'Transactions', hint: 'Your account ledger', icon: ListChecks },
+        { tab: 'profile', text: 'My profile', hint: 'Personal details', icon: CircleUser },
+    ]
+    : [{ tab: 'dashboard', text: 'Dashboard', hint: 'Open your workspace', icon: LayoutDashboard }]);
 
 function formatBalanceAmount(amount) {
     const numericAmount =
@@ -475,19 +488,61 @@ onUnmounted(() => {
                                     </Button>
                                 </DropdownMenuTrigger>
 
-                                <DropdownMenuContent align="end" class="w-56 bg-white border-slate-200 text-slate-900 rounded-xl shadow-2xl">
-                                    <DropdownMenuLabel class="text-slate-500 text-xs">My Account</DropdownMenuLabel>
-                                    <DropdownMenuSeparator class="bg-slate-200" />
-                                    <DropdownMenuItem @click="goToDashboard('bookings')" class="cursor-pointer focus:bg-slate-100 focus:text-slate-900">
-                                        <CircleUser class="h-4 w-4 mr-2 text-blue-500" /> Dashboard
-                                    </DropdownMenuItem>
-                                    <DropdownMenuItem @click="goToDashboard('bookings')" class="cursor-pointer focus:bg-slate-100 focus:text-slate-900">
-                                        <BookCheck class="h-4 w-4 mr-2 text-green-500" /> Bookings
-                                    </DropdownMenuItem>
-                                    <DropdownMenuSeparator class="bg-slate-200" />
-                                    <DropdownMenuItem @click="handleLogout" class="text-red-600 focus:bg-red-50 focus:text-red-600">
-                                        <LogOut class="h-4 w-4 mr-2" /> Logout
-                                    </DropdownMenuItem>
+                                <DropdownMenuContent
+                                    align="end"
+                                    :side-offset="10"
+                                    :collision-padding="12"
+                                    class="w-[19rem] max-w-[calc(100vw-1.5rem)] max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-y-auto rounded-xl border-slate-200 bg-white p-0 text-slate-900 shadow-2xl"
+                                >
+                                    <div class="bg-gradient-to-br from-primary to-[hsl(var(--primary-dark))] p-4 text-white">
+                                        <div class="flex items-center gap-3">
+                                            <div class="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white text-base font-extrabold text-primary">
+                                                <img v-if="user?.avatar" :src="user.avatar" alt="" class="h-full w-full object-cover" />
+                                                <span v-else>{{ user?.name?.charAt(0).toUpperCase() || 'U' }}</span>
+                                            </div>
+                                            <div class="min-w-0 flex-1">
+                                                <p class="truncate text-sm font-bold">{{ user?.name }}</p>
+                                                <p class="truncate text-xs text-white/80">{{ user?.email || user?.phone }}</p>
+                                            </div>
+                                        </div>
+                                        <div class="mt-3 flex items-center justify-between gap-3 rounded-lg bg-white/15 px-3 py-2">
+                                            <div class="min-w-0">
+                                                <p class="text-[11px] font-medium text-white/80">Wallet balance</p>
+                                                <p dir="ltr" :class="['truncate text-sm font-extrabold', hasNegativeLedgerBalance ? 'text-red-200' : 'text-white']">{{ formatLedgerBalance() }}</p>
+                                            </div>
+                                            <DropdownMenuItem
+                                                v-if="user?.role === 'customer'"
+                                                @click="goToDashboard('deposits')"
+                                                class="shrink-0 cursor-pointer gap-1.5 rounded-md bg-white px-3 py-1.5 text-xs font-bold text-primary focus:bg-white/90 focus:text-primary"
+                                            >
+                                                <Coins class="h-3.5 w-3.5" /> Top Up
+                                            </DropdownMenuItem>
+                                        </div>
+                                    </div>
+
+                                    <div class="p-1.5">
+                                        <DropdownMenuItem
+                                            v-for="item in accountLinks"
+                                            :key="item.tab"
+                                            @click="goToDashboard(item.tab)"
+                                            class="group cursor-pointer gap-3 rounded-lg px-2.5 py-2 focus:bg-primary/10 focus:text-slate-900"
+                                        >
+                                            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary group-focus:bg-primary group-focus:text-white">
+                                                <component :is="item.icon" class="h-4 w-4" />
+                                            </span>
+                                            <span class="min-w-0 flex-1 leading-tight">
+                                                <span class="block text-[13px] font-bold">{{ item.text }}</span>
+                                                <span class="block text-[11px] text-slate-500">{{ item.hint }}</span>
+                                            </span>
+                                            <ChevronRight class="h-4 w-4 shrink-0 text-slate-300 group-focus:text-primary" />
+                                        </DropdownMenuItem>
+                                    </div>
+
+                                    <div class="border-t border-slate-100 p-1.5">
+                                        <DropdownMenuItem @click="handleLogout" class="cursor-pointer justify-center gap-2 rounded-lg py-2 text-[13px] font-bold text-red-600 focus:bg-red-50 focus:text-red-600">
+                                            <LogOut class="h-4 w-4" /> Logout
+                                        </DropdownMenuItem>
+                                    </div>
                                 </DropdownMenuContent>
                             </DropdownMenu>
 
