@@ -685,10 +685,9 @@ class HotelController extends Controller
         // Static HotelDetails only enriches the selected room with images, size
         // and description. It must not block a valid availability result because
         // TBO can return "No Hotels Found" here even when Search has rooms.
-        // Also fetch when the cached content has no RoomDetails (it was saved
-        // from the search-card call, which asks for IsRoomDetailRequired=false),
-        // otherwise opening a hotel without a booking_code shows no room images.
-        if ($requestedBookingCode || empty($providerHotel['RoomDetails'])) {
+        // Room content comes from the monthly sync; TBO is only asked when this
+        // hotel has no stored RoomDetails yet.
+        if (empty($providerHotel['RoomDetails'])) {
             try {
                 $hotelDetailsResponse = $this->tboHotelService->hotelDetails(
                     $hotelCode,
@@ -2562,6 +2561,7 @@ class HotelController extends Controller
 
         return [
             'booking_id' => $booking->uuid,
+            'created_at' => $booking->created_at?->toIso8601String(),
             'status' => $booking->status,
             'payment_method' => $booking->payment_method,
             'paid_at' => $booking->paid_at?->toIso8601String(),

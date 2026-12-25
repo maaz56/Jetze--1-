@@ -45,6 +45,7 @@ Schedule::call(function () {
     \Illuminate\Support\Facades\Artisan::call('tbo-hotels:sync-details', [
         '--limit' => (int) $state['limit'],
         '--stale-days' => (int) $state['stale_days'],
+        '--with-rooms' => true,
     ]);
 })
     ->name('tbo-hotels-details-sync')

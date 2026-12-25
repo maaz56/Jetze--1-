@@ -290,3 +290,7 @@ html.public-type {
 .Toastify__toast-icon {
     display: none;
 }
+
+/* Customer account sub-pages follow the admin console's radius and type scale */
+.account-sub :where(.rounded-md, .rounded-lg, .rounded-xl, .rounded-2xl) { border-radius: 4px; }
+.account-sub .text-2xl, .account-sub .text-3xl { font-size: var(--text-lg); line-height: 1.4; }
