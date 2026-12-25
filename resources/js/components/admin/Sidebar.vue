@@ -38,7 +38,7 @@
           <span class="text-xs font-bold tracking-tight text-slate-900 group-hover:text-primary transition-colors leading-none truncate">
             JETZE
           </span>
-          <span class="text-[11px] font-medium text-slate-500 mt-1 flex items-center gap-1.5 leading-none">
+          <span class="text-xs font-medium text-slate-500 mt-1 flex items-center gap-1.5 leading-none">
             <span class="h-1.5 w-1.5 rounded-sm bg-emerald-500 animate-pulse flex-shrink-0"></span>
             Admin Operations
           </span>
@@ -82,9 +82,9 @@
     <nav class="flex-grow overflow-y-auto px-3 py-2.5 space-y-3.5 custom-sidebar-scroll">
       <!-- Main Core Links -->
       <div v-if="coreLinks.length > 0" class="space-y-1">
-        <div class="px-2 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center justify-between">
+        <div class="px-2 pb-1 text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center justify-between">
           <span>Main Menu</span>
-          <span v-if="searchQuery" class="text-[11px] lowercase font-normal text-slate-400">
+          <span v-if="searchQuery" class="text-xs lowercase font-normal text-slate-400">
             {{ coreLinks.length }} found
           </span>
         </div>
@@ -113,7 +113,7 @@
             <!-- Dynamic Badges -->
             <span
               v-if="link.badge > 0"
-              class="px-1.5 py-0.5 text-[10px] font-bold rounded leading-none"
+              class="px-1.5 py-0.5 text-[11px] font-bold rounded leading-none"
               :class="link.badgeColor"
             >
               {{ link.badge }}
@@ -138,7 +138,7 @@
           <button
             type="button"
             @click="toggleSection(section.originalIndex)"
-            class="group flex items-center justify-between w-full px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-500 hover:text-slate-900 rounded transition-colors focus:outline-none"
+            class="group flex items-center justify-between w-full px-2 py-1 text-xs font-bold uppercase tracking-wider text-slate-500 hover:text-slate-900 rounded transition-colors focus:outline-none"
           >
             <span class="truncate">{{ section.title }}</span>
 
@@ -146,7 +146,7 @@
               <!-- Collapsed Section Unread Badge -->
               <span
                 v-if="sectionUnreadCount(section) > 0"
-                class="px-1.5 py-0.5 text-[10px] font-bold normal-case text-white bg-rose-500 rounded leading-none"
+                class="px-1.5 py-0.5 text-[11px] font-bold normal-case text-white bg-rose-500 rounded leading-none"
               >
                 {{ sectionUnreadCount(section) }}
               </span>
@@ -186,7 +186,7 @@
               <div class="flex items-center gap-1 ml-2 flex-shrink-0">
                 <span
                   v-if="item.notify && unreadCount(item.notify) > 0"
-                  class="px-1.5 py-0.5 text-[10px] font-bold text-white bg-rose-500 rounded leading-none"
+                  class="px-1.5 py-0.5 text-[11px] font-bold text-white bg-rose-500 rounded leading-none"
                 >
                   {{ unreadCount(item.notify) }}
                 </span>
@@ -206,7 +206,7 @@
         class="px-3 py-6 text-center text-xs text-slate-500"
       >
         <p class="font-medium text-slate-700">No navigation items found</p>
-        <p class="mt-1 text-[11px] text-slate-400">Try a different search keyword</p>
+        <p class="mt-1 text-xs text-slate-400">Try a different search keyword</p>
         <button
           type="button"
           @click="searchQuery = ''"
@@ -245,7 +245,7 @@
       <!-- System Status / Version Indicator -->
       <div class="flex items-center justify-between px-2 pt-1 text-xs text-slate-400">
         <span class="font-medium text-slate-500">Jetze Admin</span>
-        <span class="inline-flex items-center gap-1.5 text-[11px] font-mono text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">
+        <span class="inline-flex items-center gap-1.5 text-xs font-mono text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">
           <span class="h-1.5 w-1.5 rounded-sm bg-emerald-500"></span>
           Live
         </span>

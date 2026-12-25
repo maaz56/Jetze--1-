@@ -293,7 +293,7 @@ const roomImage = (room) => {
             </button>
             
             <!-- Index indicator -->
-            <span class="absolute bottom-2 right-2 rounded-sm bg-slate-950/75 px-1.5 py-0.5 text-[10px] font-bold text-white">
+            <span class="absolute bottom-2 right-2 rounded-sm bg-slate-950/75 px-1.5 py-0.5 text-[11px] font-bold text-white">
               {{ currentImageIndex + 1 }}/{{ allImages.length }}
             </span>
           </template>
@@ -307,7 +307,7 @@ const roomImage = (room) => {
         <!-- Deal / Promotion badge overlay -->
         <div
           v-if="firstPromotion"
-          class="absolute left-2.5 top-2.5 rounded-sm border border-amber-300 bg-amber-50 px-2 py-0.5 text-[11px] font-extrabold text-amber-900 shadow-xs"
+          class="absolute left-2.5 top-2.5 rounded-sm border border-amber-300 bg-amber-50 px-2 py-0.5 text-xs font-extrabold text-amber-900 shadow-xs"
         >
           {{ firstPromotion }}
         </div>
@@ -346,7 +346,7 @@ const roomImage = (room) => {
                 <p class="text-xs font-extrabold text-slate-900 leading-none">
                   {{ reviewScore.label }}
                 </p>
-                <p class="text-[10px] text-muted-foreground mt-0.5">
+                <p class="text-[11px] text-muted-foreground mt-0.5">
                   {{ reviewScore.count }} reviews
                 </p>
               </div>
@@ -368,7 +368,7 @@ const roomImage = (room) => {
             <span
               v-for="amenity in amenitiesList"
               :key="amenity"
-              class="rounded-sm border border-slate-200 bg-slate-50/80 px-2.5 py-1 text-[11px] font-medium text-slate-700"
+              class="rounded-sm border border-slate-200 bg-slate-50/80 px-2.5 py-1 text-xs font-medium text-slate-700"
             >
               {{ amenity }}
             </span>
@@ -387,7 +387,7 @@ const roomImage = (room) => {
             </span>
             <span
               v-else
-              class="inline-flex items-center rounded-sm border border-slate-200 bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600"
+              class="inline-flex items-center rounded-sm border border-slate-200 bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600"
             >
               Non-refundable
             </span>
@@ -402,7 +402,7 @@ const roomImage = (room) => {
       <!-- COLUMN 3: PRICE BLOCK (RIGHT) -->
       <div class="flex w-full lg:w-[230px] shrink-0 flex-col justify-between p-4 sm:p-5 bg-slate-50/90 border-t lg:border-t-0 lg:border-l border-slate-200 text-left lg:text-right">
         <div>
-          <p class="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+          <p class="text-xs font-bold uppercase tracking-wider text-muted-foreground">
             Price for {{ stayNights }} {{ stayNights === 1 ? 'night' : 'nights' }}
           </p>
           
@@ -417,7 +417,7 @@ const roomImage = (room) => {
           </p>
 
           <!-- Taxes and fees note -->
-          <p class="mt-1 text-[11px] text-muted-foreground">
+          <p class="mt-1 text-xs text-muted-foreground">
             <span v-if="taxAmount">Includes {{ taxAmount }} taxes &amp; fees</span>
             <span v-else>Includes all taxes and fees</span>
           </p>
@@ -488,7 +488,7 @@ const roomImage = (room) => {
               :alt="formatRoomName(room)"
               class="h-full w-full object-cover"
             />
-            <div v-else class="flex h-full w-full items-center justify-center text-[10px] text-muted-foreground">
+            <div v-else class="flex h-full w-full items-center justify-center text-[11px] text-muted-foreground">
               No preview
             </div>
           </div>
@@ -498,7 +498,7 @@ const roomImage = (room) => {
             <p class="truncate text-xs font-bold text-foreground">
               {{ formatRoomName(room) }}
             </p>
-            <div class="mt-1 flex flex-wrap gap-2 text-[11px] text-muted-foreground">
+            <div class="mt-1 flex flex-wrap gap-2 text-xs text-muted-foreground">
               <span class="flex items-center gap-1">
                 <Coffee class="h-3 w-3 text-primary" />
                 {{ formatMeal(room.meal_type) }}
@@ -512,7 +512,7 @@ const roomImage = (room) => {
           </div>
 
           <!-- Inclusions -->
-          <div class="text-[11px] text-muted-foreground">
+          <div class="text-xs text-muted-foreground">
             <p v-if="room.inclusion" class="truncate">{{ room.inclusion }}</p>
             <p v-else class="italic">Standard room amenities</p>
           </div>

@@ -410,7 +410,7 @@ onBeforeUnmount(() => window.removeEventListener("currency-changed", refreshForC
                   <td class="px-6 py-4 text-sm text-gray-800">
                     <div>{{ formatTransactionType(transaction?.transaction_type) }}</div>
                     <p v-if="transaction?.transaction_type === 'manually_issued'"
-                      class="mt-1 inline-block rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800">
+                      class="mt-1 inline-block rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">
                       Manually issued (no ledger deduction)
                     </p>
                   </td>

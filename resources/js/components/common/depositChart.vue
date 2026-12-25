@@ -26,7 +26,7 @@
           </div>
           <div class="flex items-center gap-1.5">
             <span class="font-bold text-slate-900">{{ formatAmount(normalizedDeposits.totalApprovedDeposits, 'AED') }}</span>
-            <span class="text-[11px] text-slate-500 font-medium">({{ getPercentage(normalizedDeposits.totalApprovedDeposits) }}%)</span>
+            <span class="text-xs text-slate-500 font-medium">({{ getPercentage(normalizedDeposits.totalApprovedDeposits) }}%)</span>
           </div>
         </div>
 
@@ -38,7 +38,7 @@
           </div>
           <div class="flex items-center gap-1.5">
             <span class="font-bold text-slate-900">{{ formatAmount(normalizedDeposits.totalPendingDeposits, 'AED') }}</span>
-            <span class="text-[11px] text-slate-500 font-medium">({{ getPercentage(normalizedDeposits.totalPendingDeposits) }}%)</span>
+            <span class="text-xs text-slate-500 font-medium">({{ getPercentage(normalizedDeposits.totalPendingDeposits) }}%)</span>
           </div>
         </div>
 
@@ -50,7 +50,7 @@
           </div>
           <div class="flex items-center gap-1.5">
             <span class="font-bold text-slate-900">{{ formatAmount(normalizedDeposits.totalRejectedDeposits, 'AED') }}</span>
-            <span class="text-[11px] text-slate-500 font-medium">({{ getPercentage(normalizedDeposits.totalRejectedDeposits) }}%)</span>
+            <span class="text-xs text-slate-500 font-medium">({{ getPercentage(normalizedDeposits.totalRejectedDeposits) }}%)</span>
           </div>
         </div>
       </div>

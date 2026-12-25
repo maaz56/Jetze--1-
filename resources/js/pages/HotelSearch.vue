@@ -1078,7 +1078,7 @@ watch(
           <div>
             <p class="font-bold">Unable to complete hotel search</p>
             <p class="mt-0.5 text-xs text-destructive/90">{{ errorMessage }}</p>
-            <p v-if="providerStatus?.Description" class="mt-1 text-[11px] opacity-75">
+            <p v-if="providerStatus?.Description" class="mt-1 text-xs opacity-75">
               Provider notice: {{ providerStatus.Description }}
             </p>
           </div>
@@ -1196,7 +1196,7 @@ watch(
                 <div class="mb-3 flex items-center gap-2 text-xs font-semibold text-primary">
                   <Loader2 class="h-4 w-4 animate-spin" />
                   <span>Loading more available properties…</span>
-                  <span v-if="totalHotelCodeCount" class="ml-auto text-[11px] font-medium text-muted-foreground">
+                  <span v-if="totalHotelCodeCount" class="ml-auto text-xs font-medium text-muted-foreground">
                     {{ Math.min(processedHotelCodeCount, totalHotelCodeCount) }} of {{ totalHotelCodeCount }} checked
                   </span>
                 </div>

@@ -401,7 +401,7 @@ onMounted(() => {
                             <td class="px-4 py-3 text-xs whitespace-nowrap">
                                 <div v-if="req.status === 'approved'">
                                     <div class="text-emerald-700 font-semibold">+ {{ formatMoney(req.refund_amount, req.currency) }}</div>
-                                    <div v-if="Number(req.penalty_amount) > 0" class="text-rose-600 text-[11px]">- {{ formatMoney(req.penalty_amount, req.currency) }} penalty</div>
+                                    <div v-if="Number(req.penalty_amount) > 0" class="text-rose-600 text-xs">- {{ formatMoney(req.penalty_amount, req.currency) }} penalty</div>
                                 </div>
                                 <div v-else-if="req.admin_remarks" class="text-gray-500 italic max-w-[140px] truncate" :title="req.admin_remarks">
                                     "{{ req.admin_remarks }}"
@@ -567,7 +567,7 @@ onMounted(() => {
                                         class="rounded text-primary focus:ring-primary/20"
                                     />
                                     <span>{{ paxName(p) }}</span>
-                                    <span v-if="p.status" class="px-1.5 py-0.5 rounded bg-gray-100 text-[10px] uppercase text-gray-600">{{ statusLabel(p.status) }}</span>
+                                    <span v-if="p.status" class="px-1.5 py-0.5 rounded bg-gray-100 text-[11px] uppercase text-gray-600">{{ statusLabel(p.status) }}</span>
                                 </div>
                                 <span class="text-gray-500 font-medium">{{ formatMoney(p.amount, newReqCurrency) }}</span>
                             </label>
@@ -658,7 +658,7 @@ onMounted(() => {
                         <div v-for="p in activeRequest.passengers" :key="p.id" class="p-2.5 flex items-center justify-between">
                             <span class="font-medium text-gray-800">
                                 {{ paxName(p) }}
-                                <span v-if="p.status" class="ml-1 px-1.5 py-0.5 rounded bg-gray-100 text-[10px] uppercase text-gray-600">{{ statusLabel(p.status) }}</span>
+                                <span v-if="p.status" class="ml-1 px-1.5 py-0.5 rounded bg-gray-100 text-[11px] uppercase text-gray-600">{{ statusLabel(p.status) }}</span>
                             </span>
                             <span class="text-gray-500">{{ formatMoney(p.pivot?.amount, activeRequest.currency) }}</span>
                         </div>

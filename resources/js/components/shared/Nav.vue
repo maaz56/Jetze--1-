@@ -327,7 +327,7 @@ onUnmounted(() => {
                                 <!-- Badge -->
                                 <span 
                                     v-if="link.badge" 
-                                    class="absolute -top-1.5 right-1.5 bg-rose-500 text-white text-[8px] font-black px-1.5 py-0.5 rounded shadow-xs uppercase tracking-tight"
+                                    class="absolute -top-1.5 right-1.5 bg-rose-500 text-white text-[11px] font-black px-1.5 py-0.5 rounded shadow-xs uppercase tracking-tight"
                                 >
                                     {{ link.badge }}
                                 </span>
@@ -356,7 +356,7 @@ onUnmounted(() => {
                                     </span>
                                     <span
                                         :class="[
-                                            'text-[9.5px] font-medium transition-colors',
+                                            'text-[11px] font-medium transition-colors',
                                             isTransparent
                                                 ? (isLinkActive(link) ? 'text-sky-300 font-semibold' : 'text-slate-200 group-hover:text-sky-200')
                                                 : (isLinkActive(link) ? 'text-primary/80 font-bold' : 'text-slate-500 group-hover:text-primary/75'),
@@ -390,11 +390,11 @@ onUnmounted(() => {
                                 </span>
                                 <span class="flex flex-col leading-tight">
                                     <span class="text-xs font-bold">My Trips</span>
-                                    <span :class="['text-[10px] font-medium', isTransparent ? 'text-white/90' : 'text-slate-500']">Manage Bookings</span>
+                                    <span :class="['text-[11px] font-medium', isTransparent ? 'text-white/90' : 'text-slate-500']">Manage Bookings</span>
                                 </span>
                             </button>
                             <div class="flex items-center gap-2">
-                                <span :class="['text-[11px] tracking-wider font-bold', hasNegativeLedgerBalance ? (isTransparent ? 'text-red-100' : 'text-red-600') : (isTransparent ? 'text-white' : 'text-slate-500')]">Balance:</span>
+                                <span :class="['text-xs tracking-wider font-bold', hasNegativeLedgerBalance ? (isTransparent ? 'text-red-100' : 'text-red-600') : (isTransparent ? 'text-white' : 'text-slate-500')]">Balance:</span>
                                 <div :class="['flex items-center font-bold text-xs sm:text-sm', hasNegativeLedgerBalance ? (isTransparent ? 'text-red-200' : 'text-red-600') : (isTransparent ? 'text-white' : 'text-emerald-400')]">
                                     <Wallet class="h-3.5 w-3.5 mr-1 shrink-0" />
                                     <span dir="ltr">{{ formatLedgerBalance() }}</span>
@@ -416,7 +416,7 @@ onUnmounted(() => {
                             class="flex items-center gap-2 shrink-0 whitespace-nowrap md:border-l md:px-4"
                             :class="isTransparent ? 'border-white/20' : 'border-slate-200'"
                         >
-                            <span :class="['hidden md:inline text-[11px] tracking-wider font-bold', isTransparent ? 'text-white' : 'text-slate-500']">Currency:</span>
+                            <span :class="['hidden md:inline text-xs tracking-wider font-bold', isTransparent ? 'text-white' : 'text-slate-500']">Currency:</span>
                             <Select v-model="selectedCurrencyCode">
                                 <SelectTrigger aria-label="Display currency" :class="['h-8 w-[72px] md:h-8.5 md:w-[84px] rounded-lg border px-2 md:px-2.5 text-xs font-bold shadow-xs focus:ring-0', isTransparent ? 'border-white/60 bg-white/10 text-white backdrop-blur-md' : 'border-slate-200 bg-white text-slate-700']">
                                     <SelectValue placeholder="Currency" />
@@ -451,7 +451,7 @@ onUnmounted(() => {
                                 </div>
                                 <span class="sm:hidden font-bold">Sign In</span>
                                 <div class="hidden sm:flex flex-col items-start leading-none">
-                                    <span :class="['text-[11px] font-medium', isTransparent ? 'text-slate-200' : 'text-slate-500']">Login or</span>
+                                    <span :class="['text-xs font-medium', isTransparent ? 'text-slate-200' : 'text-slate-500']">Login or</span>
                                     <span :class="['text-sm font-bold', isTransparent ? 'text-white' : 'text-slate-900']">Create Account</span>
                                 </div>
                                 <ChevronDown :class="['hidden sm:block w-4 h-4', isTransparent ? 'text-slate-200' : 'text-slate-400']" />
@@ -572,7 +572,7 @@ onUnmounted(() => {
 
                                         <!-- Main Travel Navigation Section -->
                                         <div>
-                                            <span class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-2 px-1">
+                                            <span class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-2 px-1">
                                                 Travel Services
                                             </span>
                                             <nav class="space-y-1.5">
@@ -595,7 +595,7 @@ onUnmounted(() => {
                                                     </div>
                                                     <div class="min-w-0 flex-1">
                                                         <p class="font-bold text-sm leading-tight">{{ link.text }}</p>
-                                                        <p :class="['text-[11px]', isLinkActive(link) ? 'text-primary/80 font-semibold' : 'text-slate-400']">{{ link.subText }}</p>
+                                                        <p :class="['text-xs', isLinkActive(link) ? 'text-primary/80 font-semibold' : 'text-slate-400']">{{ link.subText }}</p>
                                                     </div>
                                                     <span v-if="isLinkActive(link)" aria-hidden="true" class="h-2 w-2 rounded-full bg-primary shrink-0 mr-1"></span>
                                                 </component>
@@ -604,7 +604,7 @@ onUnmounted(() => {
 
                                         <!-- Company & Information Section -->
                                         <div>
-                                            <span class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-2 px-1">
+                                            <span class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-2 px-1">
                                                 More Information
                                             </span>
                                             <div class="space-y-1">
@@ -641,7 +641,7 @@ onUnmounted(() => {
                                                 <Phone class="w-3.5 h-3.5 text-primary" />
                                                 <span>24/7 Live Support</span>
                                             </div>
-                                            <p class="text-[11px] text-slate-500 mb-2">Our travel specialists are always on standby.</p>
+                                            <p class="text-xs text-slate-500 mb-2">Our travel specialists are always on standby.</p>
                                             <a 
                                                 href="tel:+923007690691" 
                                                 class="inline-flex items-center gap-1.5 text-xs font-extrabold text-primary hover:underline"
@@ -663,7 +663,7 @@ onUnmounted(() => {
                                             <LogOut class="w-3.5 h-3.5" />
                                             <span>Sign Out</span>
                                         </Button>
-                                        <p class="text-center text-[10px] text-slate-400 mt-2">© {{ new Date().getFullYear() }} Jetze Travel Services</p>
+                                        <p class="text-center text-[11px] text-slate-400 mt-2">© {{ new Date().getFullYear() }} Jetze Travel Services</p>
                                     </div>
                                 </SheetContent>
                             </Sheet>

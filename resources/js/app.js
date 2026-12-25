@@ -1,5 +1,6 @@
 import "flowbite";
 import { createApp, defineAsyncComponent } from "vue";
+import { START_LOCATION } from "vue-router";
 import "./bootstrap";
 import router from "./config/router";
 import store from "./config/store";
@@ -14,6 +15,16 @@ const app = createApp(App);
 const pinia = createPinia();
 
 document.title = "Cheap flight, Best rate hotel booking and holidays trip";
+
+// The home and flight route pages are rendered by Laravel for SEO, so navigating
+// to them from inside the app is a normal page load.
+const serverPages = new Set(["Home", "PopularRouteBySlug", "PopularRouteDetails"]);
+router.beforeEach((to, from) => {
+  if (from !== START_LOCATION && serverPages.has(to.name)) {
+    window.location.assign(to.fullPath);
+    return false;
+  }
+});
 
 app.use(store);
 app.use(pinia)

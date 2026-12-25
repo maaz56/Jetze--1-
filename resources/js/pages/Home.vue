@@ -39,7 +39,7 @@ const heroImage = {
             <div class="pointer-events-none absolute inset-0 bg-gradient-to-b from-slate-950/[.38] via-slate-950/[.12] to-slate-900/[.05]"></div>
 
         <!-- HERO SEARCH SECTION -->
-        <div class="relative z-20 mx-auto w-full max-w-7xl px-3 sm:px-6 pb-8 pt-[86px] sm:pb-14 sm:pt-[140px] lg:px-8 lg:pb-20 lg:pt-[155px] animate-fade-in-up">
+        <div class="relative z-20 site-width pb-8 pt-[86px] sm:pb-14 sm:pt-[140px] lg:pb-20 lg:pt-[155px] animate-fade-in-up">
             
             <!-- Hero copy: left-aligned with the booking card, like the reference layout. -->
             <div class="mb-4 max-w-3xl text-left text-white sm:mb-8 sm:pl-2 lg:mb-10">

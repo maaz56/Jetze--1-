@@ -187,7 +187,7 @@ onMounted(() => {
                 <p class="mt-2 text-2xl font-bold tracking-tight text-slate-900">
                     {{ bookings?.total_count || 0 }}
                 </p>
-                <span class="mt-1 block text-[11px] font-medium text-slate-500">Total B2B records</span>
+                <span class="mt-1 block text-xs font-medium text-slate-500">Total B2B records</span>
             </div>
 
             <!-- Ticketed -->
@@ -205,7 +205,7 @@ onMounted(() => {
                 <p class="mt-2 text-2xl font-bold tracking-tight text-emerald-950">
                     {{ bookings?.total_ticketed || 0 }}
                 </p>
-                <span class="mt-1 block text-[11px] font-medium text-emerald-700">Confirmed tickets</span>
+                <span class="mt-1 block text-xs font-medium text-emerald-700">Confirmed tickets</span>
             </div>
 
             <!-- On Hold -->
@@ -223,7 +223,7 @@ onMounted(() => {
                 <p class="mt-2 text-2xl font-bold tracking-tight text-amber-950">
                     {{ bookings?.total_booked || 0 }}
                 </p>
-                <span class="mt-1 block text-[11px] font-medium text-amber-700">Awaiting ticketing</span>
+                <span class="mt-1 block text-xs font-medium text-amber-700">Awaiting ticketing</span>
             </div>
 
             <!-- Total Canceled -->
@@ -241,7 +241,7 @@ onMounted(() => {
                 <p class="mt-2 text-2xl font-bold tracking-tight text-rose-950">
                     {{ bookings?.total_canceled || 0 }}
                 </p>
-                <span class="mt-1 block text-[11px] font-medium text-rose-700">Void / canceled flights</span>
+                <span class="mt-1 block text-xs font-medium text-rose-700">Void / canceled flights</span>
             </div>
         </div>
 
@@ -337,14 +337,14 @@ onMounted(() => {
                                 <div class="font-medium text-slate-900">
                                     {{ moment(booking.created_at).format("DD MMM YYYY") }}
                                 </div>
-                                <div class="text-[11px] text-slate-500">
+                                <div class="text-xs text-slate-500">
                                     {{ moment(booking.created_at).format("HH:mm") }}
                                 </div>
                             </td>
 
                             <!-- Booking ID -->
                             <td class="whitespace-nowrap px-4 py-3">
-                                <span class="rounded bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-bold text-slate-800 border border-slate-200">
+                                <span class="rounded bg-slate-100 px-2 py-0.5 font-mono text-xs font-bold text-slate-800 border border-slate-200">
                                     {{ booking?.user?.agent_data?.agent_uid || booking?.user?.customer?.customer_uid }}_{{ booking.id + 1000 }}
                                 </span>
                             </td>
@@ -378,7 +378,7 @@ onMounted(() => {
                             <td class="whitespace-nowrap px-4 py-3">
                                 <div v-for="(flight, flightIndex) in parseFlightData(booking?.flight_data)?.leg?.flights?.slice(0, 1)" :key="flightIndex" class="flex items-center gap-1.5">
                                     <img v-if="flight?.marketing_carrier?.logo" :src="flight?.marketing_carrier?.logo" alt="Carrier Logo" class="h-5 w-5 object-contain" />
-                                    <span class="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[11px] font-semibold text-slate-700">
+                                    <span class="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-xs font-semibold text-slate-700">
                                         {{ flight?.marketing_carrier?.name || parseFlightData(booking?.flight_data)?.provider?.name || 'GDS' }}
                                     </span>
                                 </div>
@@ -411,7 +411,7 @@ onMounted(() => {
                                         {{ passenger.title }} {{ passenger.first_name }} {{ passenger.last_name }}
                                     </span>
                                 </div>
-                                <div v-if="(booking.pessangers || booking.passengers || []).length > 1" class="text-[10px] text-slate-500">
+                                <div v-if="(booking.pessangers || booking.passengers || []).length > 1" class="text-[11px] text-slate-500">
                                     +{{ (booking.pessangers || booking.passengers || []).length - 1 }} more
                                 </div>
                             </td>
@@ -442,7 +442,7 @@ onMounted(() => {
                                     }"
                                 >
                                     {{ booking.status }}
-                                    <span v-if="booking.is_manually_issued" class="text-[10px] ml-1 opacity-75">(manual)</span>
+                                    <span v-if="booking.is_manually_issued" class="text-[11px] ml-1 opacity-75">(manual)</span>
                                 </span>
                             </td>
 

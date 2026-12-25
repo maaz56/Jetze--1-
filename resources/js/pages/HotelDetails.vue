@@ -642,7 +642,7 @@ watch(() => route.fullPath, loadHotelDetails);
                 <Clock class="h-5 w-5" />
               </div>
               <div class="min-w-0">
-                <p class="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Check-in from</p>
+                <p class="text-xs font-bold uppercase tracking-wider text-muted-foreground">Check-in from</p>
                 <p class="text-base font-black text-slate-900 truncate">{{ hotel.check_in_time || "14:00" }}</p>
               </div>
             </div>
@@ -655,7 +655,7 @@ watch(() => route.fullPath, loadHotelDetails);
                 <Clock class="h-5 w-5" />
               </div>
               <div class="min-w-0">
-                <p class="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Check-out until</p>
+                <p class="text-xs font-bold uppercase tracking-wider text-muted-foreground">Check-out until</p>
                 <p class="text-base font-black text-slate-900 truncate">{{ hotel.check_out_time || "11:00" }}</p>
               </div>
             </div>
@@ -668,7 +668,7 @@ watch(() => route.fullPath, loadHotelDetails);
                 <Star class="h-5 w-5 fill-amber-500 text-amber-500" />
               </div>
               <div class="min-w-0">
-                <p class="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Property rating</p>
+                <p class="text-xs font-bold uppercase tracking-wider text-muted-foreground">Property rating</p>
                 <p class="text-base font-black text-slate-900 truncate">{{ hotel.rating || 4 }}-Star Standard</p>
               </div>
             </div>
@@ -681,7 +681,7 @@ watch(() => route.fullPath, loadHotelDetails);
                 <ShieldCheck class="h-5 w-5" />
               </div>
               <div class="min-w-0">
-                <p class="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Cancellation</p>
+                <p class="text-xs font-bold uppercase tracking-wider text-muted-foreground">Cancellation</p>
                 <p class="text-base font-black text-emerald-700 truncate">Policy applies</p>
               </div>
             </div>
@@ -736,7 +736,7 @@ watch(() => route.fullPath, loadHotelDetails);
 
             <div v-if="selectedRoom" class="hidden items-center gap-3 py-1 sm:flex">
               <div class="text-right">
-                <p class="text-[11px] font-semibold text-muted-foreground">Price from</p>
+                <p class="text-xs font-semibold text-muted-foreground">Price from</p>
                 <p class="text-sm font-black text-slate-900">
                   {{ formatMoney(roomMoney(selectedRoom)) }}
                 </p>
@@ -945,7 +945,7 @@ watch(() => route.fullPath, loadHotelDetails);
                       <button
                         v-if="roomImages(room).length > 0"
                         type="button"
-                        class="absolute bottom-2 left-2 rounded bg-black/75 px-2 py-1 text-[11px] font-bold text-white backdrop-blur-xs hover:bg-black transition flex items-center gap-1 shadow-xs"
+                        class="absolute bottom-2 left-2 rounded bg-black/75 px-2 py-1 text-xs font-bold text-white backdrop-blur-xs hover:bg-black transition flex items-center gap-1 shadow-xs"
                         @click="openRoomGallery(room, roomImageIndex(room))"
                       >
                         <Images class="h-3 w-3" />
@@ -990,7 +990,7 @@ watch(() => route.fullPath, loadHotelDetails);
                           <span
                             v-for="promotion in roomPromotions(room)"
                             :key="promotion"
-                            class="rounded-sm border border-amber-300 bg-amber-50 px-2 py-0.5 text-[11px] font-extrabold text-amber-900"
+                            class="rounded-sm border border-amber-300 bg-amber-50 px-2 py-0.5 text-xs font-extrabold text-amber-900"
                           >
                             {{ promotion }}
                           </span>
@@ -1006,7 +1006,7 @@ watch(() => route.fullPath, loadHotelDetails);
                           </p>
                           <button
                             type="button"
-                            class="mt-1 text-[11px] font-bold text-primary hover:underline"
+                            class="mt-1 text-xs font-bold text-primary hover:underline"
                             @click="toggleRoomDescription(room)"
                           >
                             {{ isRoomDescriptionExpanded(room) ? "Show less" : "Show room details" }}
@@ -1018,7 +1018,7 @@ watch(() => route.fullPath, loadHotelDetails);
                     <!-- Col 3: Pricing & Action Box -->
                     <div class="rounded border border-slate-200 bg-slate-50/90 p-4 flex flex-col justify-between text-right space-y-3">
                       <div>
-                        <p class="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+                        <p class="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                           {{ nightsCount }} night{{ nightsCount === 1 ? '' : 's' }} stay
                         </p>
                         <p class="mt-1 text-2xl sm:text-3xl font-black text-slate-900 tracking-tight leading-none">
@@ -1027,7 +1027,7 @@ watch(() => route.fullPath, loadHotelDetails);
                         <p v-if="room.display_tax_money" class="mt-1 text-xs text-muted-foreground">
                           + {{ formatMoney(room.display_tax_money) }} taxes & fees
                         </p>
-                        <p class="mt-1 text-[11px] font-medium text-slate-500">
+                        <p class="mt-1 text-xs font-medium text-slate-500">
                           Includes taxes & fees
                         </p>
                       </div>
@@ -1180,7 +1180,7 @@ watch(() => route.fullPath, loadHotelDetails);
           <aside class="space-y-4 lg:sticky lg:top-16">
             <article class="overflow-hidden rounded border border-slate-200 bg-white shadow-sm">
               <div class="bg-primary p-5 text-white">
-                <p class="text-[11px] font-bold uppercase tracking-wider text-white/80">Your Booking Summary</p>
+                <p class="text-xs font-bold uppercase tracking-wider text-white/80">Your Booking Summary</p>
                 <h3 class="mt-1 text-base font-black text-white leading-snug">{{ hotel.name }}</h3>
                 <p class="mt-0.5 text-xs text-white/80">{{ [hotel.city, hotel.country].filter(Boolean).join(", ") }}</p>
               </div>
@@ -1190,11 +1190,11 @@ watch(() => route.fullPath, loadHotelDetails);
                 <div class="rounded border border-slate-200 bg-slate-50 p-3.5 space-y-2">
                   <div class="grid grid-cols-2 gap-2">
                     <div>
-                      <span class="text-muted-foreground text-[11px] uppercase font-bold tracking-wider">Check-in</span>
+                      <span class="text-muted-foreground text-xs uppercase font-bold tracking-wider">Check-in</span>
                       <p class="mt-0.5 text-sm font-black text-slate-900">{{ hotel.stay?.check_in || "—" }}</p>
                     </div>
                     <div>
-                      <span class="text-muted-foreground text-[11px] uppercase font-bold tracking-wider">Check-out</span>
+                      <span class="text-muted-foreground text-xs uppercase font-bold tracking-wider">Check-out</span>
                       <p class="mt-0.5 text-sm font-black text-slate-900">{{ hotel.stay?.check_out || "—" }}</p>
                     </div>
                   </div>
@@ -1205,7 +1205,7 @@ watch(() => route.fullPath, loadHotelDetails);
 
                 <!-- Selected Room Card -->
                 <div class="rounded border border-slate-200 bg-slate-50 p-3.5 space-y-1.5">
-                  <span class="text-[11px] uppercase font-bold tracking-wider text-muted-foreground">Selected room</span>
+                  <span class="text-xs uppercase font-bold tracking-wider text-muted-foreground">Selected room</span>
                   <p class="font-extrabold text-slate-900 text-sm leading-snug">
                     {{ selectedRoom ? formatRoomName(selectedRoom) : "No room selected" }}
                   </p>
@@ -1214,7 +1214,7 @@ watch(() => route.fullPath, loadHotelDetails);
                   </p>
                   <div v-if="selectedRoom" class="pt-1">
                     <span
-                      class="inline-block rounded-sm px-2 py-0.5 text-[11px] font-bold"
+                      class="inline-block rounded-sm px-2 py-0.5 text-xs font-bold"
                       :class="selectedRoom.is_refundable ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-slate-200 text-slate-700'"
                     >
                       {{ selectedRoom.is_refundable ? "Free cancellation available" : "Non-refundable" }}
@@ -1240,7 +1240,7 @@ watch(() => route.fullPath, loadHotelDetails);
                       {{ selectedRoom ? formatMoney(roomMoney(selectedRoom)) : "—" }}
                     </span>
                   </div>
-                  <p class="text-[11px] text-muted-foreground">
+                  <p class="text-xs text-muted-foreground">
                     Includes all mandatory taxes and charges
                   </p>
                 </div>
@@ -1261,7 +1261,7 @@ watch(() => route.fullPath, loadHotelDetails);
                 </Button>
 
                 <!-- Trust signals -->
-                <div class="space-y-2 pt-1 text-[11px] text-muted-foreground">
+                <div class="space-y-2 pt-1 text-xs text-muted-foreground">
                   <div class="flex items-center gap-2">
                     <Lock class="h-3.5 w-3.5 text-primary shrink-0" />
                     <span>Instant confirmation & 256-bit SSL encryption</span>

@@ -291,7 +291,7 @@ onBeforeUnmount(() => window.clearInterval(timer));
                 "
                 @click="paymentMethod = 'tabby'"
               >
-                <span class="flex h-4 w-4 items-center justify-center rounded bg-primary/15 text-[10px] font-black">t</span>
+                <span class="flex h-4 w-4 items-center justify-center rounded bg-primary/15 text-[11px] font-black">t</span>
                 <span>Tabby</span>
               </button>
             </div>
@@ -412,17 +412,17 @@ onBeforeUnmount(() => window.clearInterval(timer));
             <div class="space-y-4 p-5 text-xs">
               <div class="grid grid-cols-2 gap-3 border-b border-slate-100 pb-3.5">
                 <div>
-                  <span class="text-[11px] font-medium text-slate-500">Check-in</span>
+                  <span class="text-xs font-medium text-slate-500">Check-in</span>
                   <p class="mt-0.5 text-xs font-bold text-slate-900">{{ booking.check_in || "—" }}</p>
                 </div>
                 <div>
-                  <span class="text-[11px] font-medium text-slate-500">Check-out</span>
+                  <span class="text-xs font-medium text-slate-500">Check-out</span>
                   <p class="mt-0.5 text-xs font-bold text-slate-900">{{ booking.check_out || "—" }}</p>
                 </div>
               </div>
 
               <div class="border-b border-slate-100 pb-3.5">
-                <span class="text-[11px] font-medium text-slate-500">Booking Reference</span>
+                <span class="text-xs font-medium text-slate-500">Booking Reference</span>
                 <p class="mt-0.5 font-mono text-xs font-bold text-slate-900">
                   {{ booking.booking_reference_id }}
                 </p>
@@ -433,7 +433,7 @@ onBeforeUnmount(() => window.clearInterval(timer));
                 <span class="text-xl font-black text-slate-900">{{ formatMoney(total) }}</span>
               </div>
 
-              <div class="pt-2 text-[11px] text-slate-500 space-y-2">
+              <div class="pt-2 text-xs text-slate-500 space-y-2">
                 <p class="flex items-center gap-2">
                   <ShieldCheck class="h-4 w-4 text-emerald-600 shrink-0" />
                   <span>Instant confirmation upon payment</span>

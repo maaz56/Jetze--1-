@@ -2,7 +2,7 @@
 import { ref, computed, onMounted } from 'vue';
 import { useStore } from 'vuex';
 import { RouterLink } from 'vue-router';
-import { ChevronDown, ChevronUp } from 'lucide-vue-next';
+import { usePopularRoutes } from '@/components/popular-routes/usePopularRoutes';
 import { FETCH_POPULAR_ROUTES, FETCH_TOP_AIRLINES } from '@/services/store/actions.type';
 
 const store = useStore();
@@ -58,6 +58,7 @@ const mergedRoutes = computed(() => {
         to_city: r.to_city_name || r.to_airport || 'Destination',
         from_airport: r.from_airport || 'LHE',
         to_airport: r.to_airport || 'KHI',
+        slug: r.slug,
         journey_type: r.journey_type,
         travel_class: r.travel_class,
         departure_date: r.departure_date,
@@ -94,6 +95,12 @@ function getDepartureDate(routeItem) {
 }
 
 const getRouteSearchLink = (route) => {
+    // Link to the route's own page when there is one: that is what search engines index
+    const slug = route.slug || (publicRoutes.value || []).find(
+        r => r.from?.iata === route.from_airport && r.to?.iata === route.to_airport
+    )?.slug;
+    if (slug) return `/flights/${slug}`;
+
     if (route.id) {
         return {
             path: `/popular-routes/${route.id}`,
@@ -147,7 +154,7 @@ const mergedAirlines = computed(() => {
 
     const combined = [...adminAirlines];
     dummyAirlines.forEach(d => {
-        const exists = combined.some(a => a.name.toLowerCase() === d.name.toLowerCase());
+        const exists = combined.some(a => a.code === d.code || a.name.toLowerCase() === d.name.toLowerCase());
         if (!exists) {
             combined.push(d);
         }
@@ -155,153 +162,226 @@ const mergedAirlines = computed(() => {
     return combined;
 });
 
-const isRoutesExpanded = ref(false);
 const isAirlinesExpanded = ref(false);
 
-const displayedRoutes = computed(() => {
-    if (isRoutesExpanded.value) return mergedRoutes.value;
-    return mergedRoutes.value.slice(0, 8);
+const AIRLINES_PREVIEW = 16;
+
+// Admin routes may only carry airport codes, so borrow city names from the list above
+const cityByCode = Object.fromEntries([['DOH', 'Doha']].concat(
+    dummyRoutes.flatMap(r => [[r.from_airport, r.from_city], [r.to_airport, r.to_city]])
+));
+const cityName = (value) => cityByCode[String(value).toUpperCase()] || value;
+
+// Logos are served from public/images/airlines/{IATA}. A few are SVG only.
+const airlineLogo = (code) => `/images/airlines/${String(code).toUpperCase()}.png`;
+const logoFailed = ref({});
+const onLogoError = (event, code) => {
+    const img = event.target;
+    if (img.src.endsWith('.png')) {
+        img.src = img.src.replace(/png$/, 'svg');
+    } else {
+        logoFailed.value[code] = true;
+    }
+};
+
+// Destination photos. An image set on a route in admin replaces the one here.
+const unsplash = (id) => `https://images.unsplash.com/${id}?w=600&h=360&auto=format&fit=crop&q=75`;
+const destinationPhotos = {
+    DXB: unsplash('photo-1512453979798-5ea266f8880c'),
+    ISB: unsplash('photo-1598894109724-4f40f09a5601'),
+    LHR: unsplash('photo-1513635269975-59663e0ac1ad'),
+    JED: unsplash('photo-1591604129939-f1efa4d9f7fa'),
+    IST: unsplash('photo-1524231757912-21f4fe3a7200'),
+    DOH: unsplash('photo-1579606032836-db40fe5a2497'),
+    KHI: unsplash('photo-1589182373726-e4f658ab50f0'),
+    SHJ: unsplash('photo-1518684079-3c830dcef090'),
+    RUH: unsplash('photo-1586724237569-f3d0c1dee8c6'),
+};
+
+const { routes: publicRoutes } = usePopularRoutes();
+const adminPhotos = computed(() => Object.fromEntries(
+    (publicRoutes.value || [])
+        .filter(r => r.to?.iata && r.image?.url)
+        .map(r => [r.to.iata, r.image.url])
+));
+
+const DESTINATION_CARDS = 8;
+const ORIGINS_PREVIEW = 3;
+
+// One card per destination, busiest first; destinations without a photo go to "More routes"
+const destinations = computed(() => {
+    const groups = new Map();
+    mergedRoutes.value.forEach(route => {
+        const code = String(route.to_airport).toUpperCase();
+        if (!groups.has(code)) groups.set(code, { code, city: cityName(route.to_city), routes: [] });
+        groups.get(code).routes.push(route);
+    });
+    return [...groups.values()]
+        .map(g => ({ ...g, image: adminPhotos.value[g.code] || destinationPhotos[g.code] }))
+        .sort((a, b) => b.routes.length - a.routes.length);
 });
 
-const displayedAirlines = computed(() => {
-    if (isAirlinesExpanded.value) return mergedAirlines.value;
-    return mergedAirlines.value.slice(0, 10);
+// A photo that fails to load hands its card to the next destination
+const brokenPhotos = ref({});
+const featuredDestinations = computed(() => destinations.value
+    .filter(d => d.image && !brokenPhotos.value[d.image])
+    .slice(0, DESTINATION_CARDS));
+
+const otherRoutes = computed(() => {
+    const featured = new Set(featuredDestinations.value.map(d => d.code));
+    return destinations.value.filter(d => !featured.has(d.code)).flatMap(d => d.routes);
 });
+
+const expandedDestinations = ref({});
+
+const aboutLinks = [
+    { label: 'About Us', to: '/about/us' },
+    { label: 'Contact Us', to: '/contact/us' },
+    { label: 'Our Services', to: '/our/services' },
+    { label: 'How to Pay', to: '/how-to-use-abhi-pay-bank-transfer' },
+    { label: 'Privacy Policy', to: '/privacy-policy' },
+    { label: 'Terms & Conditions', to: '/terms-condition' },
+];
 </script>
 
 <template>
-    <section class="w-full bg-slate-200/60 border-t border-gray-300/60 py-8 sm:py-12 px-3 sm:px-6 lg:px-8">
-        <div class="max-w-7xl mx-auto space-y-6 sm:space-y-8 text-gray-700">
-            
-            <!-- TOP FLIGHT ROUTES -->
+    <section class="w-full border-t border-slate-200 bg-white py-10 sm:py-14">
+        <div class="site-width space-y-10 sm:space-y-14">
+
+            <!-- Airlines. Hidden links stay in the DOM for search engines. -->
             <div>
-                <h3 class="text-xs sm:text-sm font-extrabold text-gray-900 uppercase tracking-wider mb-2.5">
-                    TOP FLIGHT ROUTES
-                </h3>
-                
-                <!-- Mobile Chips Layout -->
-                <div class="sm:hidden">
-                    <div class="flex flex-wrap gap-1.5">
-                        <RouterLink 
-                            v-for="(route, index) in displayedRoutes" 
-                            :key="index"
-                            :to="getRouteSearchLink(route)" 
-                            class="inline-flex items-center gap-1 rounded-lg border border-slate-300/80 bg-white/90 px-2.5 py-1 text-xs text-slate-700 shadow-2xs hover:border-primary hover:bg-white hover:text-primary transition-all capitalize active:scale-95"
-                        >
-                            <span>{{ route.from_city }}</span>
-                            <span class="text-slate-400 text-[10px]">✈</span>
-                            <span>{{ route.to_city }}</span>
-                        </RouterLink>
+                <div class="mb-4 flex flex-wrap items-end justify-between gap-3 sm:mb-6">
+                    <div>
+                        <h2 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">Airlines</h2>
+                        <p class="mt-1 text-base text-slate-500">Compare fares across leading carriers</p>
                     </div>
-                    <button 
-                        v-if="mergedRoutes.length > 8"
-                        @click="isRoutesExpanded = !isRoutesExpanded" 
-                        class="mt-2.5 inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline focus:outline-none"
+                    <button
+                        v-if="mergedAirlines.length > AIRLINES_PREVIEW"
+                        type="button"
+                        :aria-expanded="isAirlinesExpanded"
+                        @click="isAirlinesExpanded = !isAirlinesExpanded"
+                        class="cursor-pointer text-sm font-bold text-primary hover:underline"
                     >
-                        <span>{{ isRoutesExpanded ? 'Show fewer routes' : `Show all ${mergedRoutes.length} routes` }}</span>
-                        <component :is="isRoutesExpanded ? ChevronUp : ChevronDown" class="w-3.5 h-3.5" />
+                        {{ isAirlinesExpanded ? 'Show fewer' : `View all ${mergedAirlines.length}` }}
                     </button>
                 </div>
 
-                <!-- Desktop Text List -->
-                <p class="hidden sm:block text-xs sm:text-sm text-gray-600 leading-relaxed font-normal">
-                    <template v-for="(route, index) in mergedRoutes" :key="index">
-                        <RouterLink 
-                            :to="getRouteSearchLink(route)" 
-                            class="hover:text-primary hover:underline transition-colors lowercase font-normal"
+                <ul class="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
+                    <li v-for="(airline, index) in mergedAirlines" v-show="isAirlinesExpanded || index < AIRLINES_PREVIEW" :key="`${airline.code}-${index}`">
+                        <RouterLink
+                            :to="{ path: '/flight/search', query: { airline: airline.code } }"
+                            :title="airline.name"
+                            class="group flex h-28 flex-col items-center justify-between rounded-xl border border-slate-200 bg-white p-3 transition hover:-translate-y-0.5 hover:border-primary hover:shadow-lg"
                         >
-                            {{ route.title }}
+                            <span class="flex w-full flex-1 items-center justify-center">
+                                <img
+                                    v-if="!logoFailed[airline.code]"
+                                    :src="airlineLogo(airline.code)"
+                                    alt=""
+                                    loading="lazy"
+                                    class="max-h-11 w-full object-contain"
+                                    @error="onLogoError($event, airline.code)"
+                                />
+                                <span v-else class="text-xl font-extrabold text-primary">{{ airline.code }}</span>
+                            </span>
+                            <span class="w-full truncate text-center text-xs font-bold text-slate-500 group-hover:text-primary">
+                                {{ airline.name }}
+                            </span>
                         </RouterLink>
-                        <span v-if="index < mergedRoutes.length - 1" class="text-gray-400 mr-1.5">, </span>
-                    </template>
-                </p>
+                    </li>
+                </ul>
             </div>
 
-            <!-- AIRLINES -->
+            <!-- Top flight routes, grouped by destination. Hidden links stay in the DOM for search engines. -->
             <div>
-                <h3 class="text-xs sm:text-sm font-extrabold text-gray-900 uppercase tracking-wider mb-2.5">
-                    AIRLINES
-                </h3>
+                <div class="mb-5 sm:mb-6">
+                    <h2 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">Top flight routes</h2>
+                    <p class="mt-1 text-base text-slate-500">Popular destinations and where you can fly there from</p>
+                </div>
 
-                <!-- Mobile Chips Layout -->
-                <div class="sm:hidden">
-                    <div class="flex flex-wrap gap-1.5">
-                        <RouterLink 
-                            v-for="(airline, index) in displayedAirlines" 
-                            :key="index"
-                            :to="{ path: '/flight/search', query: { airline: airline.code } }" 
-                            class="inline-flex items-center rounded-lg border border-slate-300/80 bg-white/90 px-2.5 py-1 text-xs font-medium text-slate-700 shadow-2xs hover:border-primary hover:bg-white hover:text-primary transition-all active:scale-95"
-                        >
-                            {{ airline.name }}
-                        </RouterLink>
-                    </div>
-                    <button 
-                        v-if="mergedAirlines.length > 10"
-                        @click="isAirlinesExpanded = !isAirlinesExpanded" 
-                        class="mt-2.5 inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline focus:outline-none"
+                <ul class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                    <li
+                        v-for="destination in featuredDestinations"
+                        :key="destination.code"
+                        class="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-xl"
                     >
-                        <span>{{ isAirlinesExpanded ? 'Show fewer airlines' : `Show all ${mergedAirlines.length} airlines` }}</span>
-                        <component :is="isAirlinesExpanded ? ChevronUp : ChevronDown" class="w-3.5 h-3.5" />
-                    </button>
-                </div>
+                        <div class="relative h-40 bg-slate-800">
+                            <img :src="destination.image" alt="" loading="lazy" class="absolute inset-0 h-full w-full object-cover" @error="brokenPhotos[destination.image] = true" />
+                            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/10 to-transparent"></div>
+                            <h3 class="absolute bottom-3 left-4 right-4 truncate text-xl font-extrabold text-white">
+                                Flights to {{ destination.city }}
+                            </h3>
+                        </div>
 
-                <!-- Desktop Text List -->
-                <p class="hidden sm:block text-xs sm:text-sm text-gray-600 leading-relaxed font-normal">
-                    <template v-for="(airline, index) in mergedAirlines" :key="index">
-                        <RouterLink 
-                            :to="{ path: '/flight/search', query: { airline: airline.code } }" 
-                            class="hover:text-primary hover:underline transition-colors font-normal"
+                        <ul class="divide-y divide-slate-100 px-4">
+                            <li
+                                v-for="(route, index) in destination.routes"
+                                v-show="expandedDestinations[destination.code] || index < ORIGINS_PREVIEW"
+                                :key="`${route.from_airport}-${route.to_airport}-${index}`"
+                            >
+                                <RouterLink
+                                    :to="getRouteSearchLink(route)"
+                                    :title="route.title"
+                                    class="group flex items-center justify-between gap-3 py-3"
+                                >
+                                    <span class="truncate text-base font-bold text-slate-700 group-hover:text-primary">
+                                        From {{ cityName(route.from_city) }}
+                                    </span>
+                                    <span class="shrink-0 text-xs font-bold tracking-wider text-slate-400 group-hover:text-primary">
+                                        {{ route.from_airport }} - {{ route.to_airport }}
+                                    </span>
+                                </RouterLink>
+                            </li>
+                        </ul>
+
+                        <button
+                            v-if="destination.routes.length > ORIGINS_PREVIEW"
+                            type="button"
+                            :aria-expanded="!!expandedDestinations[destination.code]"
+                            @click="expandedDestinations[destination.code] = !expandedDestinations[destination.code]"
+                            class="mt-auto w-full cursor-pointer border-t border-slate-100 py-2.5 text-sm font-bold text-primary hover:bg-slate-50"
                         >
-                            {{ airline.name }}
-                        </RouterLink>
-                        <span v-if="index < mergedAirlines.length - 1" class="text-gray-400 mr-1.5">, </span>
-                    </template>
-                </p>
-            </div>
+                            {{ expandedDestinations[destination.code] ? 'Show fewer' : `+${destination.routes.length - ORIGINS_PREVIEW} more` }}
+                        </button>
+                    </li>
+                </ul>
 
-            <!-- ABOUT THE SITE -->
-            <div>
-                <h3 class="text-xs sm:text-sm font-extrabold text-gray-900 uppercase tracking-wider mb-2.5">
-                    ABOUT THE SITE
-                </h3>
-                <div class="flex flex-wrap gap-x-3 gap-y-1.5 text-xs sm:text-sm text-gray-600 font-normal">
-                    <RouterLink to="/about/us" class="hover:text-primary hover:underline transition-colors">About Us</RouterLink>
-                    <span class="text-gray-400">•</span>
-                    <RouterLink to="/contact/us" class="hover:text-primary hover:underline transition-colors">Contact Us</RouterLink>
-                    <span class="text-gray-400">•</span>
-                    <RouterLink to="/our/services" class="hover:text-primary hover:underline transition-colors">Our Services</RouterLink>
-                    <span class="text-gray-400">•</span>
-                    <RouterLink to="/how-to-use-abhi-pay-bank-transfer" class="hover:text-primary hover:underline transition-colors">How to Pay</RouterLink>
-                    <span class="text-gray-400">•</span>
-                    <RouterLink to="/privacy-policy" class="hover:text-primary hover:underline transition-colors">Privacy Policy</RouterLink>
-                    <span class="text-gray-400">•</span>
-                    <RouterLink to="/terms-condition" class="hover:text-primary hover:underline transition-colors">Terms &amp; Conditions</RouterLink>
+                <div v-if="otherRoutes.length" class="mt-6 flex flex-wrap items-center gap-2">
+                    <span class="mr-2 text-sm font-extrabold text-slate-900">More routes</span>
+                    <RouterLink
+                        v-for="(route, index) in otherRoutes"
+                        :key="index"
+                        :to="getRouteSearchLink(route)"
+                        :title="route.title"
+                        class="rounded-full border border-slate-200 bg-white px-4 py-1.5 text-sm font-semibold capitalize text-slate-600 transition-colors hover:border-primary hover:text-primary"
+                    >
+                        {{ cityName(route.from_city) }} <span class="lowercase text-slate-400">to</span> {{ cityName(route.to_city) }}
+                    </RouterLink>
                 </div>
             </div>
 
-            <!-- WHY JETZE & BOOKING FLIGHTS WITH JETZE -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-8 pt-2 pb-2">
-                <div class="bg-white/70 rounded-xl p-4 sm:p-5 border border-slate-300/60 shadow-2xs">
-                    <h3 class="text-sm sm:text-base font-extrabold text-gray-900 mb-2 flex items-center gap-2">
-                        <span class="w-2 h-2 rounded-full bg-primary shrink-0"></span>
-                        Why Jetze?
-                    </h3>
-                    <p class="text-xs sm:text-sm text-gray-600 leading-relaxed font-normal">
+            <!-- Why Jetze & booking flights -->
+            <div class="grid gap-8 rounded-2xl bg-slate-50 p-6 sm:p-10 md:grid-cols-2 md:gap-12">
+                <div>
+                    <h2 class="mb-3 text-xl font-extrabold text-slate-900">Why Jetze?</h2>
+                    <p class="text-base leading-relaxed text-slate-600">
                         Established as Pakistan's premier online travel platform, Jetze has positioned itself as the go-to destination for modern travelers by providing great offers, competitive airfares, exclusive discounts, and a seamless online booking experience. Booking flight tickets, luxury hotel stays, Umrah packages, and vacation tours through our web or mobile app can be done with complete ease and zero hassle. We deliver amazing value with low fare alerts, instant discounts, transparent pricing, and flexible payment solutions.
                     </p>
                 </div>
-
-                <div class="bg-white/70 rounded-xl p-4 sm:p-5 border border-slate-300/60 shadow-2xs">
-                    <h3 class="text-sm sm:text-base font-extrabold text-gray-900 mb-2 flex items-center gap-2">
-                        <span class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
-                        Booking Flights with Jetze
-                    </h3>
-                    <p class="text-xs sm:text-sm text-gray-600 leading-relaxed font-normal">
+                <div>
+                    <h2 class="mb-3 text-xl font-extrabold text-slate-900">Booking flights with Jetze</h2>
+                    <p class="text-base leading-relaxed text-slate-600">
                         At Jetze, you can find the best travel deals and cheap air tickets to any destination worldwide by booking on our web or mobile platform. Comparing fares across 450+ leading domestic and international airlines, Jetze helps you secure affordable flights customized to your travel schedule. With customer satisfaction as our priority, our 24/7 dedicated support team is always on standby to assist with queries, ticket reissues, and travel assistance.
                     </p>
                 </div>
             </div>
+
+            <!-- About the site -->
+            <nav aria-label="About the site" class="flex flex-wrap justify-center gap-x-8 gap-y-2 border-t border-slate-200 pt-6 text-sm font-bold text-slate-600">
+                <RouterLink v-for="link in aboutLinks" :key="link.to" :to="link.to" class="transition-colors hover:text-primary">
+                    {{ link.label }}
+                </RouterLink>
+            </nav>
         </div>
-        
     </section>
 </template>

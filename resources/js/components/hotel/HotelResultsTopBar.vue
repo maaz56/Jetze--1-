@@ -66,7 +66,7 @@ const handleSortChange = (e) => {
           <span>Filters</span>
           <span
             v-if="activeFiltersCount > 0"
-            class="flex h-4 w-4 items-center justify-center rounded bg-primary text-[10px] font-bold text-white"
+            class="flex h-4 w-4 items-center justify-center rounded bg-primary text-[11px] font-bold text-white"
           >
             {{ activeFiltersCount }}
           </span>
@@ -98,7 +98,7 @@ const handleSortChange = (e) => {
       v-if="activeFiltersCount > 0"
       class="flex flex-wrap items-center gap-1.5 pt-1 text-xs"
     >
-      <span class="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mr-1">
+      <span class="text-xs font-bold uppercase tracking-wider text-muted-foreground mr-1">
         Active Filters:
       </span>
 

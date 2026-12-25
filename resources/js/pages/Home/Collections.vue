@@ -140,7 +140,7 @@ const scroll = (direction) => {
                         <!-- Top Header Pill & Count -->
                         <div class="absolute top-4 left-4 right-4 flex items-center justify-between z-10">
                             <span 
-                                class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded shadow-sm"
+                                class="text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded shadow-sm"
                                 :class="item.badgeColor"
                             >
                                 {{ item.badge }}

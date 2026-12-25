@@ -185,7 +185,7 @@ onMounted(() => {
         <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <div class="rounded border border-slate-200 bg-white p-3.5 shadow-xs">
                 <div class="flex items-center justify-between text-slate-500">
-                    <span class="text-[11px] font-bold uppercase tracking-wider">Total Reviews</span>
+                    <span class="text-xs font-bold uppercase tracking-wider">Total Reviews</span>
                     <MessageSquare class="h-4 w-4 text-slate-400" />
                 </div>
                 <div class="mt-1 text-xl font-bold text-slate-900">
@@ -195,7 +195,7 @@ onMounted(() => {
 
             <div class="rounded border border-slate-200 bg-white p-3.5 shadow-xs">
                 <div class="flex items-center justify-between text-slate-500">
-                    <span class="text-[11px] font-bold uppercase tracking-wider">Pending</span>
+                    <span class="text-xs font-bold uppercase tracking-wider">Pending</span>
                     <Clock class="h-4 w-4 text-amber-500" />
                 </div>
                 <div class="mt-1 text-xl font-bold text-amber-700">
@@ -205,7 +205,7 @@ onMounted(() => {
 
             <div class="rounded border border-slate-200 bg-white p-3.5 shadow-xs">
                 <div class="flex items-center justify-between text-slate-500">
-                    <span class="text-[11px] font-bold uppercase tracking-wider">Approved</span>
+                    <span class="text-xs font-bold uppercase tracking-wider">Approved</span>
                     <CheckCircle2 class="h-4 w-4 text-emerald-500" />
                 </div>
                 <div class="mt-1 text-xl font-bold text-emerald-700">
@@ -215,7 +215,7 @@ onMounted(() => {
 
             <div class="rounded border border-slate-200 bg-white p-3.5 shadow-xs">
                 <div class="flex items-center justify-between text-slate-500">
-                    <span class="text-[11px] font-bold uppercase tracking-wider">Avg Rating</span>
+                    <span class="text-xs font-bold uppercase tracking-wider">Avg Rating</span>
                     <Star class="h-4 w-4 fill-amber-400 text-amber-400" />
                 </div>
                 <div class="mt-1 text-xl font-bold text-slate-900">
@@ -303,7 +303,7 @@ onMounted(() => {
                                 <TableCell>
                                     <div class="flex flex-col">
                                         <span class="text-xs font-bold text-slate-900">{{ review.name }}</span>
-                                        <span class="text-[11px] text-slate-400">{{ review.email || 'No email provided' }}</span>
+                                        <span class="text-xs text-slate-400">{{ review.email || 'No email provided' }}</span>
                                     </div>
                                 </TableCell>
                                 <TableCell>
@@ -327,7 +327,7 @@ onMounted(() => {
                                         :class="review.is_approved
                                             ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                                             : 'bg-amber-50 text-amber-700 border-amber-200'"
-                                        class="rounded text-[11px] font-semibold px-2 py-0.5"
+                                        class="rounded text-xs font-semibold px-2 py-0.5"
                                     >
                                         {{ review.is_approved ? 'Approved' : 'Pending' }}
                                     </Badge>

@@ -256,7 +256,7 @@ onMounted(() => {
         <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
             <div class="rounded border border-slate-200 bg-white p-3.5 shadow-xs">
                 <div class="flex items-center justify-between text-slate-500">
-                    <span class="text-[11px] font-bold uppercase tracking-wider">Total Subscribers</span>
+                    <span class="text-xs font-bold uppercase tracking-wider">Total Subscribers</span>
                     <Users class="h-4 w-4 text-slate-400" />
                 </div>
                 <div class="mt-1 text-xl font-bold text-slate-900">
@@ -266,7 +266,7 @@ onMounted(() => {
 
             <div class="rounded border border-slate-200 bg-white p-3.5 shadow-xs">
                 <div class="flex items-center justify-between text-slate-500">
-                    <span class="text-[11px] font-bold uppercase tracking-wider">Active</span>
+                    <span class="text-xs font-bold uppercase tracking-wider">Active</span>
                     <CheckCircle2 class="h-4 w-4 text-emerald-500" />
                 </div>
                 <div class="mt-1 text-xl font-bold text-emerald-700">
@@ -276,7 +276,7 @@ onMounted(() => {
 
             <div class="rounded border border-slate-200 bg-white p-3.5 shadow-xs">
                 <div class="flex items-center justify-between text-slate-500">
-                    <span class="text-[11px] font-bold uppercase tracking-wider">Inactive</span>
+                    <span class="text-xs font-bold uppercase tracking-wider">Inactive</span>
                     <XCircle class="h-4 w-4 text-slate-400" />
                 </div>
                 <div class="mt-1 text-xl font-bold text-slate-600">
@@ -347,7 +347,7 @@ onMounted(() => {
                                         :class="subscriber.is_active
                                             ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                                             : 'bg-slate-100 text-slate-600 border-slate-200'"
-                                        class="rounded text-[11px] font-semibold px-2 py-0.5"
+                                        class="rounded text-xs font-semibold px-2 py-0.5"
                                     >
                                         {{ subscriber.is_active ? 'Active' : 'Inactive' }}
                                     </Badge>

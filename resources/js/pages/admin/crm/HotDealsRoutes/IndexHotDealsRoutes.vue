@@ -219,7 +219,7 @@ onMounted(() => {
         <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <div class="rounded border border-slate-200 bg-white p-3.5 shadow-xs">
                 <div class="flex items-center justify-between text-slate-500">
-                    <span class="text-[11px] font-bold uppercase tracking-wider">Total Deals</span>
+                    <span class="text-xs font-bold uppercase tracking-wider">Total Deals</span>
                     <Flame class="h-4 w-4 text-amber-500" />
                 </div>
                 <div class="mt-1 text-xl font-bold text-slate-900">
@@ -229,7 +229,7 @@ onMounted(() => {
 
             <div class="rounded border border-slate-200 bg-white p-3.5 shadow-xs">
                 <div class="flex items-center justify-between text-slate-500">
-                    <span class="text-[11px] font-bold uppercase tracking-wider">Active Deals</span>
+                    <span class="text-xs font-bold uppercase tracking-wider">Active Deals</span>
                     <CheckCircle2 class="h-4 w-4 text-emerald-500" />
                 </div>
                 <div class="mt-1 text-xl font-bold text-emerald-700">
@@ -239,7 +239,7 @@ onMounted(() => {
 
             <div class="rounded border border-slate-200 bg-white p-3.5 shadow-xs">
                 <div class="flex items-center justify-between text-slate-500">
-                    <span class="text-[11px] font-bold uppercase tracking-wider">Inactive</span>
+                    <span class="text-xs font-bold uppercase tracking-wider">Inactive</span>
                     <XCircle class="h-4 w-4 text-slate-400" />
                 </div>
                 <div class="mt-1 text-xl font-bold text-slate-600">
@@ -249,7 +249,7 @@ onMounted(() => {
 
             <div class="rounded border border-slate-200 bg-white p-3.5 shadow-xs">
                 <div class="flex items-center justify-between text-slate-500">
-                    <span class="text-[11px] font-bold uppercase tracking-wider">Selected</span>
+                    <span class="text-xs font-bold uppercase tracking-wider">Selected</span>
                     <Check class="h-4 w-4 text-primary" />
                 </div>
                 <div class="mt-1 text-xl font-bold text-primary">
@@ -282,7 +282,7 @@ onMounted(() => {
                 </div>
 
                 <div v-if="selectedDealCount > 0" class="flex items-center gap-2 text-xs font-medium text-slate-600">
-                    <span class="inline-flex items-center px-2 py-0.5 rounded bg-primary/10 text-primary font-bold text-[11px]">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded bg-primary/10 text-primary font-bold text-xs">
                         {{ selectedDealCount }} selected
                     </span>
                     <button
@@ -358,7 +358,7 @@ onMounted(() => {
                                 <TableCell>
                                     <span
                                         v-if="deal.tag"
-                                        class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200 text-[11px] font-semibold"
+                                        class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200 text-xs font-semibold"
                                     >
                                         <Tag class="w-3 h-3 text-amber-500" />
                                         {{ deal.tag }}
@@ -374,7 +374,7 @@ onMounted(() => {
                                 <TableCell>
                                     <Badge
                                         variant="outline"
-                                        class="rounded bg-rose-50 text-rose-700 border-rose-200 text-[11px] font-bold px-2 py-0.5"
+                                        class="rounded bg-rose-50 text-rose-700 border-rose-200 text-xs font-bold px-2 py-0.5"
                                     >
                                         {{ deal.discount_percentage }}% OFF
                                     </Badge>
@@ -385,7 +385,7 @@ onMounted(() => {
                                         :class="deal.is_active
                                             ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                                             : 'bg-slate-100 text-slate-600 border-slate-200'"
-                                        class="rounded text-[11px] font-semibold px-2 py-0.5"
+                                        class="rounded text-xs font-semibold px-2 py-0.5"
                                     >
                                         {{ deal.is_active ? 'Active' : 'Inactive' }}
                                     </Badge>
@@ -401,7 +401,7 @@ onMounted(() => {
                                             class="w-full h-full object-cover"
                                         />
                                     </div>
-                                    <span v-else class="text-[11px] text-slate-400 italic">No image</span>
+                                    <span v-else class="text-xs text-slate-400 italic">No image</span>
                                 </TableCell>
                                 <TableCell class="text-right whitespace-nowrap pr-4">
                                     <div class="inline-flex items-center gap-1">

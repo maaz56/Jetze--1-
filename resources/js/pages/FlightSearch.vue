@@ -4109,7 +4109,7 @@ watch(isLoggedIn, (newVal) => {
                                             <p class="truncate text-sm font-bold leading-tight text-gray-900 sm:text-base">
                                                 {{ formatFlightDisplayMoney(airline.flight) }}
                                             </p>
-                                            <p class="mt-0.5 truncate text-[10px] text-gray-500 sm:mt-1 sm:text-[11px]">{{ airline.name }}</p>
+                                            <p class="mt-0.5 truncate text-[11px] text-gray-500 sm:mt-1 sm:text-xs">{{ airline.name }}</p>
                                         </div>
                                     </button>
                                 </CarouselItem>
@@ -4355,7 +4355,7 @@ watch(isLoggedIn, (newVal) => {
                                 />
                                 <span
                                     v-else
-                                    class="text-[8px] font-extrabold leading-none text-slate-600"
+                                    class="text-[11px] font-extrabold leading-none text-slate-600"
                                 >{{ connectingCarriers(leg)[0]?.iata }}</span>
                             </div>
                         </div>
@@ -4418,7 +4418,7 @@ watch(isLoggedIn, (newVal) => {
                                         ></span>
                                     </TooltipTrigger>
                                     <span
-                                        class="pointer-events-none mt-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold"
+                                        class="pointer-events-none mt-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold"
                                         :class="leg?.has_layovers ? 'bg-amber-50 text-amber-600' : 'bg-emerald-50 text-emerald-600'"
                                     >
                                         <GitCommitHorizontal v-if="leg?.has_layovers" class="h-3 w-3" />
@@ -4446,7 +4446,7 @@ watch(isLoggedIn, (newVal) => {
                                 {{ moment.parseZone(leg?.arrival_at).format("HH:mm") }}
                                 <sup
                                     v-if="arrivalDayOffset(leg) > 0"
-                                    class="ml-0.5 text-[11px] font-semibold text-amber-600"
+                                    class="ml-0.5 text-xs font-semibold text-amber-600"
                                     :title="moment.parseZone(leg?.arrival_at).format('ddd, DD MMM YYYY')"
                                 >+{{ arrivalDayOffset(leg) }}</sup>
                             </p>
@@ -5285,7 +5285,7 @@ watch(isLoggedIn, (newVal) => {
                                                     </div>
                                                     <span
                                                         v-if="flightDetailsActiveTab === 'fare-options' && summaryFlight?.has_layovers"
-                                                        class="inline-flex items-center gap-px rounded-full bg-amber-50 px-1.5 py-[3px] text-[9px] font-semibold leading-none text-amber-600"
+                                                        class="inline-flex items-center gap-px rounded-full bg-amber-50 px-1.5 py-[3px] text-[11px] font-semibold leading-none text-amber-600"
                                                     >
                                                         <GitCommitHorizontal class="h-2 w-2" />
                                                         {{ summaryFlight?.layovers_count }}
@@ -6248,7 +6248,7 @@ watch(isLoggedIn, (newVal) => {
                                                 <div class="text-xs font-bold uppercase tracking-wider text-slate-700">
                                                     {{ policy._parsed?.label }}
                                                 </div>
-                                                <div class="text-[11px] font-medium text-slate-500">
+                                                <div class="text-xs font-medium text-slate-500">
                                                     {{ policy._parsed?.sublabel }}
                                                 </div>
                                             </div>
@@ -6846,7 +6846,7 @@ watch(isLoggedIn, (newVal) => {
     height: 100%;
     padding: 12px 16px;
     font-size: 16px;
-    font-family: "Arial", sans-serif;
+    font-family: inherit;
     color: #333;
     background-color: #f9f9f9;
     border: 2px solid #ddd;

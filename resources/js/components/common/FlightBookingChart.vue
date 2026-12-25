@@ -26,7 +26,7 @@
           </div>
           <div class="flex items-center gap-1.5">
             <span class="font-bold text-slate-900">{{ bookings?.total_ticketed || 0 }}</span>
-            <span class="text-[11px] text-slate-500 font-medium">({{ getPercentage(bookings?.total_ticketed) }}%)</span>
+            <span class="text-xs text-slate-500 font-medium">({{ getPercentage(bookings?.total_ticketed) }}%)</span>
           </div>
         </div>
 
@@ -38,7 +38,7 @@
           </div>
           <div class="flex items-center gap-1.5">
             <span class="font-bold text-slate-900">{{ bookings?.total_booked || 0 }}</span>
-            <span class="text-[11px] text-slate-500 font-medium">({{ getPercentage(bookings?.total_booked) }}%)</span>
+            <span class="text-xs text-slate-500 font-medium">({{ getPercentage(bookings?.total_booked) }}%)</span>
           </div>
         </div>
 
@@ -50,7 +50,7 @@
           </div>
           <div class="flex items-center gap-1.5">
             <span class="font-bold text-slate-900">{{ bookings?.total_canceled || 0 }}</span>
-            <span class="text-[11px] text-slate-500 font-medium">({{ getPercentage(bookings?.total_canceled) }}%)</span>
+            <span class="text-xs text-slate-500 font-medium">({{ getPercentage(bookings?.total_canceled) }}%)</span>
           </div>
         </div>
       </div>

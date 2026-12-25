@@ -1,6 +1,4 @@
 <script setup>
-import { Mail, Phone } from "lucide-vue-next";
-
 const dubaiLicenseUrl = "https://app.invest.dubai.ae/DUL/973A1265-597D-4538-9826-DBE31481AED5";
 
 const offices = [
@@ -39,37 +37,30 @@ const socials = [
 </script>
 
 <template>
-  <footer class="bg-white text-gray-700 font-roboto border-t border-gray-200/90 antialiased w-full">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-8">
+  <footer class="w-full bg-[#0f2a4d] text-white antialiased">
+    <div class="site-width pb-8 pt-10 sm:pt-14">
 
-      <!-- Top row: brand + contact + socials -->
-      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5 pb-6 border-b border-gray-200/80">
-        
-        <!-- Brand & Tagline -->
-        <div class="flex items-center gap-3.5">
-          <img src="/public/assets/logo.png" class="h-9 w-auto object-contain shrink-0" alt="Jetze Logo" />
-          <div class="h-7 w-px bg-gray-200 hidden sm:block"></div>
-          
+      <!-- Brand, contact and socials -->
+      <div class="flex flex-col gap-8 border-b border-white/10 pb-8 lg:flex-row lg:items-center lg:justify-between">
+        <div class="max-w-md">
+          <div class="inline-block rounded-xl bg-white px-4 py-2.5">
+            <img src="/public/assets/logo.png" class="h-11 w-auto object-contain" alt="Jetze Logo" />
+          </div>
+          <p class="mt-4 text-base leading-relaxed text-white/70">
+            Flights, hotels and holidays — all in one place.
+          </p>
         </div>
 
-        <!-- Contact Links & Social Media Badges -->
-        <div class="flex flex-wrap items-center gap-x-6 gap-y-3 text-xs font-medium">
-          <a href="mailto:support@jetze.pk" class="flex items-center gap-2 text-gray-600 hover:text-primary transition-colors">
-            <div class="w-6 h-6 rounded-md bg-orange-50 border border-orange-200/60 flex items-center justify-center shrink-0">
-              <Mail class="w-3.5 h-3.5 text-orange-500" />
-            </div>
-            <span>support@jetze.pk</span>
+        <div class="flex flex-col gap-6 sm:flex-row sm:flex-wrap sm:items-center sm:gap-10">
+          <a href="mailto:support@jetze.pk" class="group">
+            <span class="block text-xs font-bold uppercase tracking-widest text-white/50">Email us</span>
+            <span class="mt-1 block text-xl font-extrabold group-hover:text-amber-300">support@jetze.pk</span>
           </a>
-          
-          <a href="tel:+923007690691" class="flex items-center gap-2 text-gray-600 hover:text-primary transition-colors">
-            <div class="w-6 h-6 rounded-md bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0">
-              <Phone class="w-3.5 h-3.5 text-primary" />
-            </div>
-            <span>UAN: (+92) 300 7690691</span>
+          <a href="tel:+923007690691" class="group">
+            <span class="block text-xs font-bold uppercase tracking-widest text-white/50">UAN</span>
+            <span class="mt-1 block text-xl font-extrabold group-hover:text-amber-300">(+92) 300 7690691</span>
           </a>
-
-          <!-- Social Buttons -->
-          <div class="flex items-center gap-2 pl-1 border-l border-gray-200/80">
+          <div class="flex items-center gap-2.5">
             <a
               v-for="s in socials"
               :key="s.name"
@@ -77,73 +68,51 @@ const socials = [
               target="_blank"
               rel="noopener noreferrer"
               :aria-label="s.name"
-              class="w-8 h-8 rounded-lg bg-slate-50 hover:bg-primary/10 border border-gray-200/80 flex items-center justify-center transition-all hover:scale-105 shadow-2xs group"
+              class="flex h-11 w-11 items-center justify-center rounded-full bg-white transition-transform hover:-translate-y-1"
             >
-              <img :src="s.icon" :alt="s.name" class="w-4 h-4 object-contain" />
+              <img :src="s.icon" alt="" class="h-5 w-5 object-contain" />
             </a>
           </div>
         </div>
       </div>
 
-      <!-- Offices: compact multi-column cards with icons -->
-      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-[repeat(3,minmax(0,1fr))_155px] gap-3.5 py-6">
-        <div
-          v-for="office in offices"
-          :key="office.code"
-          class="flex items-start gap-3 bg-slate-50/70 border border-gray-200/80 rounded-xl px-4 py-3.5 text-xs hover:border-primary/40 hover:bg-white transition-all shadow-2xs group"
-        >
-          <span class="shrink-0 text-[10px] font-mono font-extrabold bg-primary/10 text-primary border border-primary/20 px-2 py-0.5 rounded-md mt-0.5">
-            {{ office.code }}
-          </span>
-          <div class="min-w-0 flex-1 space-y-1">
-            <div class="flex items-center justify-between gap-1.5">
-              <span class="font-bold text-gray-900 text-xs sm:text-sm group-hover:text-primary transition-colors">
-                {{ office.city.split(',')[0] }}
-              </span>
-              <span class="text-[10px] text-gray-400 font-semibold uppercase tracking-wider">
-                {{ office.tag }}
-              </span>
-            </div>
-            <p class="text-[11px] text-gray-500 leading-snug line-clamp-2" :title="office.address">
-              {{ office.address }}
-            </p>
-            <div class="pt-0.5">
-              <a :href="`tel:${office.tel}`" class="text-[11px] font-extrabold text-primary hover:text-primary-dark inline-flex items-center gap-1.5">
-                <Phone class="w-3 h-3 text-primary shrink-0" />
-                <span>{{ office.phone }}</span>
-              </a>
-            </div>
-          </div>
-        </div>
+      <!-- Offices and licence check -->
+      <div class="grid gap-8 py-8 sm:grid-cols-2 xl:grid-cols-[repeat(3,minmax(0,1fr))_auto]">
+        <address v-for="office in offices" :key="office.code" class="not-italic">
+          <p class="text-xs font-bold uppercase tracking-widest text-amber-300">{{ office.tag }}</p>
+          <h3 class="mt-2 text-xl font-extrabold">{{ office.city }}</h3>
+          <p class="mt-2 max-w-xs text-sm leading-relaxed text-white/70">{{ office.address }}</p>
+          <a :href="`tel:${office.tel}`" class="mt-3 inline-block text-base font-bold hover:text-amber-300">
+            {{ office.phone }}
+          </a>
+        </address>
+
         <a
           :href="dubaiLicenseUrl"
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Open Dubai license verification"
-          class="md:col-span-2 xl:col-span-1 flex items-center justify-center gap-3 bg-slate-50/70 border border-gray-200/80 rounded-xl px-4 py-3.5 text-center hover:border-primary/40 hover:bg-white transition-all shadow-2xs group"
+          class="flex w-fit flex-col items-center self-start rounded-2xl bg-white p-4 text-center transition-transform hover:-translate-y-1"
         >
-          <div class="min-w-0">
-            <p class="text-xs font-bold text-gray-900 group-hover:text-primary transition-colors">Dubai License QR</p>
-            <p class="mt-1 text-[10px] leading-snug text-gray-500">Scan to verify</p>
-          </div>
-          <div class="shrink-0 rounded-lg bg-white p-1.5 border border-gray-100 shadow-sm">
-            <img
-              :src="'/assets/dubai-license-qr.svg'"
-              alt="Dubai license verification QR code"
-              class="h-20 w-20 object-contain"
-            />
-          </div>
+          <img :src="'/assets/dubai-license-qr.svg'" alt="Dubai license verification QR code" class="h-28 w-28 object-contain" />
+          <span class="mt-2 whitespace-nowrap text-sm font-extrabold text-slate-900">Dubai License QR</span>
+          <span class="text-xs text-slate-500">Scan to verify</span>
         </a>
       </div>
 
-      <!-- Bottom bar: Copyright & Accreditation -->
-      <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-5 border-t border-gray-200/80 text-[11px] sm:text-xs text-gray-500 font-medium">
-        <div>
-          © {{ new Date().getFullYear() }} <strong class="text-gray-900 font-bold">Jetze</strong>. All Rights Reserved.
-        </div>
-        <div class="flex items-center gap-2 bg-slate-50 border border-gray-200/70 px-3 py-1 rounded-full">
-          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-          <span class="text-gray-600 font-semibold">IATA Accredited • DTS Licensed</span>
+      <!-- Copyright and accreditation -->
+      <div class="flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-6 sm:flex-row">
+        <p class="text-sm text-white/60">
+          © {{ new Date().getFullYear() }} <strong class="font-bold text-white">Jetze</strong>. All Rights Reserved.
+        </p>
+        <div class="flex items-center gap-3">
+          <span class="text-sm font-semibold text-white/70">IATA Accredited · DTS Licensed</span>
+          <span class="flex h-12 items-center rounded-lg bg-white px-3">
+            <img :src="'/assets/iata_logo.png'" alt="IATA" class="h-8 w-auto object-contain" />
+          </span>
+          <span class="flex h-12 items-center rounded-lg bg-white px-3">
+            <img :src="'/assets/dts_logo.svg'" alt="DTS" class="h-9 w-auto object-contain" />
+          </span>
         </div>
       </div>
 

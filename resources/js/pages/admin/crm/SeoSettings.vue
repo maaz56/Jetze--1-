@@ -39,7 +39,7 @@
     <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
       <div class="rounded border border-slate-200 bg-white p-3.5 shadow-xs">
         <div class="flex items-center justify-between text-slate-500">
-          <span class="text-[11px] font-bold uppercase tracking-wider">Active Target</span>
+          <span class="text-xs font-bold uppercase tracking-wider">Active Target</span>
           <Globe class="h-4 w-4 text-primary" />
         </div>
         <div class="mt-1 text-base font-bold text-slate-900 truncate">
@@ -49,7 +49,7 @@
 
       <div class="rounded border border-slate-200 bg-white p-3.5 shadow-xs">
         <div class="flex items-center justify-between text-slate-500">
-          <span class="text-[11px] font-bold uppercase tracking-wider">Indexing</span>
+          <span class="text-xs font-bold uppercase tracking-wider">Indexing</span>
           <CheckCircle2 v-if="form.is_active" class="h-4 w-4 text-emerald-500" />
           <AlertCircle v-else class="h-4 w-4 text-amber-500" />
         </div>
@@ -60,7 +60,7 @@
 
       <div class="rounded border border-slate-200 bg-white p-3.5 shadow-xs">
         <div class="flex items-center justify-between text-slate-500">
-          <span class="text-[11px] font-bold uppercase tracking-wider">Robots Directive</span>
+          <span class="text-xs font-bold uppercase tracking-wider">Robots Directive</span>
           <Code2 class="h-4 w-4 text-slate-400" />
         </div>
         <div class="mt-1 text-xs font-bold font-mono text-slate-800 truncate" :title="form.robots_meta">
@@ -70,7 +70,7 @@
 
       <div class="rounded border border-slate-200 bg-white p-3.5 shadow-xs">
         <div class="flex items-center justify-between text-slate-500">
-          <span class="text-[11px] font-bold uppercase tracking-wider">Social Card</span>
+          <span class="text-xs font-bold uppercase tracking-wider">Social Card</span>
           <Share2 class="h-4 w-4 text-sky-500" />
         </div>
         <div class="mt-1 text-base font-bold" :class="ogPreview ? 'text-sky-700' : 'text-slate-500'">
@@ -92,7 +92,7 @@
         >
           <span class="h-2 w-2 rounded-sm" :class="page === item.value ? 'bg-primary' : 'bg-slate-300'"></span>
           <span>{{ item.label }}</span>
-          <span class="text-[10px] font-mono text-slate-400">/{{ item.path }}</span>
+          <span class="text-[11px] font-mono text-slate-400">/{{ item.path }}</span>
         </button>
       </div>
 
@@ -120,9 +120,9 @@
                 <Search class="w-4 h-4 text-primary" />
                 <span>Search Engine Meta</span>
               </h2>
-              <p class="text-[11px] text-slate-500 mt-0.5">Primary snippet tags used by Google, Bing, and web spiders</p>
+              <p class="text-xs text-slate-500 mt-0.5">Primary snippet tags used by Google, Bing, and web spiders</p>
             </div>
-            <span class="text-[10px] font-mono font-semibold uppercase px-2 py-0.5 rounded bg-slate-100 text-slate-600">
+            <span class="text-[11px] font-mono font-semibold uppercase px-2 py-0.5 rounded bg-slate-100 text-slate-600">
               HTML Head
             </span>
           </div>
@@ -132,7 +132,7 @@
             <div class="flex items-center justify-between text-xs">
               <label class="font-semibold text-slate-700">Meta Title <span class="text-rose-500">*</span></label>
               <span
-                class="font-mono text-[11px] px-1.5 py-0.2 rounded"
+                class="font-mono text-xs px-1.5 py-0.2 rounded"
                 :class="form.meta_title?.length >= 30 && form.meta_title?.length <= 60 ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'"
               >
                 {{ form.meta_title?.length || 0 }} / 60 chars
@@ -144,7 +144,7 @@
               placeholder="e.g. About Jetze | Fast & Reliable Flight Bookings"
               class="w-full h-9 px-3 rounded border border-slate-200 bg-white text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 transition"
             />
-            <p v-if="error('meta_title')" class="text-[11px] text-rose-600 font-medium">{{ error('meta_title') }}</p>
+            <p v-if="error('meta_title')" class="text-xs text-rose-600 font-medium">{{ error('meta_title') }}</p>
           </div>
 
           <!-- Page Heading H1 -->
@@ -155,7 +155,7 @@
               placeholder="e.g. About Our Airline Travel Agency"
               class="w-full h-9 px-3 rounded border border-slate-200 bg-white text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 transition"
             />
-            <p v-if="error('h1')" class="text-[11px] text-rose-600 font-medium">{{ error('h1') }}</p>
+            <p v-if="error('h1')" class="text-xs text-rose-600 font-medium">{{ error('h1') }}</p>
           </div>
 
           <!-- Meta Description -->
@@ -163,7 +163,7 @@
             <div class="flex items-center justify-between text-xs">
               <label class="font-semibold text-slate-700">Meta Description</label>
               <span
-                class="font-mono text-[11px] px-1.5 py-0.2 rounded"
+                class="font-mono text-xs px-1.5 py-0.2 rounded"
                 :class="form.meta_description?.length >= 70 && form.meta_description?.length <= 160 ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'"
               >
                 {{ form.meta_description?.length || 0 }} / 160 chars
@@ -175,7 +175,7 @@
               placeholder="Concise 1-2 sentence overview summarizing page content in search results..."
               class="w-full px-3 py-2 rounded border border-slate-200 bg-white text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 transition resize-none"
             ></textarea>
-            <p v-if="error('meta_description')" class="text-[11px] text-rose-600 font-medium">{{ error('meta_description') }}</p>
+            <p v-if="error('meta_description')" class="text-xs text-rose-600 font-medium">{{ error('meta_description') }}</p>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
@@ -188,7 +188,7 @@
                 :placeholder="canonicalPlaceholder"
                 class="w-full h-9 px-3 rounded border border-slate-200 bg-white text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 transition"
               />
-              <p v-if="error('canonical_url')" class="text-[11px] text-rose-600 font-medium">{{ error('canonical_url') }}</p>
+              <p v-if="error('canonical_url')" class="text-xs text-rose-600 font-medium">{{ error('canonical_url') }}</p>
             </div>
 
             <!-- SEO Keywords -->
@@ -231,9 +231,9 @@
                 <Share2 class="w-4 h-4 text-sky-600" />
                 <span>Open Graph & Social Share</span>
               </h2>
-              <p class="text-[11px] text-slate-500 mt-0.5">Rich link previews displayed on WhatsApp, Facebook, LinkedIn, and X</p>
+              <p class="text-xs text-slate-500 mt-0.5">Rich link previews displayed on WhatsApp, Facebook, LinkedIn, and X</p>
             </div>
-            <span class="text-[10px] font-mono font-semibold uppercase px-2 py-0.5 rounded bg-sky-50 text-sky-700">
+            <span class="text-[11px] font-mono font-semibold uppercase px-2 py-0.5 rounded bg-sky-50 text-sky-700">
               og:tags
             </span>
           </div>
@@ -245,7 +245,7 @@
               <button
                 type="button"
                 @click="form.og_title = form.meta_title"
-                class="text-[11px] font-semibold text-primary hover:underline"
+                class="text-xs font-semibold text-primary hover:underline"
               >
                 Copy Meta Title
               </button>
@@ -269,7 +269,7 @@
                 <button
                   type="button"
                   @click="clearImage('og')"
-                  class="absolute inset-0 bg-slate-900/60 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition text-[10px] font-bold"
+                  class="absolute inset-0 bg-slate-900/60 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition text-[11px] font-bold"
                 >
                   <Trash2 class="w-3.5 h-3.5 mr-1" /> Remove
                 </button>
@@ -280,7 +280,7 @@
                   <Upload class="w-3.5 h-3.5 text-slate-400" />
                   <span>{{ ogPreview ? 'Change OG Image' : 'Upload OG Image' }}</span>
                 </div>
-                <span class="text-[10px] text-slate-400 mt-0.5">JPG, PNG, or WebP up to 5MB</span>
+                <span class="text-[11px] text-slate-400 mt-0.5">JPG, PNG, or WebP up to 5MB</span>
                 <input type="file" accept="image/jpeg,image/png,image/webp" class="hidden" @change="setImage($event, 'og')" />
               </label>
             </div>
@@ -293,7 +293,7 @@
               <button
                 type="button"
                 @click="form.og_description = form.meta_description"
-                class="text-[11px] font-semibold text-primary hover:underline"
+                class="text-xs font-semibold text-primary hover:underline"
               >
                 Copy Meta Description
               </button>
@@ -314,7 +314,7 @@
                 <button
                   type="button"
                   @click="form.twitter_title = form.og_title || form.meta_title"
-                  class="text-[10px] font-semibold text-primary hover:underline"
+                  class="text-[11px] font-semibold text-primary hover:underline"
                 >
                   Sync OG
                 </button>
@@ -357,9 +357,9 @@
                 <Code2 class="w-4 h-4 text-emerald-600" />
                 <span>Robots & Structured Schema</span>
               </h2>
-              <p class="text-[11px] text-slate-500 mt-0.5">Control search bot behavior and embed JSON-LD schema</p>
+              <p class="text-xs text-slate-500 mt-0.5">Control search bot behavior and embed JSON-LD schema</p>
             </div>
-            <span class="text-[10px] font-mono font-semibold uppercase px-2 py-0.5 rounded bg-emerald-50 text-emerald-700">
+            <span class="text-[11px] font-mono font-semibold uppercase px-2 py-0.5 rounded bg-emerald-50 text-emerald-700">
               Indexing
             </span>
           </div>
@@ -392,7 +392,7 @@
           <div class="space-y-1.5 pt-1">
             <div class="flex items-center justify-between text-xs">
               <label class="font-semibold text-slate-700">Schema JSON-LD</label>
-              <span class="text-[10px] font-mono text-slate-400">application/ld+json</span>
+              <span class="text-[11px] font-mono text-slate-400">application/ld+json</span>
             </div>
             <textarea
               v-model="form.schema_json"
@@ -400,7 +400,7 @@
               placeholder='{"@context": "https://schema.org", "@type": "AboutPage"}'
               class="w-full p-3 rounded border border-slate-200 bg-slate-50 font-mono text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-primary focus:bg-white transition"
             ></textarea>
-            <p v-if="error('schema_json')" class="text-[11px] text-rose-600 font-medium">{{ error('schema_json') }}</p>
+            <p v-if="error('schema_json')" class="text-xs text-rose-600 font-medium">{{ error('schema_json') }}</p>
           </div>
         </section>
 
@@ -426,16 +426,16 @@
               <span class="h-2 w-2 rounded-sm bg-emerald-500"></span>
               <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider">Google Search Preview</h3>
             </div>
-            <span class="text-[10px] font-mono text-slate-400">Desktop SERP</span>
+            <span class="text-[11px] font-mono text-slate-400">Desktop SERP</span>
           </div>
 
           <!-- Realistic Google SERP Card -->
           <div class="p-3.5 rounded border border-slate-100 bg-slate-50/50 space-y-1">
             <!-- URL Path -->
             <div class="flex items-center gap-1.5 text-xs text-slate-600">
-              <div class="h-4 w-4 rounded-sm bg-slate-200 flex items-center justify-center text-[9px] font-bold text-slate-600">J</div>
+              <div class="h-4 w-4 rounded-sm bg-slate-200 flex items-center justify-center text-[11px] font-bold text-slate-600">J</div>
               <span class="truncate font-sans text-[12px] text-[#202124]">jetze.com</span>
-              <span class="text-[11px] text-[#5f6368]">› {{ activePagePath }}</span>
+              <span class="text-xs text-[#5f6368]">› {{ activePagePath }}</span>
             </div>
 
             <!-- Title -->
@@ -459,7 +459,7 @@
               <span class="h-2 w-2 rounded-sm bg-sky-500"></span>
               <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider">Social Share Preview</h3>
             </div>
-            <span class="text-[10px] font-mono text-slate-400">Facebook / WhatsApp / X</span>
+            <span class="text-[11px] font-mono text-slate-400">Facebook / WhatsApp / X</span>
           </div>
 
           <div class="rounded border border-slate-200 overflow-hidden bg-white shadow-xs">
@@ -473,17 +473,17 @@
               />
               <div v-else class="flex flex-col items-center justify-center text-slate-400 gap-1">
                 <Image class="w-6 h-6 text-slate-300" />
-                <span class="text-[11px]">No social preview image uploaded</span>
+                <span class="text-xs">No social preview image uploaded</span>
               </div>
             </div>
 
             <!-- Card Meta Text -->
             <div class="p-3 bg-slate-50 space-y-1">
-              <div class="text-[10px] uppercase font-mono tracking-wider text-slate-400">jetze.com</div>
+              <div class="text-[11px] uppercase font-mono tracking-wider text-slate-400">jetze.com</div>
               <div class="text-xs font-bold text-slate-900 truncate">
                 {{ form.og_title || form.meta_title || activePageLabel }}
               </div>
-              <p class="text-[11px] text-slate-500 line-clamp-2 leading-relaxed">
+              <p class="text-xs text-slate-500 line-clamp-2 leading-relaxed">
                 {{ form.og_description || form.meta_description || 'Link preview description will appear here...' }}
               </p>
             </div>
@@ -500,7 +500,7 @@
             <li class="flex items-center justify-between">
               <span class="text-slate-600">Meta Title length (30-60 chars)</span>
               <span
-                class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold"
+                class="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-bold"
                 :class="form.meta_title?.length >= 30 && form.meta_title?.length <= 60 ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'"
               >
                 {{ form.meta_title?.length >= 30 && form.meta_title?.length <= 60 ? 'Optimal' : 'Needs attention' }}
@@ -510,7 +510,7 @@
             <li class="flex items-center justify-between">
               <span class="text-slate-600">Meta Description (70-160 chars)</span>
               <span
-                class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold"
+                class="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-bold"
                 :class="form.meta_description?.length >= 70 && form.meta_description?.length <= 160 ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'"
               >
                 {{ form.meta_description?.length >= 70 && form.meta_description?.length <= 160 ? 'Optimal' : 'Needs attention' }}
@@ -520,7 +520,7 @@
             <li class="flex items-center justify-between">
               <span class="text-slate-600">Canonical Tag</span>
               <span
-                class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold"
+                class="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-bold"
                 :class="form.canonical_url ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'"
               >
                 {{ form.canonical_url ? 'Custom' : 'Default' }}
@@ -530,7 +530,7 @@
             <li class="flex items-center justify-between">
               <span class="text-slate-600">Social Share Image</span>
               <span
-                class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold"
+                class="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-bold"
                 :class="ogPreview ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'"
               >
                 {{ ogPreview ? 'Uploaded' : 'Missing' }}

@@ -79,7 +79,7 @@
                         <div class="min-w-0">
                             <div class="flex items-center gap-2">
                                 <span class="truncate font-semibold text-slate-900">{{ item.city_name || item.name }}</span>
-                                <span class="shrink-0 rounded bg-primary px-1.5 py-0.5 text-[11px] font-bold leading-none text-white">
+                                <span class="shrink-0 rounded bg-primary px-1.5 py-0.5 text-xs font-bold leading-none text-white">
                                     {{ item.iata_code }}
                                 </span>
                             </div>

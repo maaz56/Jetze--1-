@@ -417,14 +417,14 @@ onMounted(() => {
 
     <Badge
       v-if="cust.user.email_verified_at"
-      class="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-medium text-emerald-700 hover:bg-emerald-100 border border-emerald-200 cursor-default"
+      class="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-medium text-emerald-700 hover:bg-emerald-100 border border-emerald-200 cursor-default"
     >
       Verified
     </Badge>
 
     <template v-else>
       <Badge
-        class="rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-medium text-red-700 hover:bg-red-100 border border-red-200 cursor-default"
+        class="rounded-full bg-red-100 px-2 py-0.5 text-[11px] font-medium text-red-700 hover:bg-red-100 border border-red-200 cursor-default"
       >
         Unverified
       </Badge>
@@ -434,7 +434,7 @@ onMounted(() => {
         :disabled="sendingVerificationId === cust.user.id"
         variant="link" 
         size="sm" 
-        class="h-auto p-0 text-[10px] text-blue-600 hover:text-blue-800 disabled:opacity-50"
+        class="h-auto p-0 text-[11px] text-blue-600 hover:text-blue-800 disabled:opacity-50"
       >
         <template v-if="sendingVerificationId === cust.user.id">
           <Loader2 class="w-3 h-3 mr-1 animate-spin" />

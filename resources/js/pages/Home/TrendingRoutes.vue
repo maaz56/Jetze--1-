@@ -235,7 +235,7 @@ const getPrice = (item) => {
                         <!-- Top Badges -->
                         <div class="absolute top-3 left-3 right-3 flex items-center justify-between">
                             <span 
-                                class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded shadow-sm"
+                                class="text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded shadow-sm"
                                 :class="place.tagColor"
                             >
                                 {{ place.tag }}
@@ -282,7 +282,7 @@ const getPrice = (item) => {
                         <!-- Price and CTA Row -->
                         <div class="flex items-center justify-between gap-4 pt-1">
                             <div>
-                                <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">Fares starting from</span>
+                                <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider block">Fares starting from</span>
                                 <span class="text-base sm:text-lg font-black text-gray-900">
                                     {{ getPrice(place) }}
                                 </span>

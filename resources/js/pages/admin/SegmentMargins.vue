@@ -122,16 +122,16 @@ onMounted(() => {
                             <td class="px-6 py-4">
                                 <div class="flex flex-col gap-1">
                                     <span class="text-xs text-blue-600 font-bold uppercase">{{ margin.sale_channel }}</span>
-                                    <div v-if="margin.airline_id" class="inline-flex items-center gap-1 px-2 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full text-[10px] font-medium">
+                                    <div v-if="margin.airline_id" class="inline-flex items-center gap-1 px-2 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full text-[11px] font-medium">
                                         <img v-if="getAirlineTag(margin.airline_id, margin.airline).logo" :src="getAirlineTag(margin.airline_id, margin.airline).logo" class="w-3 h-3 object-contain" />
                                         {{ getAirlineTag(margin.airline_id, margin.airline).code }}
                                     </div>
-                                    <span v-else class="text-[10px] text-gray-400 italic">ALL AIRLINES</span>
+                                    <span v-else class="text-[11px] text-gray-400 italic">ALL AIRLINES</span>
                                     <div v-if="getExcludedAirlineTags(margin).length" class="flex flex-wrap gap-1 mt-1">
                                         <span
                                             v-for="airlineTag in getExcludedAirlineTags(margin)"
                                             :key="`margin-${margin.id}-excluded-airline-${airlineTag.id}`"
-                                            class="inline-flex items-center gap-1 px-2 py-0.5 bg-amber-50 text-amber-700 border border-amber-200 rounded-full text-[10px] font-medium"
+                                            class="inline-flex items-center gap-1 px-2 py-0.5 bg-amber-50 text-amber-700 border border-amber-200 rounded-full text-[11px] font-medium"
                                         >
                                             <img v-if="airlineTag.logo" :src="airlineTag.logo" class="w-3 h-3 object-contain" />
                                             Excludes {{ airlineTag.code }}

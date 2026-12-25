@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="public-type">
 <head>
     @include('partials.google-site-verification')
     @include('partials.google-tag-manager')

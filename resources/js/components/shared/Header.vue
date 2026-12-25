@@ -1043,7 +1043,7 @@ onMounted(() => {
 </script>
 
 <template>
-    <div class="relative mx-auto max-w-7xl">
+    <div class="relative w-full">
         <!-- Main booking services: tab strip merged into the top edge of the search card -->
         <div class="merged-tabs relative z-10 -mb-px flex w-fit max-w-full items-center gap-1 rounded-t-2xl bg-white px-1.5 pb-1 pt-1.5 sm:gap-1.5 sm:rounded-t-3xl sm:px-2.5 sm:pt-2.5 overflow-x-auto no-scrollbar">
             <template v-for="(tab, index) in tabs" :key="tab.id">
@@ -1296,7 +1296,7 @@ onMounted(() => {
                                             </span>
                                             <span>Add Return</span>
                                         </span>
-                                        <span class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5">Save on round trips</span>
+                                        <span class="text-[11px] sm:text-xs text-slate-400 mt-0.5">Save on round trips</span>
                                     </button>
                                 </div>
                             </div>
@@ -1432,7 +1432,7 @@ onMounted(() => {
                                 class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 order-2 sm:order-1"
                             >
                                 <span
-                                    class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mr-1 shrink-0"
+                                    class="text-xs font-bold uppercase tracking-wider text-slate-400 mr-1 shrink-0"
                                 >
                                     Recent:
                                 </span>
@@ -1447,7 +1447,7 @@ onMounted(() => {
                                     <span class="font-semibold text-slate-800 group-hover:text-primary">{{ getRecentSearchCities(search).from }}</span>
                                     <ArrowRight class="h-4 w-4 shrink-0 text-primary" :stroke-width="2.5" aria-hidden="true" />
                                     <span class="font-semibold text-slate-800 group-hover:text-primary">{{ getRecentSearchCities(search).to }}</span>
-                                    <span class="text-slate-400 text-[11px]">
+                                    <span class="text-slate-400 text-xs">
                                         {{ getRecentSearchDateLabel(search) }}
                                     </span>
                                 </button>
@@ -1492,7 +1492,7 @@ onMounted(() => {
                             >
                                 <div class="mb-1.5 flex items-center justify-between text-start px-1">
                                     <div class="flex items-center gap-2">
-                                        <span class="flex h-5 w-5 items-center justify-center rounded-full bg-primary/10 text-[11px] font-bold leading-none text-primary">{{ index + 1 }}</span>
+                                        <span class="flex h-5 w-5 items-center justify-center rounded-full bg-primary/10 text-xs font-bold leading-none text-primary">{{ index + 1 }}</span>
                                         <span class="text-xs font-bold uppercase tracking-wider text-slate-700">Flight {{ index + 1 }}</span>
                                     </div>
                                     <!-- Mobile Remove Button for Flight 3+ (index >= 2) -->
@@ -1971,7 +1971,7 @@ onMounted(() => {
 
 /* Boxed segmented trip-type control */
 .trip-type-btn {
-    @apply flex h-9 w-full cursor-pointer items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap rounded-lg px-1 sm:px-4 text-[11px] sm:text-xs md:text-sm font-semibold transition-all duration-200 select-none sm:h-8 sm:w-auto border;
+    @apply flex h-9 w-full cursor-pointer items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap rounded-lg px-1 sm:px-4 text-xs sm:text-xs md:text-sm font-semibold transition-all duration-200 select-none sm:h-8 sm:w-auto border;
 }
 
 .trip-type-btn-active {
@@ -1984,7 +1984,7 @@ onMounted(() => {
 
 /* Field labels inside the search grid */
 .booking-label {
-    @apply block text-[11px] font-bold uppercase tracking-wider text-slate-500;
+    @apply block text-xs font-bold uppercase tracking-wider text-slate-500;
 }
 
 .flight-search-button {

@@ -28,24 +28,16 @@ import {
 
 // Icons
 import {
-    Calendar as CalendarIcon,
-    CheckCircle as CheckCircleIcon,
-    CirclePause,
-    CircleX,
-    Ban,
-    TicketCheck,
     Building2,
     Search,
     Copy,
     Check,
     ArrowRight,
-    CircleChevronRight,
+    ChevronRight,
+    Pencil,
     RefreshCw,
-    Clock,
-    User,
     Plane,
     AlertTriangle,
-    Eye,
 } from "lucide-vue-next";
 
 const store = useStore();
@@ -231,6 +223,42 @@ const filteredBookingsList = computed(() => {
     });
 });
 
+// List presentation
+const bookingTypes = [
+    { value: "flights", label: "Flight Bookings", icon: Plane },
+    { value: "hotels", label: "Hotel Bookings", icon: Building2 },
+];
+
+const statusFilters = computed(() => [
+    { value: "all", label: "All", count: bookings.value?.total_count || 0 },
+    { value: "ticketed", label: "Ticketed", count: bookings.value?.total_ticketed || 0 },
+    { value: "booked", label: "On Hold", count: bookings.value?.total_booked || 0 },
+    { value: "voided", label: "Voided", count: bookings.value?.total_voided || 0 },
+    { value: "canceled", label: "Canceled", count: bookings.value?.total_canceled || 0 },
+]);
+
+const statusDots = {
+    ticketed: "bg-emerald-500",
+    booked: "bg-amber-500",
+    voided: "bg-purple-500",
+    canceled: "bg-rose-500",
+};
+
+const passengersOf = (booking) => booking.pessangers || booking.passengers || [];
+
+function passengerName(booking) {
+    const passenger = passengersOf(booking)[0];
+    if (!passenger) return "—";
+    return [passenger.title, passenger.first_name, passenger.last_name].filter(Boolean).join(" ");
+}
+
+function getTravelDate(booking) {
+    const flight = parseFlightData(booking?.flight_data);
+    return booking?.booking_source == 1
+        ? flight?.leg?.flights?.[0]?.departure_at
+        : flight?.dates?.[0]?.departureDate;
+}
+
 // Data fetching
 function fetchBookings() {
     const selectedUserId = route.query.user_id || route.query.userId;
@@ -334,407 +362,190 @@ onUnmounted(() => clearInterval(countdownInterval));
 </script>
 
 <template>
-    <section class="space-y-6">
-        <!-- Top Navigation Tabs Bar -->
-        <div class="rounded border border-slate-200 bg-white p-2 shadow-xs">
-            <div class="flex items-center justify-between gap-4">
-                <div class="flex items-center gap-1.5" role="tablist" aria-label="Booking categories">
-                    <button
-                        type="button"
-                        class="flex items-center gap-2 rounded px-4 py-2 text-xs font-semibold transition cursor-pointer"
-                        :class="activeBookingType === 'flights' ? 'bg-primary text-white shadow-2xs' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'"
-                        :aria-selected="activeBookingType === 'flights'"
-                        role="tab"
-                        @click="selectBookingType('flights')"
-                    >
-                        <TicketCheck class="h-4 w-4" />
-                        <span>Flight Bookings</span>
-                        <span
-                            v-if="bookings?.total_count"
-                            class="rounded px-1.5 py-0.2 text-[10px] font-bold"
-                            :class="activeBookingType === 'flights' ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'"
-                        >
-                            {{ bookings?.total_count }}
-                        </span>
-                    </button>
-
-                    <button
-                        type="button"
-                        class="flex items-center gap-2 rounded px-4 py-2 text-xs font-semibold transition cursor-pointer"
-                        :class="activeBookingType === 'hotels' ? 'bg-primary text-white shadow-2xs' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'"
-                        :aria-selected="activeBookingType === 'hotels'"
-                        role="tab"
-                        @click="selectBookingType('hotels')"
-                    >
-                        <Building2 class="h-4 w-4" />
-                        <span>Hotel Bookings</span>
-                    </button>
-                </div>
-
-                <div class="flex items-center gap-2 pr-2">
-                    <button
-                        @click="refreshAll"
-                        :disabled="isRefreshing"
-                        class="inline-flex items-center gap-1.5 rounded border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 cursor-pointer disabled:opacity-50"
-                        title="Refresh Bookings"
-                    >
-                        <RefreshCw class="h-3.5 w-3.5" :class="{ 'animate-spin': isRefreshing }" />
-                        <span class="hidden sm:inline">Refresh</span>
-                    </button>
-                </div>
+    <section class="space-y-5">
+        <!-- Booking type -->
+        <div class="flex items-center justify-between gap-4 border-b border-slate-200">
+            <div class="flex gap-6" role="tablist" aria-label="Booking categories">
+                <button
+                    v-for="type in bookingTypes"
+                    :key="type.value"
+                    type="button"
+                    role="tab"
+                    :aria-selected="activeBookingType === type.value"
+                    class="-mb-px flex items-center gap-2 border-b-2 pb-3 text-base font-semibold transition cursor-pointer"
+                    :class="activeBookingType === type.value ? 'border-primary text-slate-900' : 'border-transparent text-slate-500 hover:text-slate-900'"
+                    @click="selectBookingType(type.value)"
+                >
+                    <component :is="type.icon" class="h-4 w-4" />
+                    {{ type.label }}
+                </button>
             </div>
+            <button
+                type="button"
+                :disabled="isRefreshing"
+                class="mb-2 inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 cursor-pointer disabled:opacity-50"
+                title="Refresh Bookings"
+                @click="refreshAll"
+            >
+                <RefreshCw class="h-4 w-4" :class="{ 'animate-spin': isRefreshing }" />
+                <span class="hidden sm:inline">Refresh</span>
+            </button>
         </div>
 
-        <!-- Tab 1: Hotel Bookings Embedded -->
+        <!-- Hotel Bookings -->
         <div v-if="activeBookingType === 'hotels'">
             <HotelBookings embedded />
         </div>
 
-        <!-- Tab 2: Flight Bookings Overview -->
-        <div v-else class="space-y-6">
-            <!-- Filter KPI Cards -->
-            <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-                <!-- All Bookings -->
-                <div
-                    @click="filterBookings('all')"
-                    class="relative rounded border p-4 transition-all cursor-pointer"
-                    :class="activeFilter === 'all' ? 'border-primary bg-primary/5 ring-1 ring-primary' : 'border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300'"
-                >
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-semibold text-slate-600">All Bookings</span>
-                        <span class="flex h-7 w-7 items-center justify-center rounded bg-slate-100 text-slate-700">
-                            <CalendarIcon class="h-3.5 w-3.5" />
+        <!-- Flight Bookings -->
+        <div v-else class="rounded-xl bg-white shadow-sm ring-1 ring-slate-200/70">
+            <!-- Status filters and search -->
+            <div class="flex flex-col gap-3 border-b border-slate-100 px-5 py-3 lg:flex-row lg:items-center lg:justify-between">
+                <div class="flex flex-wrap gap-1">
+                    <button
+                        v-for="filter in statusFilters"
+                        :key="filter.value"
+                        type="button"
+                        :aria-pressed="activeFilter === filter.value"
+                        class="flex items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-medium transition cursor-pointer"
+                        :class="activeFilter === filter.value ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'"
+                        @click="filterBookings(filter.value)"
+                    >
+                        {{ filter.label }}
+                        <span class="text-xs tabular-nums" :class="activeFilter === filter.value ? 'text-white/70' : 'text-slate-400'">
+                            {{ filter.count }}
                         </span>
-                    </div>
-                    <p class="mt-2 text-2xl font-bold tracking-tight text-slate-900">
-                        {{ bookings?.total_count || 0 }}
-                    </p>
-                    <span class="mt-1 block text-[11px] font-medium text-slate-500">Total records</span>
+                    </button>
                 </div>
 
-                <!-- Ticketed -->
-                <div
-                    @click="filterBookings('ticketed')"
-                    class="relative rounded border p-4 transition-all cursor-pointer"
-                    :class="activeFilter === 'ticketed' ? 'border-emerald-600 bg-emerald-50/40 ring-1 ring-emerald-600' : 'border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300'"
-                >
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-semibold text-emerald-700">Ticketed</span>
-                        <span class="flex h-7 w-7 items-center justify-center rounded bg-emerald-100 text-emerald-700">
-                            <CheckCircleIcon class="h-3.5 w-3.5" />
-                        </span>
-                    </div>
-                    <p class="mt-2 text-2xl font-bold tracking-tight text-emerald-950">
-                        {{ bookings?.total_ticketed || 0 }}
-                    </p>
-                    <span class="mt-1 block text-[11px] font-medium text-emerald-700">Issued & confirmed</span>
-                </div>
-
-                <!-- On Hold -->
-                <div
-                    @click="filterBookings('booked')"
-                    class="relative rounded border p-4 transition-all cursor-pointer"
-                    :class="activeFilter === 'booked' ? 'border-amber-500 bg-amber-50/40 ring-1 ring-amber-500' : 'border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300'"
-                >
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-semibold text-amber-700">On Hold</span>
-                        <span class="flex h-7 w-7 items-center justify-center rounded bg-amber-100 text-amber-700">
-                            <CirclePause class="h-3.5 w-3.5" />
-                        </span>
-                    </div>
-                    <p class="mt-2 text-2xl font-bold tracking-tight text-amber-950">
-                        {{ bookings?.total_booked || 0 }}
-                    </p>
-                    <span class="mt-1 block text-[11px] font-medium text-amber-700">Awaiting payment / issue</span>
-                </div>
-
-                <!-- Voided -->
-                <div
-                    @click="filterBookings('voided')"
-                    class="relative rounded border p-4 transition-all cursor-pointer"
-                    :class="activeFilter === 'voided' ? 'border-purple-600 bg-purple-50/40 ring-1 ring-purple-600' : 'border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300'"
-                >
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-semibold text-purple-700">Voided</span>
-                        <span class="flex h-7 w-7 items-center justify-center rounded bg-purple-100 text-purple-700">
-                            <CircleX class="h-3.5 w-3.5" />
-                        </span>
-                    </div>
-                    <p class="mt-2 text-2xl font-bold tracking-tight text-purple-950">
-                        {{ bookings?.total_voided || 0 }}
-                    </p>
-                    <span class="mt-1 block text-[11px] font-medium text-purple-700">Voided within 24h</span>
-                </div>
-
-                <!-- Canceled -->
-                <div
-                    @click="filterBookings('canceled')"
-                    class="relative rounded border p-4 transition-all cursor-pointer"
-                    :class="activeFilter === 'canceled' ? 'border-rose-500 bg-rose-50/40 ring-1 ring-rose-500' : 'border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300'"
-                >
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-semibold text-rose-700">Canceled</span>
-                        <span class="flex h-7 w-7 items-center justify-center rounded bg-rose-100 text-rose-700">
-                            <Ban class="h-3.5 w-3.5" />
-                        </span>
-                    </div>
-                    <p class="mt-2 text-2xl font-bold tracking-tight text-rose-950">
-                        {{ bookings?.total_canceled || 0 }}
-                    </p>
-                    <span class="mt-1 block text-[11px] font-medium text-rose-700">Canceled reservations</span>
+                <div class="relative w-full lg:w-72">
+                    <Search class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                    <input
+                        v-model="tableSearch"
+                        type="text"
+                        placeholder="Search PNR, name, route..."
+                        class="w-full rounded-full border-0 bg-slate-100 py-2 pl-9 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/40"
+                    />
                 </div>
             </div>
 
-            <!-- Main Bookings Card & Table -->
-            <div class="rounded border border-slate-200 bg-white shadow-xs overflow-hidden">
-                <!-- Toolbar -->
-                <div class="flex flex-col gap-3 border-b border-slate-200 bg-slate-50/50 p-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div class="flex flex-wrap items-center gap-1.5">
-                        <button
-                            @click="filterBookings('all')"
-                            class="rounded px-2.5 py-1 text-xs font-semibold transition cursor-pointer"
-                            :class="activeFilter === 'all' ? 'bg-primary text-white shadow-2xs' : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100'"
-                        >
-                            All Bookings
-                        </button>
-                        <button
-                            @click="filterBookings('ticketed')"
-                            class="rounded px-2.5 py-1 text-xs font-semibold transition cursor-pointer"
-                            :class="activeFilter === 'ticketed' ? 'bg-emerald-600 text-white shadow-2xs' : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100'"
-                        >
-                            Ticketed
-                        </button>
-                        <button
-                            @click="filterBookings('booked')"
-                            class="rounded px-2.5 py-1 text-xs font-semibold transition cursor-pointer"
-                            :class="activeFilter === 'booked' ? 'bg-amber-600 text-white shadow-2xs' : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100'"
-                        >
-                            On Hold
-                        </button>
-                        <button
-                            @click="filterBookings('voided')"
-                            class="rounded px-2.5 py-1 text-xs font-semibold transition cursor-pointer"
-                            :class="activeFilter === 'voided' ? 'bg-purple-600 text-white shadow-2xs' : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100'"
-                        >
-                            Voided
-                        </button>
-                        <button
-                            @click="filterBookings('canceled')"
-                            class="rounded px-2.5 py-1 text-xs font-semibold transition cursor-pointer"
-                            :class="activeFilter === 'canceled' ? 'bg-rose-600 text-white shadow-2xs' : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100'"
-                        >
-                            Canceled
-                        </button>
+            <!-- Column labels -->
+            <div class="booking-grid hidden border-b border-slate-100 px-5 py-2.5 text-xs font-medium text-slate-400 md:grid">
+                <span>Trip</span>
+                <span>Passenger &amp; customer</span>
+                <span>Reference</span>
+                <span>Status</span>
+                <span class="text-right">Action</span>
+            </div>
+
+            <ul class="divide-y divide-slate-100">
+                <li
+                    v-for="booking in filteredBookingsList"
+                    :key="booking.id"
+                    class="booking-grid grid cursor-pointer px-5 py-4 transition-colors hover:bg-slate-50"
+                    @click="openBookingDetails(booking)"
+                >
+                    <!-- Trip -->
+                    <div class="min-w-0">
+                        <p class="flex items-center gap-2 text-base font-bold text-slate-900">
+                            {{ getRouteData(booking).origin }}
+                            <ArrowRight class="h-3.5 w-3.5 shrink-0 text-slate-300" />
+                            {{ getRouteData(booking).destination }}
+                        </p>
+                        <p class="mt-0.5 truncate text-sm text-slate-500">{{ formatDate(getTravelDate(booking)) }}</p>
                     </div>
 
-                    <!-- Search Input -->
-                    <div class="relative w-full sm:w-72">
-                        <Search class="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
-                        <input
-                            v-model="tableSearch"
-                            type="text"
-                            placeholder="Search PNR, ID, customer, route, pax..."
-                            class="w-full rounded border border-slate-200 bg-white py-1.5 pl-8 pr-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-                        />
+                    <!-- Passenger and customer -->
+                    <div class="min-w-0">
+                        <p class="truncate text-sm font-semibold text-slate-800" :title="passengerName(booking)">
+                            {{ passengerName(booking) }}
+                            <span v-if="passengersOf(booking).length > 1" class="font-normal text-slate-400">
+                                +{{ passengersOf(booking).length - 1 }}
+                            </span>
+                        </p>
+                        <p class="mt-0.5 truncate text-sm text-slate-500" :title="booking.agency_email">
+                            {{ booking?.user?.customer?.customer_uid || "—" }}
+                            <template v-if="booking.agency_email"> · {{ booking.agency_email }}</template>
+                        </p>
                     </div>
-                </div>
 
-                <!-- Table Container -->
-                <div class="overflow-x-auto">
-                    <table class="min-w-full divide-y divide-slate-200">
-                        <thead class="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-600">
-                            <tr>
-                                <th scope="col" class="px-4 py-3 text-left">Booking Date</th>
-                                <th scope="col" class="px-4 py-3 text-left">Booking ID</th>
-                                <th scope="col" class="px-4 py-3 text-left">PNR</th>
-                                <th scope="col" class="px-4 py-3 text-left">Supplier</th>
-                                <th scope="col" class="px-4 py-3 text-left">Customer</th>
-                                <th scope="col" class="px-4 py-3 text-left">Route</th>
-                                <th scope="col" class="px-4 py-3 text-left">Passenger</th>
-                                <th scope="col" class="px-4 py-3 text-left">Travel Date</th>
-                                <th scope="col" class="px-4 py-3 text-left">Status</th>
-                                <th scope="col" class="px-4 py-3 text-left">Expiry</th>
-                                <th scope="col" class="px-4 py-3 text-right">Action</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-slate-100 bg-white">
-                            <tr
-                                v-for="booking in filteredBookingsList"
-                                :key="booking.id"
-                                class="transition-colors hover:bg-slate-50/80"
+                    <!-- Reference -->
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1">
+                            <span class="truncate font-mono text-sm font-bold text-primary">
+                                {{ booking.itinerary_ref || booking.pnr || "—" }}
+                            </span>
+                            <button
+                                v-if="booking.itinerary_ref || booking.pnr"
+                                type="button"
+                                class="shrink-0 rounded p-1 text-slate-300 hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
+                                title="Copy PNR"
+                                @click.stop="copyPnrToClipboard(booking.itinerary_ref || booking.pnr)"
                             >
-                                <!-- Booking Date -->
-                                <td class="whitespace-nowrap px-4 py-3 text-xs text-slate-700">
-                                    <div class="font-medium text-slate-900">
-                                        {{ booking.created_at ? moment(booking.created_at).format('DD MMM YYYY') : '—' }}
-                                    </div>
-                                    <div class="text-[11px] text-slate-500">
-                                        {{ booking.created_at ? moment(booking.created_at).format('hh:mm A') : '' }}
-                                    </div>
-                                </td>
+                                <Check v-if="copiedPnr === (booking.itinerary_ref || booking.pnr)" class="h-3.5 w-3.5 text-emerald-600" />
+                                <Copy v-else class="h-3.5 w-3.5" />
+                            </button>
+                        </div>
+                        <p class="mt-0.5 text-xs text-slate-500">
+                            #{{ booking.id }} · {{ parseFlightData(booking?.flight_data)?.provider?.name || booking?.flight_provider || "GDS" }}
+                            <span v-if="booking.created_at" class="block">
+                                Booked {{ moment(booking.created_at).format("DD MMM YYYY, hh:mm A") }}
+                            </span>
+                        </p>
+                    </div>
 
-                                <!-- Booking ID -->
-                                <td class="whitespace-nowrap px-4 py-3 text-xs">
-                                    <span class="rounded bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-bold text-slate-800 border border-slate-200">
-                                        #{{ booking.id }}
-                                    </span>
-                                </td>
+                    <!-- Status and expiry -->
+                    <div class="min-w-0">
+                        <p class="flex items-center gap-2 text-sm font-semibold capitalize text-slate-800">
+                            <span class="h-2 w-2 shrink-0 rounded-full" :class="statusDots[booking.status] || 'bg-slate-400'"></span>
+                            {{ booking.status || "Unknown" }}
+                        </p>
+                        <p v-if="booking?.status?.toLowerCase() === 'booked'" class="mt-0.5 pl-4 text-xs tabular-nums text-amber-700">
+                            {{ getRemainingTime(booking.expiry_time) }}
+                        </p>
+                    </div>
 
-                                <!-- PNR with Copy Action -->
-                                <td class="whitespace-nowrap px-4 py-3">
-                                    <div class="flex items-center gap-1.5">
-                                        <span class="rounded border border-primary/30 bg-primary/5 px-2 py-0.5 font-mono text-xs font-bold text-primary">
-                                            {{ booking.itinerary_ref ? booking?.itinerary_ref : (booking.pnr || '—') }}
-                                        </span>
-                                        <button
-                                            v-if="booking.itinerary_ref || booking.pnr"
-                                            @click="copyPnrToClipboard(booking.itinerary_ref || booking.pnr)"
-                                            class="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
-                                            title="Copy PNR"
-                                        >
-                                            <Check v-if="copiedPnr === (booking.itinerary_ref || booking.pnr)" class="h-3 w-3 text-emerald-600" />
-                                            <Copy v-else class="h-3 w-3" />
-                                        </button>
-                                    </div>
-                                </td>
+                    <!-- Actions -->
+                    <div class="col-span-2 flex items-center justify-end gap-1 md:col-span-1">
+                        <button
+                            type="button"
+                            class="rounded-lg p-1.5 text-slate-400 transition hover:bg-primary/10 hover:text-primary cursor-pointer"
+                            title="Update Status"
+                            aria-label="Update Status"
+                            @click.stop="openStatusDialog(booking)"
+                        >
+                            <Pencil class="h-4 w-4" />
+                        </button>
+                        <button
+                            type="button"
+                            class="rounded-lg p-1.5 text-slate-400 transition hover:bg-primary/10 hover:text-primary cursor-pointer"
+                            title="View Details"
+                            @click.stop="openBookingDetails(booking)"
+                        >
+                            <ChevronRight class="h-4 w-4" />
+                        </button>
+                    </div>
+                </li>
+            </ul>
 
-                                <!-- Supplier -->
-                                <td class="whitespace-nowrap px-4 py-3 text-xs">
-                                    <span class="rounded border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-semibold text-slate-700 uppercase">
-                                        {{ parseFlightData(booking?.flight_data)?.provider?.name || booking?.flight_provider || 'GDS' }}
-                                    </span>
-                                </td>
-
-                                <!-- Customer -->
-                                <td class="whitespace-nowrap px-4 py-3 text-xs">
-                                    <div class="font-medium text-slate-900">
-                                        {{ booking?.user?.customer?.customer_uid || "—" }}
-                                    </div>
-                                    <div class="text-[11px] text-slate-500 max-w-[140px] truncate" :title="booking.agency_email">
-                                        {{ booking.agency_email || "" }}
-                                    </div>
-                                </td>
-
-                                <!-- Route -->
-                                <td class="whitespace-nowrap px-4 py-3">
-                                    <div class="flex items-center gap-1 text-xs">
-                                        <span class="rounded bg-slate-100 px-1.5 py-0.5 font-semibold text-slate-800 border border-slate-200">
-                                            {{ getRouteData(booking).origin }}
-                                        </span>
-                                        <ArrowRight class="h-3 w-3 text-slate-400" />
-                                        <span class="rounded bg-slate-100 px-1.5 py-0.5 font-semibold text-slate-800 border border-slate-200">
-                                            {{ getRouteData(booking).destination }}
-                                        </span>
-                                    </div>
-                                </td>
-
-                                <!-- Passenger Name -->
-                                <td class="whitespace-nowrap px-4 py-3 text-xs text-slate-700">
-                                    <div v-for="passenger in (booking.pessangers || booking.passengers || []).slice(0, 1)" :key="passenger.id">
-                                        <span class="font-medium text-slate-900">
-                                            {{ passenger.title }} {{ passenger.first_name }} {{ passenger.last_name }}
-                                        </span>
-                                    </div>
-                                    <div
-                                        v-if="(booking.pessangers || booking.passengers || []).length > 1"
-                                        class="text-[10px] text-slate-500 mt-0.5"
-                                    >
-                                        +{{ (booking.pessangers || booking.passengers || []).length - 1 }} more passenger(s)
-                                    </div>
-                                </td>
-
-                                <!-- Travel Date -->
-                                <td class="whitespace-nowrap px-4 py-3 text-xs text-slate-700">
-                                    <template v-if="booking?.booking_source == 1">
-                                        <div v-for="(flight, flightIndex) in parseFlightData(booking?.flight_data)?.leg?.flights?.slice(0, 1)" :key="flightIndex">
-                                            <span class="font-medium text-slate-900">{{ formatDate(flight?.departure_at) }}</span>
-                                        </div>
-                                    </template>
-                                    <template v-else>
-                                        <div v-for="(date, dateIndex) in parseFlightData(booking.flight_data)?.dates?.slice(0, 1)" :key="dateIndex">
-                                            <span class="font-medium text-slate-900">{{ formatDate(date.departureDate) }}</span>
-                                        </div>
-                                    </template>
-                                </td>
-
-                                <!-- Status -->
-                                <td class="whitespace-nowrap px-4 py-3">
-                                    <span
-                                        class="inline-flex items-center rounded px-2 py-0.5 text-xs font-semibold uppercase tracking-wider"
-                                        :class="{
-                                            'bg-emerald-50 text-emerald-700 border border-emerald-200': booking.status === 'ticketed',
-                                            'bg-amber-50 text-amber-700 border border-amber-200': booking.status === 'booked',
-                                            'bg-purple-50 text-purple-700 border border-purple-200': booking.status === 'voided',
-                                            'bg-rose-50 text-rose-700 border border-rose-200': booking.status === 'canceled',
-                                            'bg-slate-100 text-slate-700 border border-slate-200': !['ticketed', 'booked', 'voided', 'canceled'].includes(booking.status),
-                                        }"
-                                    >
-                                        {{ booking.status || 'Unknown' }}
-                                    </span>
-                                </td>
-
-                                <!-- Expiry Countdown -->
-                                <td class="whitespace-nowrap px-4 py-3 text-xs">
-                                    <span
-                                        v-if="booking?.status?.toLowerCase() === 'booked'"
-                                        class="inline-flex items-center gap-1 rounded border border-amber-200 bg-amber-50 px-2 py-0.5 font-mono text-[11px] font-semibold text-amber-800"
-                                    >
-                                        <Clock class="h-3 w-3 text-amber-600" />
-                                        {{ getRemainingTime(booking.expiry_time) }}
-                                    </span>
-                                    <span
-                                        v-else
-                                        class="inline-flex items-center rounded border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-500"
-                                    >
-                                        —
-                                    </span>
-                                </td>
-
-                                <!-- Actions -->
-                                <td class="whitespace-nowrap px-4 py-3 text-right">
-                                    <div class="flex items-center justify-end gap-1.5">
-                                        <button
-                                            @click="openStatusDialog(booking)"
-                                            class="rounded border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-slate-700 transition hover:border-primary hover:text-primary cursor-pointer shadow-2xs"
-                                        >
-                                            Status
-                                        </button>
-                                        <button
-                                            @click="openBookingDetails(booking)"
-                                            class="inline-flex items-center justify-center rounded p-1 text-slate-500 hover:bg-primary/10 hover:text-primary transition cursor-pointer"
-                                            title="View Details"
-                                        >
-                                            <CircleChevronRight class="h-4 w-4" />
-                                        </button>
-                                    </div>
-                                </td>
-                            </tr>
-
-                            <!-- Empty State -->
-                            <tr v-if="filteredBookingsList.length === 0">
-                                <td colspan="11" class="px-6 py-16 text-center text-xs text-slate-500">
-                                    <Plane class="mx-auto h-8 w-8 text-slate-300 mb-2 -rotate-45" />
-                                    <p class="text-sm font-semibold text-slate-800">No bookings found</p>
-                                    <p class="text-slate-400 mt-1">No bookings match the selected filters or search query.</p>
-                                    <button
-                                        v-if="activeFilter !== 'all' || tableSearch"
-                                        @click="activeFilter = 'all'; tableSearch = ''; fetchBookings();"
-                                        class="mt-3 inline-flex items-center rounded border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
-                                    >
-                                        Clear Filters
-                                    </button>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-
-                <!-- Table Footer -->
-                <div class="border-t border-slate-200 bg-slate-50/60 px-4 py-3 text-xs text-slate-500 flex justify-between items-center">
-                    <span>Showing {{ filteredBookingsList.length }} booking records</span>
-                    <span class="font-medium text-slate-700">Filter: <span class="capitalize font-bold text-slate-900">{{ activeFilter }}</span></span>
-                </div>
+            <!-- Empty State -->
+            <div v-if="filteredBookingsList.length === 0" class="px-6 py-16 text-center">
+                <Plane class="mx-auto mb-2 h-8 w-8 -rotate-45 text-slate-300" />
+                <p class="text-sm font-semibold text-slate-800">No bookings found</p>
+                <p class="mt-1 text-sm text-slate-400">No bookings match the selected filters or search query.</p>
+                <button
+                    v-if="activeFilter !== 'all' || tableSearch"
+                    type="button"
+                    class="mt-3 rounded-lg px-3 py-1.5 text-sm font-semibold text-primary hover:bg-primary/10 cursor-pointer"
+                    @click="activeFilter = 'all'; tableSearch = ''; fetchBookings();"
+                >
+                    Clear Filters
+                </button>
             </div>
+
+            <p class="border-t border-slate-100 px-5 py-3 text-xs text-slate-400">
+                Showing {{ filteredBookingsList.length }} booking records
+            </p>
         </div>
 
         <!-- Status Dialog -->
@@ -839,3 +650,18 @@ onUnmounted(() => clearInterval(countdownInterval));
         </Dialog>
     </section>
 </template>
+
+<style scoped>
+/* One column set shared by the labels and every booking row */
+.booking-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem 1rem;
+}
+
+@media (min-width: 768px) {
+    .booking-grid {
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.6fr) minmax(0, 1.3fr) minmax(0, 0.8fr) 6.5rem;
+        align-items: center;
+    }
+}
+</style>

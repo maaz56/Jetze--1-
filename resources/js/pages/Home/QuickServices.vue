@@ -85,7 +85,7 @@ const subServices = [
                 class="flex items-center gap-1.5"
             >
                 <component :is="item.icon" class="w-3.5 h-3.5 shrink-0" :class="item.color" />
-                <span class="text-[11px] sm:text-xs text-slate-700 font-medium">{{ item.label }}</span>
+                <span class="text-xs sm:text-xs text-slate-700 font-medium">{{ item.label }}</span>
             </div>
         </div>
 

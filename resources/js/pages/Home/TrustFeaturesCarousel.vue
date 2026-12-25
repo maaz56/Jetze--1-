@@ -1,53 +1,40 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue';
-import { 
-    ShieldCheck, 
-    Zap, 
-    Plane, 
-    Headphones, 
-    BadgePercent, 
-    CreditCard
-} from 'lucide-vue-next';
 
 const items = [
     {
         id: 1,
         title: '100% SECURED PAYMENTS',
         subtitle: 'Visa, Mastercard & Encrypted Gateway',
-        icon: CreditCard,
-        bgGradient: 'from-blue-500/15 to-indigo-500/15 text-primary border-blue-200/80',
+        image: '/assets/art/credit-card.png',
         badge: 'Guaranteed'
     },
     {
         id: 2,
         title: 'INSTANT E-TICKETING',
         subtitle: 'Fast PNR confirmation & E-tickets',
-        icon: Zap,
-        bgGradient: 'from-amber-500/15 to-orange-500/15 text-orange-600 border-amber-200/80',
+        image: '/assets/art/high-voltage.png',
         badge: 'Instant'
     },
     {
         id: 3,
         title: '450+ AIRLINE PARTNERS',
         subtitle: 'Direct global wholesale rates & cheap fares',
-        icon: Plane,
-        bgGradient: 'from-purple-500/15 to-violet-500/15 text-purple-600 border-purple-200/80',
+        image: '/assets/art/airplane-departure.png',
         badge: 'Wholesale'
     },
     {
         id: 4,
         title: 'JETZE EXCLUSIVE HOTELS',
         subtitle: 'Avail lowest price guarantee on top stays',
-        icon: BadgePercent,
-        bgGradient: 'from-rose-500/15 to-pink-500/15 text-rose-600 border-rose-200/80',
+        image: '/assets/art/label.png',
         badge: 'Exclusive'
     },
     {
         id: 5,
         title: '24/7 DEDICATED SUPPORT',
         subtitle: 'Real travel agents always on standby',
-        icon: Headphones,
-        bgGradient: 'from-emerald-500/15 to-teal-500/15 text-emerald-600 border-emerald-200/80',
+        image: '/assets/art/headphone.png',
         badge: '24/7 Live'
     }
 ];
@@ -93,9 +80,9 @@ onUnmounted(() => {
 </script>
 
 <template>
-    <div class="w-full py-2 sm:py-4 px-3 sm:px-6 lg:px-8">
+    <div class="site-width py-2 sm:py-4">
         <div 
-            class="max-w-7xl mx-auto relative overflow-hidden"
+            class="w-full relative overflow-hidden"
             @mouseenter="stopAutoplay"
             @mouseleave="startAutoplay"
         >
@@ -107,12 +94,7 @@ onUnmounted(() => {
                     class="snap-center shrink-0 w-[265px] bg-white rounded-xl border border-gray-200/90 shadow-2xs p-3.5 flex items-center gap-3"
                 >
                     <!-- Icon Badge -->
-                    <div 
-                        class="w-11 h-11 rounded-xl bg-gradient-to-br border flex items-center justify-center shrink-0 shadow-2xs"
-                        :class="item.bgGradient"
-                    >
-                        <component :is="item.icon" class="w-5 h-5" />
-                    </div>
+                    <img :src="item.image" alt="" class="h-11 w-11 shrink-0 object-contain" />
 
                     <!-- Card Content -->
                     <div class="min-w-0 flex-1">
@@ -121,7 +103,7 @@ onUnmounted(() => {
                                 {{ item.title }}
                             </h3>
                         </div>
-                        <p class="text-[11px] text-gray-500 font-medium truncate">
+                        <p class="text-xs text-gray-500 font-medium truncate">
                             {{ item.subtitle }}
                         </p>
                     </div>
@@ -141,12 +123,7 @@ onUnmounted(() => {
                             class="bg-white rounded-xl border border-gray-200/90 shadow-2xs hover:shadow-md transition-all duration-300 p-4 sm:p-5 flex items-center gap-4 group"
                         >
                             <!-- Icon Badge -->
-                            <div 
-                                class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-gradient-to-br border flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform duration-300"
-                                :class="item.bgGradient"
-                            >
-                                <component :is="item.icon" class="w-6 h-6 sm:w-7 sm:h-7" />
-                            </div>
+                            <img :src="item.image" alt="" class="h-12 w-12 sm:h-14 sm:w-14 shrink-0 object-contain" />
 
                             <!-- Card Content -->
                             <div class="min-w-0 flex-1">

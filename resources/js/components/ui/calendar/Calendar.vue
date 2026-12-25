@@ -107,7 +107,7 @@ function getPrice(date) {
                                 <!-- PRICE -->
                                 <span
                                     v-if="getPrice(weekDate)"
-                                    class="text-[10px] leading-none mt-1 opacity-70"
+                                    class="text-[11px] leading-none mt-1 opacity-70"
                                 >
                                     {{ getPrice(weekDate) }}
                                 </span>

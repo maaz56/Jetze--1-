@@ -1,320 +1,204 @@
 <template>
-  <div class="min-h-screen bg-slate-50 flex flex-col justify-between">
-    <div class="flex-1">
-      <!-- LOADING STATE -->
-      <div v-if="isLoading" class="animate-pulse">
-        <div class="h-[360px] sm:h-[440px] bg-slate-800 w-full relative">
-          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 space-y-4">
-            <div class="h-4 w-40 bg-slate-700 rounded"></div>
-            <div class="h-10 w-2/3 max-w-lg bg-slate-700 rounded"></div>
-            <div class="h-6 w-1/3 bg-slate-700 rounded"></div>
-          </div>
-        </div>
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-16 sm:-mt-20">
-          <div class="bg-white rounded-2xl shadow-lg border border-slate-200 p-6 h-36"></div>
-          <div class="mt-12 space-y-6">
-            <div class="h-6 w-48 bg-slate-200 rounded"></div>
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-              <div v-for="i in 4" :key="i" class="h-28 bg-white border border-slate-200 rounded-xl"></div>
-            </div>
-          </div>
-        </div>
+  <!-- pt clears the fixed navbar -->
+  <div class="min-h-screen bg-slate-50 pt-20 font-roboto antialiased sm:pt-24">
+    <!-- LOADING STATE -->
+    <div v-if="isLoading" class="site-width animate-pulse py-4 sm:py-6">
+      <div class="h-[340px] rounded-2xl bg-slate-200 sm:h-[420px]"></div>
+      <div class="mt-4 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <div v-for="i in 4" :key="i" class="h-28 rounded-2xl bg-slate-200"></div>
       </div>
+    </div>
 
-      <!-- ERROR / NOT FOUND STATE -->
-      <div v-else-if="!routeDetails" class="py-24 text-center max-w-xl mx-auto px-4">
-        <div class="w-16 h-16 rounded-full bg-slate-100 flex items-center justify-center mx-auto mb-4 text-slate-400">
-          <Plane class="w-8 h-8 rotate-45" />
-        </div>
-        <h1 class="text-2xl font-bold text-slate-900 mb-2">Route Not Found</h1>
-        <p class="text-slate-600 mb-6 text-sm">
-          The requested flight route might have been moved or is no longer active.
+    <!-- ERROR / NOT FOUND STATE -->
+    <div v-else-if="!routeDetails" class="site-width py-24 text-center">
+      <img :src="art.stops" alt="" class="mx-auto mb-4 h-24 w-24" />
+      <h1 class="mb-2 text-3xl font-extrabold text-slate-900">Route Not Found</h1>
+      <p class="mb-6 text-base text-slate-600">
+        The requested flight route might have been moved or is no longer active.
+      </p>
+      <router-link
+        to="/"
+        class="inline-flex items-center justify-center rounded-full bg-primary px-6 py-3 text-base font-bold text-white transition hover:bg-primary/90"
+      >
+        Return to Home
+      </router-link>
+    </div>
+
+    <!-- MAIN ROUTE CONTENT -->
+    <div v-else class="site-width pb-28 pt-3 sm:pb-16 sm:pt-4">
+      <!-- Breadcrumbs -->
+      <nav class="mb-3 flex items-center gap-2 text-sm text-slate-500" aria-label="Breadcrumb">
+        <router-link to="/" class="hover:text-primary">Home</router-link>
+        <span class="text-slate-300">/</span>
+        <router-link to="/flight/search" class="hover:text-primary">Flights</router-link>
+        <span class="text-slate-300">/</span>
+        <span class="truncate font-bold text-slate-800">{{ originCity }} to {{ destinationCity }}</span>
+      </nav>
+
+      <!-- Destination banner -->
+      <section class="relative isolate flex min-h-[320px] flex-col justify-end overflow-hidden rounded-2xl bg-slate-800 px-5 pb-20 pt-8 text-white sm:min-h-[420px] sm:px-10 sm:pb-24">
+        <img
+          :src="heroImageUrl"
+          :alt="`${destinationCity} skyline`"
+          class="absolute inset-0 -z-10 h-full w-full object-cover"
+        />
+        <div class="absolute inset-0 -z-10 bg-gradient-to-r from-slate-950/85 via-slate-950/50 to-slate-950/10"></div>
+
+        <p class="text-sm font-bold uppercase tracking-[0.2em] text-amber-300">
+          {{ journeyTypeLabel }} · {{ cabinLabel }} Class<template v-if="routeDetails.type"> · {{ routeDetails.type }}</template>
         </p>
-        <router-link
-          to="/"
-          class="inline-flex items-center justify-center px-6 py-3 rounded-xl bg-primary text-white font-semibold text-sm hover:bg-primary/90 transition shadow-sm"
-        >
-          Return to Home
-        </router-link>
-      </div>
+        <h1 class="mt-3 max-w-3xl text-3xl font-extrabold leading-tight tracking-tight sm:text-5xl">
+          Cheap Flights from {{ originCity }} to {{ destinationCity }}
+        </h1>
+      </section>
 
-      <!-- MAIN ROUTE CONTENT -->
-      <div v-else>
-        <!-- 1. HERO SECTION -->
-        <section class="relative h-[380px] sm:h-[460px] overflow-hidden bg-slate-900 text-white">
-          <!-- Background Image -->
-          <img
-            :src="heroImageUrl"
-            :alt="`${destinationCity} skyline`"
-            class="absolute inset-0 w-full h-full object-cover object-center scale-105 filter brightness-75 transition-transform duration-1000 ease-out"
-          />
-
-          <!-- Gradient overlay -->
-          <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/60 to-slate-900/40"></div>
-
-          <!-- Hero Content Container -->
-          <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-full flex flex-col justify-start pt-10 sm:pt-14 z-10">
-            <!-- Breadcrumbs -->
-            <nav class="flex items-center gap-2 text-xs sm:text-sm text-slate-300 mb-4" aria-label="Breadcrumb">
-              <router-link to="/" class="hover:text-white transition-colors">Home</router-link>
-              <ChevronRight class="w-3.5 h-3.5 text-slate-400" />
-              <router-link to="/flight/search" class="hover:text-white transition-colors">Flights</router-link>
-              <ChevronRight class="w-3.5 h-3.5 text-slate-400" />
-              <span class="text-white font-medium truncate">
-                {{ originCity }} to {{ destinationCity }}
-              </span>
-            </nav>
-
-            <!-- Badges -->
-            <div class="flex items-center gap-2 mb-3 flex-wrap">
-              <span class="px-3 py-1 bg-white/20 backdrop-blur-md rounded-full text-xs font-semibold uppercase tracking-wider text-white">
-                {{ journeyTypeLabel }}
-              </span>
-              <span v-if="routeDetails.type" class="px-3 py-1 bg-primary text-white rounded-full text-xs font-semibold uppercase tracking-wider">
-                {{ routeDetails.type }}
-              </span>
-              <span v-if="routeDetails.travel_class" class="px-3 py-1 bg-white/10 backdrop-blur-md rounded-full text-xs font-medium text-slate-200 capitalize">
-                {{ routeDetails.travel_class }} Class
-              </span>
-            </div>
-
-            <!-- Page H1 -->
-            <h1 class="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-white mb-3">
-              Cheap Flights from {{ originCity }} to {{ destinationCity }}
-            </h1>
-
-            <!-- Subtitle with Live Price indicator -->
-            <div class="flex items-center gap-3 text-sm sm:text-base text-slate-200 flex-wrap">
-              <span class="font-mono bg-white/15 px-2 py-0.5 rounded text-xs font-semibold tracking-wider">
-                {{ originIata }} ✈ {{ destinationIata }}
-              </span>
-              <span>·</span>
-              <span v-if="hasValidPrice" class="font-semibold text-emerald-400">
-                from {{ formattedPrice }} / person
-              </span>
-              <span v-else class="text-slate-300">
-                Live flight fares on request
-              </span>
-              <span v-if="priceUpdatedAgo" class="text-xs text-slate-400">
-                ({{ priceUpdatedAgo }})
-              </span>
-            </div>
-          </div>
-        </section>
-
-        <!-- 2. COMPACT SEARCH PREFILL BOX -->
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-20 sm:-mt-24 relative z-20">
-          <div class="bg-white rounded-2xl shadow-xl border border-slate-200/90 p-5 sm:p-7 backdrop-blur-md">
-            <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
-              <!-- Route Details Summary -->
-              <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 flex-1">
-                <!-- Origin -->
-                <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-100 flex items-center gap-3">
-                  <div class="w-10 h-10 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0 font-bold text-sm">
-                    {{ originIata }}
-                  </div>
-                  <div class="min-w-0">
-                    <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block">From</span>
-                    <span class="text-sm font-bold text-slate-900 truncate block">{{ originCity }}</span>
-                  </div>
-                </div>
-
-                <!-- Destination -->
-                <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-100 flex items-center gap-3">
-                  <div class="w-10 h-10 rounded-lg bg-emerald-500/10 text-emerald-600 flex items-center justify-center shrink-0 font-bold text-sm">
-                    {{ destinationIata }}
-                  </div>
-                  <div class="min-w-0">
-                    <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block">To</span>
-                    <span class="text-sm font-bold text-slate-900 truncate block">{{ destinationCity }}</span>
-                  </div>
-                </div>
-
-                <!-- Dates -->
-                <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-100 flex items-center gap-3">
-                  <div class="w-10 h-10 rounded-lg bg-slate-200/60 text-slate-600 flex items-center justify-center shrink-0">
-                    <Calendar class="w-5 h-5" />
-                  </div>
-                  <div class="min-w-0">
-                    <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block">Departure</span>
-                    <span class="text-sm font-bold text-slate-900 truncate block">{{ formattedDepartureDate }}</span>
-                  </div>
-                </div>
-
-                <!-- Cabin & Journey -->
-                <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-100 flex items-center gap-3">
-                  <div class="w-10 h-10 rounded-lg bg-slate-200/60 text-slate-600 flex items-center justify-center shrink-0">
-                    <Users class="w-5 h-5" />
-                  </div>
-                  <div class="min-w-0">
-                    <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block">Travel Details</span>
-                    <span class="text-sm font-bold text-slate-900 truncate block">1 Adult · {{ cabinLabel }}</span>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Big CTA Search Button -->
-              <div class="flex flex-col sm:flex-row items-center gap-3 shrink-0">
-                <button
-                  type="button"
-                  @click="goToFlightSearch"
-                  class="w-full sm:w-auto px-8 py-4 rounded-xl bg-primary hover:bg-primary/95 active:scale-[0.98] text-white font-bold text-sm sm:text-base shadow-lg hover:shadow-primary/25 transition-all duration-200 flex items-center justify-center gap-2 group"
-                >
-                  <span>Search Flights</span>
-                  <ArrowRight class="w-4 h-4 transition-transform group-hover:translate-x-1" />
-                </button>
+      <!-- Booking bar, overlapping the banner like the home page search card -->
+      <section class="relative z-10 mx-3 -mt-12 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xl sm:mx-8 sm:-mt-14 sm:p-6">
+        <div class="flex flex-col gap-5 xl:flex-row xl:items-center">
+          <dl class="grid flex-1 grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div v-for="item in tripSummary" :key="item.label" class="flex min-w-0 items-center gap-3">
+              <img :src="item.image" alt="" class="h-12 w-12 shrink-0 object-contain" />
+              <div class="min-w-0">
+                <dt class="text-xs font-bold uppercase tracking-wider text-slate-400">{{ item.label }}</dt>
+                <dd class="text-base font-extrabold text-slate-900">{{ item.value }}</dd>
               </div>
             </div>
+          </dl>
+
+          <div class="flex items-center justify-between gap-6 border-t border-slate-100 pt-4 xl:border-l xl:border-t-0 xl:pl-6 xl:pt-0">
+            <RoutePrice :price="routeDetails.price" :journey-type="routeDetails.journey_type" />
+            <button
+              type="button"
+              @click="goToFlightSearch"
+              class="shrink-0 cursor-pointer rounded-full bg-primary px-8 py-4 text-base font-extrabold text-white shadow-lg transition hover:bg-primary/90 active:scale-[0.98]"
+            >
+              Search Flights
+            </button>
           </div>
         </div>
+      </section>
 
-        <!-- 3. ROUTE FACTS STRIP -->
-        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12">
-          <h2 class="text-xl font-bold text-slate-900 mb-4 flex items-center gap-2">
-            <Info class="w-5 h-5 text-primary" />
-            <span>Route Key Facts</span>
-          </h2>
+      <!-- Highlights -->
+      <section class="mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4" aria-label="Route key facts">
+        <div
+          v-for="item in highlights"
+          :key="item.label"
+          class="flex flex-col items-center rounded-2xl border border-slate-200/80 bg-white px-3 py-6 text-center shadow-sm"
+        >
+          <img :src="item.image" alt="" class="h-16 w-16 object-contain" />
+          <span class="mt-4 text-xs font-bold uppercase tracking-wider text-slate-400">{{ item.label }}</span>
+          <span class="mt-1 text-lg font-extrabold text-slate-900">{{ item.value }}</span>
+        </div>
+      </section>
 
-          <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <!-- Fact 1: Price -->
-            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-              <span class="text-xs font-medium text-slate-500 block mb-1">Cheapest Fare Found</span>
-              <div class="mt-1">
-                <RoutePrice :price="routeDetails.price" :journey-type="routeDetails.journey_type" />
-              </div>
-            </div>
+      <!-- Reading column with a fare card that follows the scroll -->
+      <div
+        v-if="sanitizedBlogs.length > 0 || routeDetails.faqs?.length > 0"
+        class="mt-10 grid gap-6 sm:mt-14 lg:grid-cols-3 lg:gap-8"
+      >
+        <div class="min-w-0 space-y-6 lg:col-span-2">
+          <article
+            v-for="(blog, index) in sanitizedBlogs"
+            :key="index"
+            class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-8"
+          >
+            <h2 class="mb-4 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">{{ blog.title }}</h2>
+            <div class="quill-content prose max-w-none text-base leading-relaxed text-slate-700" v-html="blog.content"></div>
+          </article>
 
-            <!-- Fact 2: Airline -->
-            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
-              <div>
-                <span class="text-xs font-medium text-slate-500 block mb-1">Carrier</span>
-                <div class="flex items-center gap-2 mt-2">
-                  <div
-                    v-if="routeDetails.airline?.logo_url"
-                    class="w-6 h-6 rounded-full overflow-hidden bg-slate-100 shrink-0 border border-slate-200"
-                  >
-                    <img :src="routeDetails.airline.logo_url" :alt="routeDetails.airline.name" class="w-full h-full object-contain" />
-                  </div>
-                  <span class="text-base font-bold text-slate-900 truncate">
-                    {{ routeDetails.airline?.name || 'Multiple Airlines' }}
-                  </span>
-                </div>
-              </div>
-              <span class="text-xs text-slate-400 mt-2 block">{{ routeDetails.airline?.iata ? `IATA: ${routeDetails.airline.iata}` : 'Direct & Connecting' }}</span>
-            </div>
+          <section
+            v-if="routeDetails.faqs?.length > 0"
+            class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-8"
+          >
+            <h2 class="mb-2 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+              Flights from {{ originCity }} to {{ destinationCity }} FAQ
+            </h2>
 
-            <!-- Fact 3: Flight Duration -->
-            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
-              <div>
-                <span class="text-xs font-medium text-slate-500 block mb-1">Estimated Flight Time</span>
-                <span class="text-xl font-bold text-slate-900 block mt-2">
-                  {{ durationLabel }}
-                </span>
-              </div>
-              <span class="text-xs text-slate-400 mt-2 block">Varies by schedule & stops</span>
-            </div>
-
-            <!-- Fact 4: Stops & Frequency -->
-            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
-              <div>
-                <span class="text-xs font-medium text-slate-500 block mb-1">Stops</span>
-                <span class="text-xl font-bold text-slate-900 block mt-2">
-                  {{ stopsLabel }}
-                </span>
-              </div>
-              <span class="text-xs text-slate-400 mt-2 block">Daily departures available</span>
-            </div>
-          </div>
-        </section>
-
-        <!-- 4. BLOGS / ARTICLES SECTION -->
-        <section v-if="sanitizedBlogs.length > 0" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-14">
-          <div class="space-y-10">
-            <div
-              v-for="(blog, index) in sanitizedBlogs"
-              :key="index"
-              class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden"
-            >
-              <div class="bg-slate-50/80 px-6 sm:px-8 py-5 border-b border-slate-100 flex items-center gap-3">
-                <BookOpen class="w-5 h-5 text-primary shrink-0" />
-                <h2 class="text-xl sm:text-2xl font-bold text-slate-900">
-                  {{ blog.title }}
-                </h2>
-              </div>
-              <div class="p-6 sm:p-8">
-                <div class="prose max-w-none text-slate-700 text-base sm:text-lg leading-relaxed quill-content" v-html="blog.content"></div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- 5. FAQS SECTION WITH SCHEMA -->
-        <section v-if="routeDetails.faqs && routeDetails.faqs.length > 0" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-14">
-          <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
-            <div class="mb-6">
-              <span class="text-xs font-bold text-primary uppercase tracking-wider block mb-1">Frequently Asked Questions</span>
-              <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">
-                Flights from {{ originCity }} to {{ destinationCity }} FAQ
-              </h2>
-            </div>
-
-            <Accordion type="single" collapsible class="space-y-3">
+            <Accordion type="single" collapsible>
               <AccordionItem
                 v-for="(faq, index) in routeDetails.faqs"
                 :key="`faq-${index}`"
                 :value="`faq-${index}`"
-                class="border border-slate-200 rounded-xl overflow-hidden bg-slate-50/50"
+                class="border-b border-slate-100 last:border-b-0"
               >
-                <AccordionTrigger class="px-5 py-4 text-left font-bold text-slate-900 hover:text-primary transition-colors text-base sm:text-lg">
+                <AccordionTrigger class="py-4 text-left text-base font-extrabold text-slate-900 hover:text-primary">
                   {{ faq.question }}
                 </AccordionTrigger>
-                <AccordionContent class="px-5 pb-5 pt-1 text-slate-700 text-sm sm:text-base leading-relaxed bg-white">
+                <AccordionContent class="pb-4 text-base leading-relaxed text-slate-700">
                   <div class="quill-content" v-html="sanitizeHtml(faq.answer)"></div>
                 </AccordionContent>
               </AccordionItem>
             </Accordion>
-          </div>
-        </section>
-
-        <!-- 6. RELATED ROUTES SECTION -->
-        <section v-if="routeDetails.related_routes && routeDetails.related_routes.length > 0" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-16 mb-20">
-          <div class="mb-6">
-            <span class="text-xs font-bold text-primary uppercase tracking-wider block mb-1">More Recommendations</span>
-            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">
-              Related Flight Deals
-            </h2>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            <PopularRouteCard
-              v-for="rel in routeDetails.related_routes"
-              :key="rel.id"
-              :route="rel"
-            />
-          </div>
-        </section>
-
-        <!-- 7. STICKY MOBILE CTA -->
-        <div class="sm:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-slate-200 p-3 px-4 z-50 flex items-center justify-between shadow-2xl">
-          <div>
-            <span class="text-[11px] text-slate-500 font-medium block">Starting from</span>
-            <span v-if="hasValidPrice" class="text-base font-bold text-primary">
-              {{ formattedPrice }}
-            </span>
-            <span v-else class="text-sm font-bold text-primary">
-              Check live fares
-            </span>
-          </div>
-
-          <button
-            type="button"
-            @click="goToFlightSearch"
-            class="px-5 py-2.5 rounded-xl bg-primary text-white text-xs font-bold shadow-md hover:bg-primary/95 transition flex items-center gap-1.5"
-          >
-            <span>Search Flights</span>
-            <ArrowRight class="w-3.5 h-3.5" />
-          </button>
+          </section>
         </div>
+
+        <aside class="hidden self-start overflow-hidden rounded-2xl bg-gradient-to-br from-[#163f75] to-[#2a62a6] text-center text-white shadow-lg lg:sticky lg:top-28 lg:block">
+          <img :src="fareCardPhoto" alt="" loading="lazy" class="h-52 w-full object-cover object-[70%_center]" />
+          <div class="p-7">
+            <h2 class="text-2xl font-extrabold">{{ originCity }} to {{ destinationCity }}</h2>
+            <p class="mt-2 text-base text-white/80">
+              {{ hasValidPrice ? `Fares from ${formattedPrice} per person` : 'Check the latest live fares' }}
+            </p>
+            <button
+              type="button"
+              @click="goToFlightSearch"
+              class="mt-6 w-full cursor-pointer rounded-full bg-white px-6 py-3.5 text-base font-extrabold text-primary transition hover:bg-amber-300 hover:text-slate-900"
+            >
+              Search Flights
+            </button>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Related routes, same image tiles as the home page offers -->
+      <section v-if="relatedRoutes.length > 0" class="mt-10 sm:mt-14">
+        <h2 class="mb-4 text-2xl font-extrabold tracking-tight text-slate-900 sm:mb-6 sm:text-4xl">
+          Related Flight Deals
+        </h2>
+
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
+          <router-link
+            v-for="rel in relatedRoutes"
+            :key="rel.id"
+            :to="rel.link"
+            class="group flex flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl"
+          >
+            <div class="h-44 overflow-hidden bg-slate-100">
+              <img
+                :src="rel.image"
+                alt=""
+                loading="lazy"
+                class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+              />
+            </div>
+            <div class="flex flex-1 flex-col justify-between gap-4 p-4">
+              <div>
+                <h3 class="line-clamp-2 text-lg font-extrabold leading-snug text-slate-900">{{ rel.origin }} to {{ rel.destination }}</h3>
+                <p class="mt-1 truncate text-sm text-slate-500">{{ rel.airline }}</p>
+              </div>
+              <div class="flex items-center justify-between gap-3 border-t border-slate-100 pt-3">
+                <span class="text-base font-extrabold text-primary">{{ rel.price ? `from ${rel.price}` : 'Check prices' }}</span>
+                <span class="text-sm font-bold text-slate-500 group-hover:text-primary">View route</span>
+              </div>
+            </div>
+          </router-link>
+        </div>
+      </section>
+
+      <!-- Sticky mobile CTA -->
+      <div class="fixed bottom-0 left-0 right-0 z-50 flex items-center justify-between border-t border-slate-200 bg-white/95 p-3 px-4 shadow-2xl backdrop-blur-md sm:hidden">
+        <div>
+          <span class="block text-xs font-medium text-slate-500">Starting from</span>
+          <span class="text-lg font-extrabold text-primary">{{ hasValidPrice ? formattedPrice : 'Check live fares' }}</span>
+        </div>
+
+        <button
+          type="button"
+          @click="goToFlightSearch"
+          class="rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-white"
+        >
+          Search Flights
+        </button>
       </div>
     </div>
   </div>
@@ -323,25 +207,31 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import {
-  Plane,
-  ChevronRight,
-  Calendar,
-  Users,
-  ArrowRight,
-  Info,
-  BookOpen,
-} from 'lucide-vue-next';
 import apiService from '@/services/store/apiService';
 import { formatAmount, getSelectedCurrencyCode } from '@/lib/utils';
 import RoutePrice from '@/components/popular-routes/RoutePrice.vue';
-import PopularRouteCard from '@/components/popular-routes/PopularRouteCard.vue';
 import {
   Accordion,
   AccordionItem,
   AccordionTrigger,
   AccordionContent,
 } from '@/components/ui/accordion';
+
+// Microsoft Fluent Emoji 3D artwork (MIT licence, see public/assets/art/LICENSE).
+// Bound with :src so Vite serves it from public/ instead of trying to bundle it.
+const art = {
+  plane: '/assets/art/airplane-departure.png',
+  departure: '/assets/art/airplane-departure.png',
+  arrival: '/assets/art/airplane-arrival.png',
+  calendar: '/assets/art/spiral-calendar.png',
+  luggage: '/assets/art/luggage.png',
+  duration: '/assets/art/stopwatch.png',
+  stops: '/assets/art/world-map.png',
+  ticket: '/assets/art/admission-tickets.png',
+};
+
+// Same airplane photo as the home page banner
+const fareCardPhoto = '/images/hero/banner-v2-1280.webp';
 
 const route = useRoute();
 const router = useRouter();
@@ -422,19 +312,6 @@ const formattedPrice = computed(() => {
   return formatAmount(routeDetails.value.price.amount, routeDetails.value.price.currency);
 });
 
-const priceUpdatedAgo = computed(() => {
-  if (!routeDetails.value?.price?.updated_at) return '';
-  const d = new Date(routeDetails.value.price.updated_at);
-  if (isNaN(d.getTime())) return '';
-  const mins = Math.floor((new Date().getTime() - d.getTime()) / (1000 * 60));
-  if (mins < 1) return 'updated just now';
-  if (mins < 60) return `updated ${mins}m ago`;
-  const hrs = Math.floor(mins / 60);
-  if (hrs < 24) return `updated ${hrs}h ago`;
-  const days = Math.floor(hrs / 24);
-  return `updated ${days}d ago`;
-});
-
 const formattedDepartureDate = computed(() => {
   const dep = routeDetails.value?.search?.departure_date;
   if (!dep) return 'Flexible';
@@ -450,6 +327,40 @@ const sanitizedBlogs = computed(() => {
     content: sanitizeHtml(b.content),
   }));
 });
+
+const relatedRoutes = computed(() =>
+  (routeDetails.value?.related_routes || []).map((r) => {
+    const image = r.image?.url || r.image_url;
+    return {
+      id: r.id,
+      link: r.slug ? `/flights/${r.slug}` : `/popular-routes/${r.id}`,
+      origin: r.from?.city || r.from?.iata || r.from_airport,
+      destination: r.destination_name || r.to?.city || r.to?.iata || r.to_airport,
+      airline: r.airline?.name || 'Multiple airlines',
+      // Some stored URLs come back prefixed with /storage/
+      image: image ? image.replace(/^.*\/storage\/(https?:\/\/)/, '$1') : '/assets/no-data.webp',
+      price: Number(r.price?.amount) > 0 ? formatAmount(r.price.amount, r.price.currency) : '',
+    };
+  })
+);
+
+const tripSummary = computed(() => [
+  { label: 'From', value: `${originCity.value} (${originIata.value})`, image: art.departure },
+  { label: 'To', value: `${destinationCity.value} (${destinationIata.value})`, image: art.arrival },
+  { label: 'Departure', value: formattedDepartureDate.value, image: art.calendar },
+  { label: 'Travellers', value: `1 Adult · ${cabinLabel.value}`, image: art.luggage },
+]);
+
+const highlights = computed(() => [
+  {
+    label: 'Airline',
+    value: routeDetails.value?.airline?.name || 'Multiple Airlines',
+    image: routeDetails.value?.airline?.logo_url || art.plane,
+  },
+  { label: 'Flight time', value: durationLabel.value, image: art.duration },
+  { label: 'Stops', value: stopsLabel.value, image: art.stops },
+  { label: 'Trip type', value: journeyTypeLabel.value, image: art.ticket },
+]);
 
 // JSON-LD injection and SEO
 let scriptElement = null;
@@ -496,6 +407,9 @@ const applySeoAndStructuredData = (data) => {
   if (seo.og_image_url || data.image?.url) {
     setOg('og:image', seo.og_image_url || data.image.url);
   }
+
+  // Respect the admin's "no index" / "no follow" switches
+  setMeta('robots', `${seo.no_index ? 'noindex' : 'index'}, ${seo.no_follow ? 'nofollow' : 'follow'}`);
 
   // Canonical link
   const canonicalUrl = seo.canonical_url || (typeof window !== 'undefined' ? window.location.href.split('?')[0] : '');
@@ -629,6 +543,10 @@ onUnmounted(() => {
   if (scriptElement) {
     scriptElement.remove();
   }
+  // Don't let this route's tags follow the visitor to other pages
+  document
+    .querySelectorAll('meta[name="description"], meta[name="keywords"], meta[name="robots"], meta[property^="og:"], link[rel="canonical"]')
+    .forEach((el) => el.remove());
 });
 
 watch(

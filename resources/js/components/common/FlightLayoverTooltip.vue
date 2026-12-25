@@ -116,7 +116,7 @@ const carrierFlightNumber = (segment) => {
     <div class="w-[340px] max-w-[calc(100vw-2rem)] bg-white text-slate-700">
         <div class="border-b border-slate-100 px-4 py-3">
             <p class="text-sm font-bold text-slate-900">Flight itinerary</p>
-            <p class="mt-0.5 text-[11px] font-medium text-slate-500">
+            <p class="mt-0.5 text-xs font-medium text-slate-500">
                 {{ segments.length }} segment{{ segments.length === 1 ? "" : "s" }}
             </p>
         </div>
@@ -145,7 +145,7 @@ const carrierFlightNumber = (segment) => {
                                     {{ carrierFlightNumber(segment) }}
                                 </span>
                             </p>
-                            <p v-if="segmentDuration(segment)" class="mt-1 flex items-center gap-1 text-[11px] font-medium text-slate-500">
+                            <p v-if="segmentDuration(segment)" class="mt-1 flex items-center gap-1 text-xs font-medium text-slate-500">
                                 <PlaneTakeoff class="h-3 w-3 text-primary" />
                                 Flight time: {{ segmentDuration(segment) }}
                             </p>
@@ -170,13 +170,13 @@ const carrierFlightNumber = (segment) => {
                                 v-if="segments[index + 1] && layoverMinutes(segment, segments[index + 1])"
                                 class="mt-2 rounded-md border border-slate-200 bg-slate-50 px-2 py-1.5"
                             >
-                                <p class="flex items-center gap-1 text-[11px] font-semibold text-slate-600">
+                                <p class="flex items-center gap-1 text-xs font-semibold text-slate-600">
                                     <Clock3 class="h-3 w-3 text-primary" />
                                     Layover: {{ formatLayover(layoverMinutes(segment, segments[index + 1])) }}
                                 </p>
                                 <p
                                     v-if="hasTerminalChange(segment, segments[index + 1])"
-                                    class="mt-1 flex items-center gap-1 text-[11px] font-semibold text-amber-700"
+                                    class="mt-1 flex items-center gap-1 text-xs font-semibold text-amber-700"
                                 >
                                     <CircleAlert class="h-3 w-3" />
                                     Different terminal: {{ terminal(segment?.to_terminal) }} → {{ terminal(segments[index + 1]?.from_terminal) }}

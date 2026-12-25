@@ -52,7 +52,7 @@ const total = computed(() => slices.value.reduce((sum, item) => sum + item.value
     <article class="rounded border border-slate-200 bg-white p-5 shadow-xs flex flex-col justify-between">
         <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
             <h2 class="text-xs font-bold uppercase tracking-wider text-slate-700">{{ title }}</h2>
-            <span v-if="unit" class="text-[11px] font-medium text-slate-500 uppercase">{{ unit }}</span>
+            <span v-if="unit" class="text-xs font-medium text-slate-500 uppercase">{{ unit }}</span>
         </div>
 
         <div v-if="slices.length" class="flex flex-wrap items-center gap-4 sm:gap-6">
@@ -76,7 +76,7 @@ const total = computed(() => slices.value.reduce((sum, item) => sum + item.value
                 </svg>
                 <div class="absolute inset-0 flex flex-col items-center justify-center p-2 text-center">
                     <span class="max-w-full truncate text-sm font-bold text-slate-900 tabular-nums">{{ format(total) }}</span>
-                    <span v-if="unit" class="text-[10px] text-slate-500 uppercase tracking-tight">{{ unit }}</span>
+                    <span v-if="unit" class="text-[11px] text-slate-500 uppercase tracking-tight">{{ unit }}</span>
                 </div>
             </div>
 

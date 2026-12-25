@@ -669,7 +669,7 @@ watch([user_id, activeTab], ([id, tab]) => {
                                                         {{ passenger.first_name }}
                                                         {{ passenger.last_name }}
                                                         <span v-if="passenger.status && passenger.status !== booking.status"
-                                                            class="ml-1 rounded bg-gray-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-gray-600">
+                                                            class="ml-1 rounded bg-gray-100 px-1.5 py-0.5 text-[11px] font-semibold uppercase text-gray-600">
                                                             {{ statusLabel(passenger.status) }}
                                                         </span>
                                                     </p>

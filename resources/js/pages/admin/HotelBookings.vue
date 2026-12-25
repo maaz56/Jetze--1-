@@ -160,19 +160,19 @@ onMounted(loadBookings);
               <!-- Booking Reference -->
               <td class="whitespace-nowrap px-4 py-3">
                 <p class="font-bold text-slate-900 font-mono">{{ booking.booking_reference_id }}</p>
-                <p class="mt-0.5 text-[11px] text-slate-500">TBO: {{ booking.confirmation_number || "Pending" }}</p>
+                <p class="mt-0.5 text-xs text-slate-500">TBO: {{ booking.confirmation_number || "Pending" }}</p>
               </td>
 
               <!-- Customer -->
               <td class="whitespace-nowrap px-4 py-3">
                 <p class="font-semibold text-slate-900">{{ booking.customer?.name || "Guest booking" }}</p>
-                <p class="mt-0.5 text-[11px] text-slate-500">{{ booking.customer?.email || booking.email || "—" }}</p>
+                <p class="mt-0.5 text-xs text-slate-500">{{ booking.customer?.email || booking.email || "—" }}</p>
               </td>
 
               <!-- Hotel / Stay -->
               <td class="whitespace-nowrap px-4 py-3">
                 <p class="font-semibold text-slate-900">{{ booking.hotel?.name || "Hotel booking" }}</p>
-                <p class="mt-0.5 text-[11px] text-slate-500">{{ booking.check_in || "—" }} → {{ booking.check_out || "—" }}</p>
+                <p class="mt-0.5 text-xs text-slate-500">{{ booking.check_in || "—" }} → {{ booking.check_out || "—" }}</p>
               </td>
 
               <!-- Total Amount -->

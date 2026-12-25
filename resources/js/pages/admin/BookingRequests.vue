@@ -374,26 +374,26 @@ onMounted(() => {
                             <td class="px-4 py-3 font-semibold text-gray-900 whitespace-nowrap">
                                 <div class="flex items-center gap-1.5">
                                     <span>{{ bookingRef(req.booking, req.booking_id) }}</span>
-                                    <span v-if="req.booking_status_before" class="text-[10px] text-gray-400 font-normal">({{ statusLabel(req.booking_status_before) }})</span>
+                                    <span v-if="req.booking_status_before" class="text-[11px] text-gray-400 font-normal">({{ statusLabel(req.booking_status_before) }})</span>
                                 </div>
                             </td>
                             <td class="px-4 py-3 text-xs">
                                 <div class="font-medium text-gray-900">{{ req.requester?.name || 'N/A' }}</div>
-                                <div class="text-gray-400 text-[11px]">{{ req.requester?.email }}</div>
+                                <div class="text-gray-400 text-xs">{{ req.requester?.email }}</div>
                             </td>
                             <td class="px-4 py-3 text-xs font-medium text-gray-700 capitalize">
                                 {{ req.booking?.flight_provider || 'N/A' }}
                             </td>
                             <td class="px-4 py-3 text-xs text-gray-600">
                                 <span class="font-medium text-gray-800">{{ req.passengers?.length || 0 }}</span> pax
-                                <div v-if="req.passengers?.length" class="text-[11px] text-gray-400 truncate max-w-[140px]" :title="req.passengers.map(paxName).join(', ')">
+                                <div v-if="req.passengers?.length" class="text-xs text-gray-400 truncate max-w-[140px]" :title="req.passengers.map(paxName).join(', ')">
                                     {{ req.passengers[0].first_name }} {{ req.passengers[0].last_name }}
                                     <span v-if="req.passengers.length > 1">+{{ req.passengers.length - 1 }} more</span>
                                 </div>
                             </td>
                             <td class="px-4 py-3 whitespace-nowrap font-medium text-gray-900">
                                 {{ formatMoney(req.ticket_amount, req.currency) }}
-                                <div v-if="Number(req.penalty_amount) > 0" class="text-[11px] text-rose-600">
+                                <div v-if="Number(req.penalty_amount) > 0" class="text-xs text-rose-600">
                                     -{{ formatMoney(req.penalty_amount) }} penalty
                                 </div>
                             </td>
@@ -405,7 +405,7 @@ onMounted(() => {
                             </td>
                             <td class="px-4 py-3 text-xs text-gray-500 whitespace-nowrap">
                                 <div v-if="req.reviewer">{{ req.reviewer.name }}</div>
-                                <div v-if="req.reviewed_at" class="text-[10px] text-gray-400">{{ formatRequestDate(req.reviewed_at) }}</div>
+                                <div v-if="req.reviewed_at" class="text-[11px] text-gray-400">{{ formatRequestDate(req.reviewed_at) }}</div>
                                 <div v-if="!req.reviewer && !req.reviewed_at" class="text-gray-300">—</div>
                             </td>
                             <td class="px-4 py-3 text-right whitespace-nowrap">
@@ -528,8 +528,8 @@ onMounted(() => {
                             placeholder="0.00"
                             class="w-full px-3 py-2 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary"
                         />
-                        <p v-if="penaltyTooHigh" class="text-[11px] text-rose-600 mt-1">Penalty cannot be more than the ticket amount.</p>
-                        <p v-else class="text-[11px] text-gray-400 mt-1">Deducted from the ticket price on void/refund.</p>
+                        <p v-if="penaltyTooHigh" class="text-xs text-rose-600 mt-1">Penalty cannot be more than the ticket amount.</p>
+                        <p v-else class="text-xs text-gray-400 mt-1">Deducted from the ticket price on void/refund.</p>
                     </div>
 
                     <div class="p-3 bg-emerald-50 border border-emerald-200 rounded flex items-center justify-between text-sm">
@@ -661,7 +661,7 @@ onMounted(() => {
                         <div v-for="p in activeRequest.passengers" :key="p.id" class="p-2.5 flex items-center justify-between">
                             <span class="font-medium text-gray-800">
                                 {{ paxName(p) }}
-                                <span v-if="p.status" class="ml-1 px-1.5 py-0.5 rounded bg-gray-100 text-[10px] uppercase text-gray-600">{{ statusLabel(p.status) }}</span>
+                                <span v-if="p.status" class="ml-1 px-1.5 py-0.5 rounded bg-gray-100 text-[11px] uppercase text-gray-600">{{ statusLabel(p.status) }}</span>
                             </span>
                             <span class="text-gray-500">{{ formatMoney(p.pivot?.amount, activeRequest.currency) }}</span>
                         </div>

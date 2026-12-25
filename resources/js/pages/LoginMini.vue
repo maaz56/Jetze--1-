@@ -2,7 +2,7 @@
   <!-- TELEPORT ROOT -->
   <Teleport to="body">
     <!-- BACKDROP -->
-    <div v-bind="$attrs" class="fixed inset-0 z-50 flex items-center justify-center p-4
+    <div v-bind="$attrs" class="fixed inset-0 z-[200] flex items-center justify-center p-4
              bg-black/50  transition-all duration-300" :class="isOpen ? 'animate-in fade-in' : 'animate-out fade-out'"
       @click="handleCloseDialog">
       <!-- Click outside -->
@@ -68,8 +68,22 @@
   </Teleport>
 </template>
 
+<script>
+// Runs once when a page imports this dialog, so the forms are already there on the first click
+const loadLogin = () => import('@/components/auth/Login.vue')
+const loadOtp = () => import('@/components/auth/OTPValidation.vue')
+
+const preload = () => {
+  // A failed preload is ignored: opening the dialog requests the file again
+  loadLogin().catch(() => {})
+  loadOtp().catch(() => {})
+  new Image().src = '/public/assets/logo.png'
+}
+window.requestIdleCallback ? window.requestIdleCallback(preload, { timeout: 3000 }) : setTimeout(preload, 1500)
+</script>
+
 <script setup>
-import { ref, computed, watch, onMounted, defineAsyncComponent } from 'vue'
+import { ref, computed, watch, onMounted, defineAsyncComponent, h } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ArrowLeft } from 'lucide-vue-next'
 import { toast } from 'vue3-toastify'
@@ -86,8 +100,14 @@ defineProps({
 
 const emit = defineEmits(['close'])
 
-const Login = defineAsyncComponent(() => import('@/components/auth/Login.vue'))
-const OTPValidation = defineAsyncComponent(() => import('@/components/auth/OTPValidation.vue'))
+// Holds the form's height while it loads, so the card does not jump
+const loadingComponent = () =>
+  h('div', { class: 'flex h-[218px] items-center justify-center', role: 'status', 'aria-label': 'Loading' }, [
+    h('span', { class: 'h-8 w-8 animate-spin rounded-full border-2 border-gray-200 border-t-primary' })
+  ])
+
+const Login = defineAsyncComponent({ loader: loadLogin, loadingComponent, delay: 0 })
+const OTPValidation = defineAsyncComponent({ loader: loadOtp, loadingComponent, delay: 0 })
 
 const route = useRoute()
 const router = useRouter()

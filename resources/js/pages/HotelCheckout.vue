@@ -376,7 +376,7 @@ onBeforeUnmount(() => window.clearInterval(countdownTimer));
                   :key="guestIndex"
                   class="rounded border border-slate-200 bg-slate-50/90 p-4"
                 >
-                  <p class="mb-3 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                  <p class="mb-3 text-xs font-bold uppercase tracking-wider text-muted-foreground">
                     Guest {{ guestIndex + 1 }} · {{ guest.type }}
                   </p>
 
@@ -472,7 +472,7 @@ onBeforeUnmount(() => window.clearInterval(countdownTimer));
                       class="h-11 w-full rounded border border-slate-200 bg-white pl-9 pr-3 text-sm text-slate-900 outline-none placeholder:text-muted-foreground/60 transition focus:border-primary focus:ring-1 focus:ring-primary shadow-2xs"
                     />
                   </div>
-                  <p class="mt-1 text-[11px] text-muted-foreground">We'll send your booking confirmation voucher here.</p>
+                  <p class="mt-1 text-xs text-muted-foreground">We'll send your booking confirmation voucher here.</p>
                 </div>
 
                 <!-- Phone -->
@@ -491,7 +491,7 @@ onBeforeUnmount(() => window.clearInterval(countdownTimer));
                       class="h-11 w-full rounded border border-slate-200 bg-white pl-9 pr-3 text-sm text-slate-900 outline-none placeholder:text-muted-foreground/60 transition focus:border-primary focus:ring-1 focus:ring-primary shadow-2xs"
                     />
                   </div>
-                  <p class="mt-1 text-[11px] text-muted-foreground">For critical updates and property check-in coordination.</p>
+                  <p class="mt-1 text-xs text-muted-foreground">For critical updates and property check-in coordination.</p>
                 </div>
               </div>
             </div>
@@ -508,7 +508,7 @@ onBeforeUnmount(() => window.clearInterval(countdownTimer));
                 </div>
               </div>
 
-              <div class="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3 text-[11px] text-muted-foreground">
+              <div class="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3 text-xs text-muted-foreground">
                 <span class="font-bold text-slate-800">Accepted payment options:</span>
                 <span class="rounded border border-slate-200 bg-slate-50 px-2 py-0.5 font-semibold text-slate-700">Visa</span>
                 <span class="rounded border border-slate-200 bg-slate-50 px-2 py-0.5 font-semibold text-slate-700">Mastercard</span>
@@ -541,12 +541,12 @@ onBeforeUnmount(() => window.clearInterval(countdownTimer));
 
               <div v-if="isRoomTermsExpanded" class="border-t border-primary/15 px-4 pb-4">
                 <div v-if="prebook.room.inclusion" class="pt-3">
-                  <p class="text-[11px] font-bold uppercase tracking-wider text-slate-700">Inclusions</p>
+                  <p class="text-xs font-bold uppercase tracking-wider text-slate-700">Inclusions</p>
                   <p class="mt-1 text-xs leading-relaxed text-slate-700">{{ prebook.room.inclusion }}</p>
                 </div>
 
                 <div v-if="roomPromotions.length" class="mt-3 border-t border-primary/15 pt-3">
-                  <p class="text-[11px] font-bold uppercase tracking-wider text-slate-700">Room promotion</p>
+                  <p class="text-xs font-bold uppercase tracking-wider text-slate-700">Room promotion</p>
                   <ul class="mt-1.5 space-y-1.5 text-xs leading-relaxed text-slate-700">
                     <li v-for="(promotion, index) in roomPromotions" :key="`promotion-${index}`" class="flex gap-2">
                       <Check class="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
@@ -556,7 +556,7 @@ onBeforeUnmount(() => window.clearInterval(countdownTimer));
                 </div>
 
                 <div v-if="rateConditions.length" class="mt-3 border-t border-primary/15 pt-3">
-                  <p class="text-[11px] font-bold uppercase tracking-wider text-slate-700">Rate conditions</p>
+                  <p class="text-xs font-bold uppercase tracking-wider text-slate-700">Rate conditions</p>
                   <ul class="mt-1.5 space-y-1.5 text-xs leading-relaxed text-slate-700">
                     <li v-for="(condition, index) in rateConditions" :key="`condition-${index}`" class="flex gap-2">
                       <Check class="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
@@ -628,7 +628,7 @@ onBeforeUnmount(() => window.clearInterval(countdownTimer));
                 </p>
                 <div class="mt-2 flex flex-wrap gap-1.5">
                   <span
-                    class="rounded-sm px-2 py-0.5 text-[11px] font-semibold"
+                    class="rounded-sm px-2 py-0.5 text-xs font-semibold"
                     :class="
                       prebook.room.is_refundable
                         ? 'bg-chart-2/10 text-chart-2 border border-chart-2/30'
@@ -639,19 +639,19 @@ onBeforeUnmount(() => window.clearInterval(countdownTimer));
                   </span>
                   <span
                     v-if="prebook.room.inclusion"
-                    class="rounded-sm border border-border bg-muted/60 px-2 py-0.5 text-[11px] text-foreground"
+                    class="rounded-sm border border-border bg-muted/60 px-2 py-0.5 text-xs text-foreground"
                   >
                     {{ prebook.room.inclusion }}
                   </span>
                 </div>
 
                 <div v-if="roomAmenities.length" class="mt-3">
-                  <p class="text-[11px] font-bold uppercase tracking-wider text-slate-700">Room amenities</p>
+                  <p class="text-xs font-bold uppercase tracking-wider text-slate-700">Room amenities</p>
                   <ul class="mt-1.5 flex flex-wrap gap-1.5">
                     <li
                       v-for="(amenity, index) in visibleAmenities"
                       :key="`amenity-${index}`"
-                      class="inline-flex items-center gap-1 rounded-sm border border-border bg-muted/60 px-2 py-0.5 text-[11px] text-foreground"
+                      class="inline-flex items-center gap-1 rounded-sm border border-border bg-muted/60 px-2 py-0.5 text-xs text-foreground"
                     >
                       <Check class="h-3 w-3 shrink-0 text-primary" />
                       {{ amenity }}
@@ -660,7 +660,7 @@ onBeforeUnmount(() => window.clearInterval(countdownTimer));
                   <button
                     v-if="roomAmenities.length > 8"
                     type="button"
-                    class="mt-1.5 text-[11px] font-bold text-primary hover:underline"
+                    class="mt-1.5 text-xs font-bold text-primary hover:underline"
                     @click="showAllAmenities = !showAllAmenities"
                   >
                     {{ showAllAmenities ? "Show fewer amenities" : `Show all ${roomAmenities.length} amenities` }}
@@ -682,7 +682,7 @@ onBeforeUnmount(() => window.clearInterval(countdownTimer));
                     {{ formatMoney(finalFare || { amount: prebook.room.total_fare, currency: prebook.room.currency }) }}
                   </span>
                 </div>
-                <p class="text-[11px] text-muted-foreground">
+                <p class="text-xs text-muted-foreground">
                   Includes all mandatory taxes and carrier charges
                 </p>
               </div>
@@ -713,7 +713,7 @@ onBeforeUnmount(() => window.clearInterval(countdownTimer));
               <!-- Mandatory or Optional Supplements -->
               <div v-if="supplements.length" class="rounded border border-chart-4/30 bg-chart-4/10 p-3">
                 <p class="font-bold text-foreground">Property charges / Supplements</p>
-                <p class="mt-0.5 text-[11px] text-muted-foreground">Payable directly at the hotel:</p>
+                <p class="mt-0.5 text-xs text-muted-foreground">Payable directly at the hotel:</p>
                 <ul class="mt-1.5 space-y-1 text-muted-foreground">
                   <li v-for="(supplement, index) in supplements" :key="index">
                     {{ formatSupplement(supplement) }}

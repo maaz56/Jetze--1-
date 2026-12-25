@@ -164,7 +164,7 @@ onMounted(() => {
                         <TableCell class="px-4 py-4">
                             <div class="flex flex-wrap gap-1">
                                 <span v-for="perm in role.permissions" :key="perm.id" 
-                                    class="bg-blue-50 text-blue-700 text-[10px] px-2 py-0.5 rounded-full border border-blue-100">
+                                    class="bg-blue-50 text-blue-700 text-[11px] px-2 py-0.5 rounded-full border border-blue-100">
                                     {{ perm.name }}
                                 </span>
                                 <span v-if="role.permissions.length === 0" class="text-gray-400 text-xs italic">

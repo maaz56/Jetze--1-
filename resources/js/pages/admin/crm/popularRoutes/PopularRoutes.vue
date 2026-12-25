@@ -283,7 +283,7 @@ onMounted(() => {
         <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <div class="rounded border border-slate-200 bg-white p-3.5 shadow-xs">
                 <div class="flex items-center justify-between text-slate-500">
-                    <span class="text-[11px] font-bold uppercase tracking-wider">Total Routes</span>
+                    <span class="text-xs font-bold uppercase tracking-wider">Total Routes</span>
                     <Compass class="h-4 w-4 text-slate-400" />
                 </div>
                 <div class="mt-1 text-xl font-bold text-slate-900">
@@ -293,7 +293,7 @@ onMounted(() => {
 
             <div class="rounded border border-slate-200 bg-white p-3.5 shadow-xs">
                 <div class="flex items-center justify-between text-slate-500">
-                    <span class="text-[11px] font-bold uppercase tracking-wider">International</span>
+                    <span class="text-xs font-bold uppercase tracking-wider">International</span>
                     <Globe2 class="h-4 w-4 text-sky-500" />
                 </div>
                 <div class="mt-1 text-xl font-bold text-sky-700">
@@ -303,7 +303,7 @@ onMounted(() => {
 
             <div class="rounded border border-slate-200 bg-white p-3.5 shadow-xs">
                 <div class="flex items-center justify-between text-slate-500">
-                    <span class="text-[11px] font-bold uppercase tracking-wider">Domestic</span>
+                    <span class="text-xs font-bold uppercase tracking-wider">Domestic</span>
                     <Plane class="h-4 w-4 text-emerald-500" />
                 </div>
                 <div class="mt-1 text-xl font-bold text-emerald-700">
@@ -313,7 +313,7 @@ onMounted(() => {
 
             <div class="rounded border border-slate-200 bg-white p-3.5 shadow-xs">
                 <div class="flex items-center justify-between text-slate-500">
-                    <span class="text-[11px] font-bold uppercase tracking-wider">Selected</span>
+                    <span class="text-xs font-bold uppercase tracking-wider">Selected</span>
                     <Check class="h-4 w-4 text-primary" />
                 </div>
                 <div class="mt-1 text-xl font-bold text-primary">
@@ -346,7 +346,7 @@ onMounted(() => {
                 </div>
 
                 <div v-if="selectedRouteCount > 0" class="flex items-center gap-2 text-xs font-medium text-slate-600">
-                    <span class="inline-flex items-center px-2 py-0.5 rounded bg-primary/10 text-primary font-bold text-[11px]">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded bg-primary/10 text-primary font-bold text-xs">
                         {{ selectedRouteCount }} selected
                     </span>
                     <button
@@ -414,16 +414,16 @@ onMounted(() => {
                                     </div>
                                 </TableCell>
                                 <TableCell>
-                                    <Badge variant="outline" :class="[routeTypeBadgeClass(routeItem.type), 'rounded font-semibold text-[11px] px-2 py-0.5']">
+                                    <Badge variant="outline" :class="[routeTypeBadgeClass(routeItem.type), 'rounded font-semibold text-xs px-2 py-0.5']">
                                         {{ routeItem.type === 'international' ? 'International' : 'Domestic' }}
                                     </Badge>
                                 </TableCell>
                                 <TableCell>
                                     <div class="flex flex-col gap-1 items-start">
-                                        <Badge variant="outline" :class="[journeyTypeBadgeClass(routeItem.journey_type), 'rounded font-semibold text-[11px] px-2 py-0.5']">
+                                        <Badge variant="outline" :class="[journeyTypeBadgeClass(routeItem.journey_type), 'rounded font-semibold text-xs px-2 py-0.5']">
                                             {{ routeItem.journey_type === 'round' ? 'Round-trip' : 'One-way' }}
                                         </Badge>
-                                        <span class="text-[11px] font-medium text-slate-500 uppercase tracking-tight">
+                                        <span class="text-xs font-medium text-slate-500 uppercase tracking-tight">
                                             {{ routeItem.travel_class || 'Economy' }}
                                         </span>
                                     </div>
@@ -436,11 +436,11 @@ onMounted(() => {
                                 <TableCell class="max-w-[180px]">
                                     <div class="flex flex-col">
                                         <span class="text-xs font-semibold text-slate-800 truncate">{{ routeItem.destination_name_en }}</span>
-                                        <span class="text-[11px] text-slate-400 truncate">{{ routeItem.destination_name_ar }}</span>
+                                        <span class="text-xs text-slate-400 truncate">{{ routeItem.destination_name_ar }}</span>
                                     </div>
                                 </TableCell>
                                 <TableCell>
-                                    <Badge variant="outline" :class="[priceTypeBadgeClass(routeItem.price_type), 'rounded font-semibold text-[11px] px-2 py-0.5']">
+                                    <Badge variant="outline" :class="[priceTypeBadgeClass(routeItem.price_type), 'rounded font-semibold text-xs px-2 py-0.5']">
                                         {{ routeItem.price_type }}
                                     </Badge>
                                     <div v-if="routeItem.price_type === 'static'" class="text-xs font-bold text-slate-800 mt-1">
@@ -449,10 +449,10 @@ onMounted(() => {
                                 </TableCell>
                                 <TableCell class="text-xs">
                                     <div class="font-semibold text-slate-800">{{ getDepartureDate(routeItem) }}</div>
-                                    <div v-if="getReturnDate(routeItem)" class="text-[11px] text-slate-500">
+                                    <div v-if="getReturnDate(routeItem)" class="text-xs text-slate-500">
                                         Ret: {{ getReturnDate(routeItem) }}
                                     </div>
-                                    <div class="text-[10px] text-slate-400 mt-0.5">
+                                    <div class="text-[11px] text-slate-400 mt-0.5">
                                         +{{ routeItem.departure_plus_days ?? 1 }}d
                                         <span v-if="routeItem.stay_duration_days">/ {{ routeItem.stay_duration_days }}d stay</span>
                                     </div>
@@ -465,7 +465,7 @@ onMounted(() => {
                                             class="w-full h-full object-cover"
                                         />
                                     </div>
-                                    <span v-else class="text-[11px] text-slate-400 italic">No image</span>
+                                    <span v-else class="text-xs text-slate-400 italic">No image</span>
                                 </TableCell>
                                 <TableCell class="text-right whitespace-nowrap pr-4">
                                     <div class="inline-flex items-center gap-1">

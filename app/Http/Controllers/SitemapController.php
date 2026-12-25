@@ -42,12 +42,15 @@ class SitemapController extends Controller
             });
 
         PopularRoute::query()
-            ->select(['id', 'updated_at'])
+            ->active()
+            ->whereNotNull('slug')
+            ->whereDoesntHave('seo', fn ($seo) => $seo->where('no_index', true))
+            ->select(['id', 'slug', 'updated_at'])
             ->orderBy('id')
             ->chunkById(200, function ($routes) use (&$urls) {
                 foreach ($routes as $route) {
                     $urls->push($this->url(
-                        url('/popular-routes/' . $route->id),
+                        url('/flights/' . $route->slug),
                         $route->updated_at,
                         'weekly',
                         '0.7'

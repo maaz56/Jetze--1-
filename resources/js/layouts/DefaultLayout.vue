@@ -69,6 +69,10 @@ function testGeolocation() {
 
 let locationTask = null;
 
+// Public pages use their own font and type scale; admin screens do not
+onMounted(() => document.documentElement.classList.add("public-type"));
+onBeforeUnmount(() => document.documentElement.classList.remove("public-type"));
+
 onMounted(() => {
   // Do not compete with the search form and route rendering on a mobile
   // device. Location is supplementary data, so collect it once the browser
@@ -102,7 +106,7 @@ onBeforeUnmount(() => {
   <section>
     <Nav />
     <main>
-      <LoginMini v-if="isDialogOpen" class="login-dialog" />
+      <LoginMini v-if="isDialogOpen" />
       <!-- extending pages here -->
       <router-view></router-view>
     </main>
@@ -111,46 +115,3 @@ onBeforeUnmount(() => {
 
   <WhatsappButton />
 </template>
-<style scoped>
-.login-dialog {
-  position: fixed;
-  top: 55%;
-  left: 50%;
-  z-index: 200;
-  transform: translate(-50%, -50%);
-  background: white;
-  border-radius: 15px;
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
-  animation: popupIn 0.3s ease;
-}
-
-
-@keyframes popupIn {
-  0% {
-    transform: translate(-50%, -40%);
-    opacity: 0;
-  }
-
-  100% {
-    transform: translate(-50%, -50%);
-    opacity: 1;
-  }
-}
-
-@keyframes popupPulse {
-  0% {
-    transform: scale(1);
-    opacity: 0.2;
-  }
-
-  70% {
-    transform: scale(1.1);
-    opacity: 0;
-  }
-
-  100% {
-    transform: scale(1.1);
-    opacity: 0;
-  }
-}
-</style>

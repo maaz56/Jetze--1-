@@ -266,7 +266,7 @@ onMounted(() => {
 
                             <!-- Supplier -->
                             <td class="whitespace-nowrap px-4 py-3">
-                                <span class="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[11px] font-semibold text-slate-700 uppercase">
+                                <span class="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-xs font-semibold text-slate-700 uppercase">
                                     {{ parseFlightData(request.booking?.flight_data)?.provider?.name || request.booking?.flight_provider || 'GDS' }}
                                 </span>
                             </td>

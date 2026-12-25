@@ -2680,12 +2680,12 @@ watch(flight, () => {
                         </li>
                         <li class="h-px flex-1 bg-gray-200" aria-hidden="true"></li>
                         <li class="flex shrink-0 items-center gap-1.5">
-                            <span class="flex h-6 w-6 items-center justify-center rounded-full border border-gray-300 text-[11px] font-bold text-gray-400">2</span>
+                            <span class="flex h-6 w-6 items-center justify-center rounded-full border border-gray-300 text-xs font-bold text-gray-400">2</span>
                             <span class="text-xs font-medium text-gray-500 sm:text-sm">Payment</span>
                         </li>
                         <li class="h-px flex-1 bg-gray-200" aria-hidden="true"></li>
                         <li class="flex shrink-0 items-center gap-1.5">
-                            <span class="flex h-6 w-6 items-center justify-center rounded-full border border-gray-300 text-[11px] font-bold text-gray-400">3</span>
+                            <span class="flex h-6 w-6 items-center justify-center rounded-full border border-gray-300 text-xs font-bold text-gray-400">3</span>
                             <span class="text-xs font-medium text-gray-500 sm:text-sm">E-Ticket</span>
                         </li>
                     </ol>
@@ -3208,7 +3208,7 @@ watch(flight, () => {
                                                                                             <div class="seat-map-scroll mx-auto max-w-full overflow-x-auto pb-1">
                                                                                                 <div class="grid w-max min-w-full gap-x-2 gap-y-2"
                                                                                                     :style="{ gridTemplateColumns: `2.25rem repeat(${getUniqueRows(segment.Seats).length}, 2.5rem)` }">
-                                                                                                    <div class="flex h-7 items-center justify-center text-[10px] font-semibold text-gray-400">R</div>
+                                                                                                    <div class="flex h-7 items-center justify-center text-[11px] font-semibold text-gray-400">R</div>
                                                                                                     <div v-for="row in getUniqueRows(segment.Seats)" :key="`header-${row}`"
                                                                                                         class="flex h-7 items-center justify-center rounded bg-white text-xs font-semibold text-gray-500 shadow-sm">
                                                                                                         {{ row }}
@@ -3223,7 +3223,7 @@ watch(flight, () => {
                                                                                                             <template v-for="seat in [getSeatByRowAndLetter(segment.Seats, row, letter)]" :key="seat?.SSID || `${letter}-${row}`">
                                                                                                                 <div class="h-10 w-10" :class="{ 'mb-3': letter === 'C' }">
                                                                                                                    <label v-if="seat && seat.AvailStatus && seat.SeatStatus === 'Open' && ancillaryProviderAmount(seat) !== 0"
-                                                                                                                        class="!m-0 !flex h-10 w-10 cursor-pointer !items-center !justify-center rounded-md border text-center text-[10px] font-semibold leading-none transition-all hover:scale-105"
+                                                                                                                        class="!m-0 !flex h-10 w-10 cursor-pointer !items-center !justify-center rounded-md border text-center text-[11px] font-semibold leading-none transition-all hover:scale-105"
                                                                                                                         :class="selectedExtras[tripIdx]?.seat?.[journeyIdx]?.[segmentIdx]?.[index]?.SSID === seat.SSID
                                                                                                                             ? 'border-primary bg-primary/10 text-primary'
                                                                                                                             : 'border-green-500 bg-green-50 text-green-800'">
@@ -3233,7 +3233,7 @@ watch(flight, () => {
                                                                                                                             @change="handleSeatSelection(tripIdx, journeyIdx, segmentIdx, index, seat)" />
                                                                                                                         {{ seat.SeatNumber }}
                                                                                                                     </label>
-                                                                                                                    <div v-else-if="seat" class="flex h-10 w-10 items-center justify-center rounded-md border border-red-200 bg-red-50 text-center text-[10px] font-semibold leading-none text-red-500">
+                                                                                                                    <div v-else-if="seat" class="flex h-10 w-10 items-center justify-center rounded-md border border-red-200 bg-red-50 text-center text-[11px] font-semibold leading-none text-red-500">
                                                                                                                         {{ seat.SeatNumber }}
                                                                                                                     </div>
                                                                                                                 </div>
@@ -3444,7 +3444,7 @@ watch(flight, () => {
                                                         {{ segment?.operating_carrier?.name }}
                                                         <span class="font-normal text-gray-400">· {{ segment?.flight_number }}</span>
                                                     </div>
-                                                    <div v-if="segment?.aircraft?.model" class="truncate text-[11px] text-gray-400">{{ segment.aircraft.model }}</div>
+                                                    <div v-if="segment?.aircraft?.model" class="truncate text-xs text-gray-400">{{ segment.aircraft.model }}</div>
                                                 </div>
                                                 <div class="shrink-0 text-xs font-medium text-gray-500">
                                                     {{ moment.parseZone(segment?.departure_at).format("ddd, DD MMM") }}
@@ -3458,11 +3458,11 @@ watch(flight, () => {
                                                         {{ moment.parseZone(segment?.departure_at).format("HH:mm") }}
                                                         <span class="text-xs font-semibold text-gray-500">{{ segment?.from?.iata }}</span>
                                                     </div>
-                                                    <div class="truncate text-[11px] text-gray-500" :title="segment?.from?.name">{{ segment?.from?.name }}</div>
+                                                    <div class="truncate text-xs text-gray-500" :title="segment?.from?.name">{{ segment?.from?.name }}</div>
                                                 </div>
                                                 <!-- Flight Path -->
                                                 <div class="flex w-16 flex-col items-center sm:w-24">
-                                                    <span class="whitespace-nowrap text-[10px] font-medium text-gray-400">
+                                                    <span class="whitespace-nowrap text-[11px] font-medium text-gray-400">
                                                         {{ Math.floor(moment(segment?.arrival_at).diff(moment(segment?.departure_at), "minutes") / 60) }}h
                                                         {{ moment(segment?.arrival_at).diff(moment(segment?.departure_at), "minutes") % 60 }}m
                                                     </span>
@@ -3477,7 +3477,7 @@ watch(flight, () => {
                                                         <span class="text-xs font-semibold text-gray-500">{{ segment?.to?.iata }}</span>
                                                         {{ moment.parseZone(segment?.arrival_at).format("HH:mm") }}
                                                     </div>
-                                                    <div class="truncate text-[11px] text-gray-500" :title="segment?.to?.name">{{ segment?.to?.name }}</div>
+                                                    <div class="truncate text-xs text-gray-500" :title="segment?.to?.name">{{ segment?.to?.name }}</div>
                                                 </div>
                                             </div>
                                         </div>
@@ -3855,12 +3855,12 @@ watch(flight, () => {
                     </li>
                     <li class="h-px flex-1 bg-gray-200" aria-hidden="true"></li>
                     <li class="flex shrink-0 items-center gap-1.5">
-                        <span class="flex h-6 w-6 items-center justify-center rounded-full border border-gray-300 text-[11px] font-bold text-gray-400">2</span>
+                        <span class="flex h-6 w-6 items-center justify-center rounded-full border border-gray-300 text-xs font-bold text-gray-400">2</span>
                         <span class="text-xs font-medium text-gray-500 sm:text-sm">Payment</span>
                     </li>
                     <li class="h-px flex-1 bg-gray-200" aria-hidden="true"></li>
                     <li class="flex shrink-0 items-center gap-1.5">
-                        <span class="flex h-6 w-6 items-center justify-center rounded-full border border-gray-300 text-[11px] font-bold text-gray-400">3</span>
+                        <span class="flex h-6 w-6 items-center justify-center rounded-full border border-gray-300 text-xs font-bold text-gray-400">3</span>
                         <span class="text-xs font-medium text-gray-500 sm:text-sm">E-Ticket</span>
                     </li>
                 </ol>
@@ -3938,10 +3938,10 @@ watch(flight, () => {
                                                     {{ moment.parseZone(segment?.departure_at).format("HH:mm") }}
                                                     <span class="text-xs font-semibold text-gray-500">{{ segment?.from?.iata }}</span>
                                                 </div>
-                                                <div class="truncate text-[11px] text-gray-500" :title="segment?.from?.name">{{ segment?.from?.name }}</div>
+                                                <div class="truncate text-xs text-gray-500" :title="segment?.from?.name">{{ segment?.from?.name }}</div>
                                             </div>
                                             <div class="flex w-16 flex-col items-center">
-                                                <span class="whitespace-nowrap text-[10px] font-medium text-gray-400">
+                                                <span class="whitespace-nowrap text-[11px] font-medium text-gray-400">
                                                     {{ Math.floor(moment(segment?.arrival_at).diff(moment(segment?.departure_at), "minutes") / 60) }}h
                                                     {{ moment(segment?.arrival_at).diff(moment(segment?.departure_at), "minutes") % 60 }}m
                                                 </span>
@@ -3955,7 +3955,7 @@ watch(flight, () => {
                                                     <span class="text-xs font-semibold text-gray-500">{{ segment?.to?.iata }}</span>
                                                     {{ moment.parseZone(segment?.arrival_at).format("HH:mm") }}
                                                 </div>
-                                                <div class="truncate text-[11px] text-gray-500" :title="segment?.to?.name">{{ segment?.to?.name }}</div>
+                                                <div class="truncate text-xs text-gray-500" :title="segment?.to?.name">{{ segment?.to?.name }}</div>
                                             </div>
                                         </div>
                                     </div>

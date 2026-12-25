@@ -128,7 +128,7 @@ const hasActiveFilters = computed(() => {
             <label class="flex cursor-pointer items-start justify-between gap-3">
               <div>
                 <p class="font-extrabold text-slate-900 text-xs">Free Cancellation</p>
-                <p class="mt-0.5 text-[11px] text-muted-foreground">Only show refundable rooms</p>
+                <p class="mt-0.5 text-xs text-muted-foreground">Only show refundable rooms</p>
               </div>
               <input
                 type="checkbox"
@@ -142,7 +142,7 @@ const hasActiveFilters = computed(() => {
           <!-- 2. PRICE RANGE -->
           <div class="py-4">
             <div class="flex items-center justify-between">
-              <span class="font-bold uppercase tracking-wider text-muted-foreground text-[11px]">
+              <span class="font-bold uppercase tracking-wider text-muted-foreground text-xs">
                 Budget (per stay)
               </span>
               <span class="font-bold text-foreground">
@@ -159,7 +159,7 @@ const hasActiveFilters = computed(() => {
                 class="w-full accent-primary cursor-pointer"
                 @input="handlePriceInput"
               />
-              <div class="mt-1 flex items-center justify-between text-[11px] text-muted-foreground">
+              <div class="mt-1 flex items-center justify-between text-xs text-muted-foreground">
                 <span>0</span>
                 <span>{{ currencyCode }} {{ Math.round(maxPrice).toLocaleString() }}</span>
               </div>
@@ -168,7 +168,7 @@ const hasActiveFilters = computed(() => {
 
           <!-- 3. STAR RATING -->
           <div class="py-4">
-            <p class="mb-2.5 font-bold uppercase tracking-wider text-muted-foreground text-[11px]">
+            <p class="mb-2.5 font-bold uppercase tracking-wider text-muted-foreground text-xs">
               Property Star Rating
             </p>
             <div class="space-y-2">
@@ -192,7 +192,7 @@ const hasActiveFilters = computed(() => {
                     />
                   </div>
                 </div>
-                <span class="text-[11px] text-muted-foreground font-medium">
+                <span class="text-xs text-muted-foreground font-medium">
                   {{ opt.label }}
                 </span>
               </label>
@@ -201,7 +201,7 @@ const hasActiveFilters = computed(() => {
 
           <!-- 4. REVIEW SCORE -->
           <div class="py-4">
-            <p class="mb-2.5 font-bold uppercase tracking-wider text-muted-foreground text-[11px]">
+            <p class="mb-2.5 font-bold uppercase tracking-wider text-muted-foreground text-xs">
               Guest Review Score
             </p>
             <div class="space-y-1.5">
@@ -220,7 +220,7 @@ const hasActiveFilters = computed(() => {
                 <span>{{ opt.label }}</span>
                 <span
                   v-if="opt.badge"
-                  class="rounded-sm bg-primary/20 px-1.5 py-0.5 text-[10px] font-bold text-primary"
+                  class="rounded-sm bg-primary/20 px-1.5 py-0.5 text-[11px] font-bold text-primary"
                 >
                   {{ opt.badge }}
                 </span>
@@ -230,7 +230,7 @@ const hasActiveFilters = computed(() => {
 
           <!-- 5. AMENITIES -->
           <div class="py-4">
-            <p class="mb-2.5 font-bold uppercase tracking-wider text-muted-foreground text-[11px]">
+            <p class="mb-2.5 font-bold uppercase tracking-wider text-muted-foreground text-xs">
               Popular Amenities
             </p>
             <div class="space-y-2">
@@ -305,7 +305,7 @@ const hasActiveFilters = computed(() => {
               <label class="flex cursor-pointer items-start justify-between gap-3">
                 <div>
                   <p class="font-bold text-foreground">Free Cancellation</p>
-                  <p class="mt-0.5 text-[11px] text-muted-foreground">Only show refundable rooms</p>
+                  <p class="mt-0.5 text-xs text-muted-foreground">Only show refundable rooms</p>
                 </div>
                 <input
                   type="checkbox"
@@ -319,7 +319,7 @@ const hasActiveFilters = computed(() => {
             <!-- Price Range -->
             <div class="py-4">
               <div class="flex items-center justify-between">
-                <span class="font-bold uppercase tracking-wider text-muted-foreground text-[11px]">
+                <span class="font-bold uppercase tracking-wider text-muted-foreground text-xs">
                   Budget (per stay)
                 </span>
                 <span class="font-bold text-foreground">
@@ -341,7 +341,7 @@ const hasActiveFilters = computed(() => {
 
             <!-- Star Rating -->
             <div class="py-4">
-              <p class="mb-2.5 font-bold uppercase tracking-wider text-muted-foreground text-[11px]">
+              <p class="mb-2.5 font-bold uppercase tracking-wider text-muted-foreground text-xs">
                 Property Star Rating
               </p>
               <div class="space-y-2">
@@ -365,7 +365,7 @@ const hasActiveFilters = computed(() => {
                       />
                     </div>
                   </div>
-                  <span class="text-[11px] text-muted-foreground font-medium">
+                  <span class="text-xs text-muted-foreground font-medium">
                     {{ opt.label }}
                   </span>
                 </label>
@@ -374,7 +374,7 @@ const hasActiveFilters = computed(() => {
 
             <!-- Review Score -->
             <div class="py-4">
-              <p class="mb-2.5 font-bold uppercase tracking-wider text-muted-foreground text-[11px]">
+              <p class="mb-2.5 font-bold uppercase tracking-wider text-muted-foreground text-xs">
                 Guest Review Score
               </p>
               <div class="space-y-1.5">
@@ -393,7 +393,7 @@ const hasActiveFilters = computed(() => {
                   <span>{{ opt.label }}</span>
                   <span
                     v-if="opt.badge"
-                    class="rounded-sm bg-primary/20 px-1.5 py-0.5 text-[10px] font-bold text-primary"
+                    class="rounded-sm bg-primary/20 px-1.5 py-0.5 text-[11px] font-bold text-primary"
                   >
                     {{ opt.badge }}
                   </span>
@@ -403,7 +403,7 @@ const hasActiveFilters = computed(() => {
 
             <!-- Amenities -->
             <div class="py-4">
-              <p class="mb-2.5 font-bold uppercase tracking-wider text-muted-foreground text-[11px]">
+              <p class="mb-2.5 font-bold uppercase tracking-wider text-muted-foreground text-xs">
                 Popular Amenities
               </p>
               <div class="space-y-2">

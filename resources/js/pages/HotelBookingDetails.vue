@@ -303,7 +303,7 @@ onBeforeUnmount(() => window.clearInterval(countdownTimer));
               <!-- Reference Number Badge with Copy -->
               <div class="flex items-center gap-3 self-start rounded border border-slate-200/90 bg-white p-3 sm:self-center shadow-xs">
                 <div class="text-left">
-                  <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500">Booking Reference</span>
+                  <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">Booking Reference</span>
                   <span class="font-mono text-sm sm:text-base font-black text-slate-900">{{ booking.booking_reference_id }}</span>
                 </div>
                 <button
@@ -343,11 +343,11 @@ onBeforeUnmount(() => window.clearInterval(countdownTimer));
               <div class="p-5 space-y-4 text-xs">
                 <div class="grid grid-cols-2 gap-3 border-b border-slate-100 pb-4">
                   <div class="rounded border border-slate-200/80 bg-slate-50/90 p-3.5">
-                    <span class="text-[11px] font-medium text-slate-500">Check-in</span>
+                    <span class="text-xs font-medium text-slate-500">Check-in</span>
                     <p class="mt-1 text-sm font-bold text-slate-900">{{ booking.check_in || "—" }}</p>
                   </div>
                   <div class="rounded border border-slate-200/80 bg-slate-50/90 p-3.5">
-                    <span class="text-[11px] font-medium text-slate-500">Check-out</span>
+                    <span class="text-xs font-medium text-slate-500">Check-out</span>
                     <p class="mt-1 text-sm font-bold text-slate-900">{{ booking.check_out || "—" }}</p>
                   </div>
                 </div>
@@ -355,25 +355,25 @@ onBeforeUnmount(() => window.clearInterval(countdownTimer));
                 <!-- Confirmation IDs -->
                 <div class="grid gap-4 sm:grid-cols-2 pt-1">
                   <div>
-                    <span class="text-[11px] font-medium text-slate-500">TBO Confirmation ID</span>
+                    <span class="text-xs font-medium text-slate-500">TBO Confirmation ID</span>
                     <p class="mt-0.5 font-mono text-xs font-bold text-slate-900">
                       {{ booking.confirmation_number || "Pending" }}
                     </p>
                   </div>
                   <div>
-                    <span class="text-[11px] font-medium text-slate-500">Hotel Provider ID</span>
+                    <span class="text-xs font-medium text-slate-500">Hotel Provider ID</span>
                     <p class="mt-0.5 font-mono text-xs font-bold text-slate-900">
                       {{ booking.hotel_confirmation_number || "Pending provider update" }}
                     </p>
                   </div>
                   <div>
-                    <span class="text-[11px] font-medium text-slate-500">Voucher Status</span>
+                    <span class="text-xs font-medium text-slate-500">Voucher Status</span>
                     <p class="mt-0.5 text-xs font-bold text-slate-900">
                       {{ booking.voucher_status || "Pending confirmation" }}
                     </p>
                   </div>
                   <div>
-                    <span class="text-[11px] font-medium text-slate-500">Status Checked</span>
+                    <span class="text-xs font-medium text-slate-500">Status Checked</span>
                     <p class="mt-0.5 text-xs text-slate-500">
                       {{ booking.booking_details_checked_at ? new Date(booking.booking_details_checked_at).toLocaleString() : "Live" }}
                     </p>
@@ -401,7 +401,7 @@ onBeforeUnmount(() => window.clearInterval(countdownTimer));
                 <div>
                   <h4 class="font-bold text-slate-900 mb-3 text-xs uppercase tracking-wider text-slate-500">Registered Guests</h4>
                   <div v-for="(guests, roomIndex) in guestsByRoom" :key="roomIndex" class="space-y-2.5 mb-4 last:mb-0">
-                    <p class="text-[11px] font-bold text-primary">
+                    <p class="text-xs font-bold text-primary">
                       Room {{ Number(roomIndex) + 1 }}
                     </p>
                     <div class="space-y-2">
@@ -414,7 +414,7 @@ onBeforeUnmount(() => window.clearInterval(countdownTimer));
                           <User class="h-4 w-4 text-slate-400" />
                           <span>{{ guest.title }} {{ guest.first_name }} {{ guest.last_name }}</span>
                         </div>
-                        <span class="rounded bg-white px-2 py-0.5 text-[10px] font-bold uppercase text-slate-600 border border-slate-200/80 shadow-2xs">
+                        <span class="rounded bg-white px-2 py-0.5 text-[11px] font-bold uppercase text-slate-600 border border-slate-200/80 shadow-2xs">
                           {{ guest.type }}
                         </span>
                       </div>

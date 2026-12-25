@@ -287,7 +287,7 @@ onMounted(() => {
                                 <div
                                     v-for="airline in selectedAirlines"
                                     :key="`selected-airline-${airline.id}`"
-                                    class="flex items-center gap-1 bg-emerald-50 text-emerald-700 text-[10px] px-2 py-1 rounded-full border border-emerald-200"
+                                    class="flex items-center gap-1 bg-emerald-50 text-emerald-700 text-[11px] px-2 py-1 rounded-full border border-emerald-200"
                                 >
                                     {{ airline.iata_code }} - {{ airline.name }}
                                     <X class="w-3 h-3 cursor-pointer hover:text-red-500" @click="removeAirline(airline.id)" />

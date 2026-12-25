@@ -24,13 +24,13 @@
                 />
 
                 <template v-if="selectedAirport">
-                    <span class="px-1.5 py-0.5 rounded text-[11px] font-mono font-bold bg-primary/10 text-primary border border-primary/20 shrink-0">
+                    <span class="px-1.5 py-0.5 rounded text-xs font-mono font-bold bg-primary/10 text-primary border border-primary/20 shrink-0">
                         {{ selectedAirport.iata_code }}
                     </span>
                     <span class="text-xs font-semibold text-slate-900 truncate">
                         {{ selectedAirport.city_name || selectedAirport.name }}
                     </span>
-                    <span class="text-[11px] text-slate-400 truncate hidden sm:inline">
+                    <span class="text-xs text-slate-400 truncate hidden sm:inline">
                         ({{ selectedAirport.name }})
                     </span>
                 </template>
@@ -93,7 +93,7 @@
             <!-- Matched Country Banner -->
             <div
                 v-if="matchedCountry"
-                class="flex items-center gap-2 border-b border-slate-100 bg-slate-50 px-3 py-1.5 text-[11px] text-slate-600"
+                class="flex items-center gap-2 border-b border-slate-100 bg-slate-50 px-3 py-1.5 text-xs text-slate-600"
             >
                 <img
                     v-if="matchedCountry.flag"
@@ -126,7 +126,7 @@
                 >
                     <div class="flex items-center gap-2.5 min-w-0 flex-1">
                         <span
-                            class="px-1.5 py-0.5 rounded text-[11px] font-mono font-bold transition-colors shrink-0"
+                            class="px-1.5 py-0.5 rounded text-xs font-mono font-bold transition-colors shrink-0"
                             :class="isSelected(airport)
                                 ? 'bg-primary text-white'
                                 : 'bg-slate-100 text-slate-700 group-hover:bg-primary group-hover:text-white'"
@@ -138,18 +138,18 @@
                                 <span class="font-semibold text-slate-900 truncate">
                                     {{ airport.city_name || airport.name }}
                                 </span>
-                                <span v-if="airport.iata_country_code" class="text-[10px] uppercase text-slate-400">
+                                <span v-if="airport.iata_country_code" class="text-[11px] uppercase text-slate-400">
                                     {{ airport.iata_country_code }}
                                 </span>
                             </div>
-                            <p class="text-[11px] text-slate-500 truncate leading-snug">
+                            <p class="text-xs text-slate-500 truncate leading-snug">
                                 {{ airport.name }}
                             </p>
                         </div>
                     </div>
 
                     <div class="flex items-center gap-1.5 shrink-0">
-                        <div v-if="getCountryMeta(airport)" class="flex items-center gap-1.5 text-[11px] text-slate-400">
+                        <div v-if="getCountryMeta(airport)" class="flex items-center gap-1.5 text-xs text-slate-400">
                             <span class="hidden md:inline truncate max-w-[100px]">
                                 {{ getCountryMeta(airport).name }}
                             </span>

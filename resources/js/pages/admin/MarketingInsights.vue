@@ -178,7 +178,7 @@ onMounted(fetchInsights);
                 <p class="mt-2 text-xl font-bold tracking-tight text-slate-900 truncate" :title="bestAgent ? bestAgent.agent : '—'">
                     {{ bestAgent ? bestAgent.agent : "—" }}
                 </p>
-                <span class="mt-1 block text-[11px] font-medium text-slate-500 truncate">
+                <span class="mt-1 block text-xs font-medium text-slate-500 truncate">
                     {{ bestAgent ? `${formatAmount(bestAgent.sales)} from ${bestAgent.ticketed} ticketed` : "No bookings in this period" }}
                 </span>
             </div>
@@ -189,7 +189,7 @@ onMounted(fetchInsights);
                 <p class="mt-2 text-xl font-bold tracking-tight text-slate-900">
                     {{ formatAmount(totalSales) }}
                 </p>
-                <span class="mt-1 block text-[11px] font-medium text-slate-500">
+                <span class="mt-1 block text-xs font-medium text-slate-500">
                     {{ topAgents.length }} customer{{ topAgents.length === 1 ? "" : "s" }} with bookings
                 </span>
             </div>
@@ -200,7 +200,7 @@ onMounted(fetchInsights);
                 <p class="mt-2 text-xl font-bold tracking-tight text-slate-900 truncate" :title="topAirlines[0]?.airline || '—'">
                     {{ topAirlines[0]?.airline || "—" }}
                 </p>
-                <span class="mt-1 block text-[11px] font-medium text-slate-500">
+                <span class="mt-1 block text-xs font-medium text-slate-500">
                     {{ topAirlines[0] ? `${topAirlines[0].bookings} booking${topAirlines[0].bookings === 1 ? "" : "s"}` : "No bookings in this period" }}
                 </span>
             </div>
@@ -211,7 +211,7 @@ onMounted(fetchInsights);
                 <p class="mt-2 text-xl font-bold tracking-tight text-slate-900">
                     {{ totalSearches }}
                 </p>
-                <span class="mt-1 block text-[11px] font-medium text-slate-500 truncate">
+                <span class="mt-1 block text-xs font-medium text-slate-500 truncate">
                     {{ topRoutes[0] ? `Top route ${topRoutes[0].origin} → ${topRoutes[0].destination}` : "No searches in this period" }}
                 </span>
             </div>
@@ -251,7 +251,7 @@ onMounted(fetchInsights);
                         </span>
                         <div>
                             <h2 class="text-xs font-bold uppercase tracking-wider text-slate-700">Top Customers</h2>
-                            <p class="text-[11px] text-slate-500">Ranked by ticketed sales and total bookings</p>
+                            <p class="text-xs text-slate-500">Ranked by ticketed sales and total bookings</p>
                         </div>
                     </div>
 
@@ -347,7 +347,7 @@ onMounted(fetchInsights);
                         </span>
                         <div>
                             <h2 class="text-xs font-bold uppercase tracking-wider text-slate-700">Most Booked Airlines</h2>
-                            <p class="text-[11px] text-slate-500">Active confirmed and ticketed bookings</p>
+                            <p class="text-xs text-slate-500">Active confirmed and ticketed bookings</p>
                         </div>
                     </header>
 
@@ -365,11 +365,11 @@ onMounted(fetchInsights);
                                 />
                             </div>
 
-                            <div class="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500">
+                            <div class="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
                                 <span
                                     v-for="item in row.channels"
                                     :key="item.channel"
-                                    class="rounded border border-primary/20 bg-primary/10 px-1.5 py-0.2 font-semibold text-primary uppercase text-[10px]"
+                                    class="rounded border border-primary/20 bg-primary/10 px-1.5 py-0.2 font-semibold text-primary uppercase text-[11px]"
                                 >
                                     {{ item.channel }} {{ item.bookings }}
                                 </span>
@@ -393,7 +393,7 @@ onMounted(fetchInsights);
                         </span>
                         <div>
                             <h2 class="text-xs font-bold uppercase tracking-wider text-slate-700">Most Searched Routes</h2>
-                            <p class="text-[11px] text-slate-500">High-intent customer flight search origins & destinations</p>
+                            <p class="text-xs text-slate-500">High-intent customer flight search origins & destinations</p>
                         </div>
                     </header>
 
@@ -419,7 +419,7 @@ onMounted(fetchInsights);
                                 />
                             </div>
 
-                            <p class="mt-1 text-[11px] text-slate-500">
+                            <p class="mt-1 text-xs text-slate-500">
                                 Searched by {{ row.agents }} user{{ row.agents === 1 ? '' : 's' }}
                             </p>
                         </li>

@@ -252,7 +252,7 @@ onMounted(() => {
     <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
       <div class="rounded border border-slate-200 bg-white p-3.5 shadow-xs">
         <div class="flex items-center justify-between text-slate-500">
-          <span class="text-[11px] font-bold uppercase tracking-wider">Total Articles</span>
+          <span class="text-xs font-bold uppercase tracking-wider">Total Articles</span>
           <BookOpen class="h-4 w-4 text-slate-400" />
         </div>
         <div class="mt-1 text-xl font-bold text-slate-900">
@@ -262,7 +262,7 @@ onMounted(() => {
 
       <div class="rounded border border-slate-200 bg-white p-3.5 shadow-xs">
         <div class="flex items-center justify-between text-slate-500">
-          <span class="text-[11px] font-bold uppercase tracking-wider">Published</span>
+          <span class="text-xs font-bold uppercase tracking-wider">Published</span>
           <CheckCircle2 class="h-4 w-4 text-emerald-500" />
         </div>
         <div class="mt-1 text-xl font-bold text-emerald-700">
@@ -272,7 +272,7 @@ onMounted(() => {
 
       <div class="rounded border border-slate-200 bg-white p-3.5 shadow-xs">
         <div class="flex items-center justify-between text-slate-500">
-          <span class="text-[11px] font-bold uppercase tracking-wider">Drafts</span>
+          <span class="text-xs font-bold uppercase tracking-wider">Drafts</span>
           <FileText class="h-4 w-4 text-amber-500" />
         </div>
         <div class="mt-1 text-xl font-bold text-amber-700">
@@ -282,7 +282,7 @@ onMounted(() => {
 
       <div class="rounded border border-slate-200 bg-white p-3.5 shadow-xs">
         <div class="flex items-center justify-between text-slate-500">
-          <span class="text-[11px] font-bold uppercase tracking-wider">Selected</span>
+          <span class="text-xs font-bold uppercase tracking-wider">Selected</span>
           <Check class="h-4 w-4 text-primary" />
         </div>
         <div class="mt-1 text-xl font-bold text-primary">
@@ -362,7 +362,7 @@ onMounted(() => {
         </div>
 
         <div v-if="selectedBlogCount > 0" class="flex items-center gap-2 text-xs font-medium text-slate-600">
-          <span class="inline-flex items-center px-2 py-0.5 rounded bg-primary/10 text-primary font-bold text-[11px]">
+          <span class="inline-flex items-center px-2 py-0.5 rounded bg-primary/10 text-primary font-bold text-xs">
             {{ selectedBlogCount }} selected
           </span>
           <button
@@ -424,7 +424,7 @@ onMounted(() => {
                     <span class="text-xs font-bold text-slate-900 truncate" :title="blog.title">
                       {{ blog.title }}
                     </span>
-                    <span v-if="blog.excerpt" class="text-[11px] text-slate-400 line-clamp-1 mt-0.5">
+                    <span v-if="blog.excerpt" class="text-xs text-slate-400 line-clamp-1 mt-0.5">
                       {{ blog.excerpt }}
                     </span>
                   </div>
@@ -440,7 +440,7 @@ onMounted(() => {
                     :class="(blog.is_published || blog.status === 'published')
                       ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                       : 'bg-amber-50 text-amber-700 border-amber-200'"
-                    class="rounded text-[11px] font-semibold px-2 py-0.5"
+                    class="rounded text-xs font-semibold px-2 py-0.5"
                   >
                     {{ (blog.is_published || blog.status === 'published') ? 'Published' : 'Draft' }}
                   </Badge>

@@ -37,8 +37,8 @@ function fareCount(groups) {
         <!-- Shared flight context belongs above the fare choices, not inside every card. -->
         <section v-if="flightSummaries.length" class="border-b border-primary/20 bg-gradient-to-br from-primary/[0.12] via-white to-sky-50 px-4 py-3 sm:px-6">
             <div class="flex items-center justify-between gap-3">
-                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Flight summary</p>
-                <span class="text-[10px] font-semibold text-slate-400">Selected itinerary</span>
+                <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Flight summary</p>
+                <span class="text-[11px] font-semibold text-slate-400">Selected itinerary</span>
             </div>
             <div class="mt-1.5 divide-y divide-slate-200/80">
                 <div
@@ -57,11 +57,11 @@ function fareCount(groups) {
                         <span class="mx-1 font-semibold text-slate-400">→</span>
                         {{ summary.arrivalTime }}
                     </p>
-                    <div class="col-span-2 flex min-w-0 items-center gap-2 text-[10px] font-semibold text-slate-500">
+                    <div class="col-span-2 flex min-w-0 items-center gap-2 text-[11px] font-semibold text-slate-500">
                         <span class="shrink-0 font-bold tracking-wide text-slate-600">{{ summary.departureAirport }} → {{ summary.arrivalAirport }}</span>
                         <span v-if="summary.duration" class="h-3 w-px shrink-0 bg-slate-200"></span>
                         <span v-if="summary.duration" class="shrink-0">{{ summary.duration }}</span>
-                        <span v-if="summary.stopLabel" class="rounded-full px-1.5 py-0.5 text-[9px] font-bold" :class="summary.stopLabel === 'Nonstop' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'">
+                        <span v-if="summary.stopLabel" class="rounded-full px-1.5 py-0.5 text-[11px] font-bold" :class="summary.stopLabel === 'Nonstop' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'">
                             {{ summary.stopLabel }}
                         </span>
                     </div>
@@ -79,7 +79,7 @@ function fareCount(groups) {
         </header>
         <div class="space-y-4 p-3 sm:p-5">
             <section v-for="group in groups" :key="group.index" class="space-y-2.5">
-                <p v-if="groups.length > 1" class="px-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">{{ group.label }}</p>
+                <p v-if="groups.length > 1" class="px-1 text-xs font-bold uppercase tracking-wider text-slate-500">{{ group.label }}</p>
                 <article
                     v-for="(fare, index) in group.fares"
                     :key="fare.ref_id || fare.fare_references?.join(':') || index"
@@ -105,7 +105,7 @@ function fareCount(groups) {
                             <p class="truncate text-sm font-extrabold uppercase tracking-wide text-slate-900">
                                 {{ fareLegs(fare, group.index).map((leg) => leg.name || "Standard fare").filter((name, i, names) => names.indexOf(name) === i).join(" / ") }}
                             </p>
-                            <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-semibold">
+                            <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-semibold">
                                 <span v-if="fare.brand_tier" class="text-primary">{{ fare.brand_tier }}</span>
                                 <span v-if="fare.brand_tier" class="text-slate-300">•</span>
                                 <span class="inline-flex items-center gap-0.5" :class="fare.is_refundable ? 'text-emerald-600' : 'text-rose-500'">
@@ -136,18 +136,18 @@ function fareCount(groups) {
                     <div class="mt-3 space-y-2.5 border-t border-dashed border-slate-200 pt-3">
                         <div v-for="leg in fareLegs(fare, group.index)" :key="leg.index" class="space-y-2">
                             <div class="flex min-w-0 items-center gap-2 text-xs text-slate-500">
-                                <span class="shrink-0 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-600">{{ fare.fare_references?.length ? (leg.index === 0 ? "OW" : "RT") : "OW" }}</span>
+                                <span class="shrink-0 rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-bold text-slate-600">{{ fare.fare_references?.length ? (leg.index === 0 ? "OW" : "RT") : "OW" }}</span>
                                 <span v-if="leg.route" class="truncate font-semibold text-slate-700">{{ leg.route }}</span>
                                 <span v-if="fare.fare_references?.length && leg.name" class="truncate">· {{ leg.name }}</span>
                                 <span class="ml-auto flex shrink-0 items-center gap-1">
-                                    <span v-for="code in fareBookingCodes(fare)" :key="code" class="rounded border border-slate-200 px-1 font-mono text-[10px] font-bold text-slate-500" :title="`Booking class ${code}`">{{ code }}</span>
+                                    <span v-for="code in fareBookingCodes(fare)" :key="code" class="rounded border border-slate-200 px-1 font-mono text-[11px] font-bold text-slate-500" :title="`Booking class ${code}`">{{ code }}</span>
                                 </span>
                             </div>
                             <div v-if="!baggageSummaries(leg.baggagePolicies).some((summary) => summary.actionTab)" class="grid grid-cols-2 gap-2">
                                 <span v-for="summary in baggageSummaries(leg.baggagePolicies)" :key="summary.label" class="flex min-w-0 items-center gap-2 rounded-lg bg-slate-50 px-2.5 py-2">
                                     <Luggage class="h-4 w-4 shrink-0 text-primary" />
                                     <span class="min-w-0 leading-tight">
-                                        <span class="block text-[10px] font-semibold uppercase tracking-wide text-slate-400">{{ summary.label }}</span>
+                                        <span class="block text-[11px] font-semibold uppercase tracking-wide text-slate-400">{{ summary.label }}</span>
                                         <span class="block truncate text-xs font-semibold text-slate-700">{{ summary.description }}</span>
                                     </span>
                                 </span>
@@ -158,7 +158,7 @@ function fareCount(groups) {
                         </div>
                     </div>
 
-                    <p v-if="fareBasisCode(fare) || fare.fare_policies?.length" class="mt-2.5 flex items-center gap-1 text-[10px] text-slate-400">
+                    <p v-if="fareBasisCode(fare) || fare.fare_policies?.length" class="mt-2.5 flex items-center gap-1 text-[11px] text-slate-400">
                         <Tag v-if="fareBasisCode(fare)" class="h-3 w-3 shrink-0" />
                         <span class="truncate">
                             {{ [fareBasisCode(fare), ...(fare.fare_policies ?? []).map((policy) => policy?.description || policy?.title)].filter(Boolean).join(" • ") }}

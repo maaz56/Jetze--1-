@@ -667,7 +667,7 @@ const submitSearch = async () => {
       class="mb-3 flex items-center justify-between rounded border border-destructive/40 bg-destructive/10 px-3.5 py-2 text-xs font-semibold text-destructive animate-fade-in"
     >
       <div class="flex items-center gap-2">
-        <span class="flex h-4 w-4 shrink-0 items-center justify-center rounded-sm bg-destructive text-white text-[10px] font-bold">!</span>
+        <span class="flex h-4 w-4 shrink-0 items-center justify-center rounded-sm bg-destructive text-white text-[11px] font-bold">!</span>
         <span>{{ validationMessage }}</span>
       </div>
       <button
@@ -699,7 +699,7 @@ const submitSearch = async () => {
               <MapPin class="h-4.5 w-4.5" />
             </div>
             <div class="min-w-0 flex-1">
-              <label class="block text-[10px] font-extrabold uppercase tracking-wider text-muted-foreground">
+              <label class="block text-[11px] font-extrabold uppercase tracking-wider text-muted-foreground">
                 Destination or property
               </label>
               <div class="flex items-center">
@@ -758,7 +758,7 @@ const submitSearch = async () => {
                   <p class="truncate font-semibold text-foreground">
                     {{ suggestion.label }}
                   </p>
-                  <p class="text-[11px] capitalize text-muted-foreground">
+                  <p class="text-xs capitalize text-muted-foreground">
                     {{ suggestion.type }}
                   </p>
                 </div>
@@ -785,7 +785,7 @@ const submitSearch = async () => {
                 <CalendarDays class="h-4.5 w-4.5" />
               </div>
               <div class="min-w-0 flex-1">
-                <span class="block text-[10px] font-extrabold uppercase tracking-wider text-muted-foreground">
+                <span class="block text-[11px] font-extrabold uppercase tracking-wider text-muted-foreground">
                   Check-in — Check-out
                 </span>
                 <div class="truncate text-sm font-bold text-foreground">
@@ -843,7 +843,7 @@ const submitSearch = async () => {
                 <p class="mb-2 text-center text-xs font-bold text-foreground">
                   {{ formatMonthHeader(month1) }}
                 </p>
-                <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold uppercase text-muted-foreground mb-1">
+                <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold uppercase text-muted-foreground mb-1">
                   <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
                 </div>
                 <div class="grid grid-cols-7 gap-0.5">
@@ -874,7 +874,7 @@ const submitSearch = async () => {
                           ? 'text-foreground hover:bg-muted'
                           : '',
                         isPastDate(dayStr)
-                          ? 'text-muted-foreground/40 cursor-not-allowed line-through text-[11px]'
+                          ? 'text-muted-foreground/40 cursor-not-allowed line-through text-xs'
                           : '',
                       ]"
                       @click="handleDateClick(dayStr)"
@@ -891,7 +891,7 @@ const submitSearch = async () => {
                 <p class="mb-2 text-center text-xs font-bold text-foreground">
                   {{ formatMonthHeader(month2) }}
                 </p>
-                <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold uppercase text-muted-foreground mb-1">
+                <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold uppercase text-muted-foreground mb-1">
                   <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
                 </div>
                 <div class="grid grid-cols-7 gap-0.5">
@@ -922,7 +922,7 @@ const submitSearch = async () => {
                           ? 'text-foreground hover:bg-muted'
                           : '',
                         isPastDate(dayStr)
-                          ? 'text-muted-foreground/40 cursor-not-allowed line-through text-[11px]'
+                          ? 'text-muted-foreground/40 cursor-not-allowed line-through text-xs'
                           : '',
                       ]"
                       @click="handleDateClick(dayStr)"
@@ -941,21 +941,21 @@ const submitSearch = async () => {
               <div class="flex flex-wrap items-center gap-1.5">
                 <button
                   type="button"
-                  class="rounded-sm border border-border bg-background px-2 py-1 text-[11px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
+                  class="rounded-sm border border-border bg-background px-2 py-1 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
                   @click="applyPreset(1, 0)"
                 >
                   Tonight
                 </button>
                 <button
                   type="button"
-                  class="rounded-sm border border-border bg-background px-2 py-1 text-[11px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
+                  class="rounded-sm border border-border bg-background px-2 py-1 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
                   @click="applyPreset(2, 1)"
                 >
                   2 nights
                 </button>
                 <button
                   type="button"
-                  class="rounded-sm border border-border bg-background px-2 py-1 text-[11px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
+                  class="rounded-sm border border-border bg-background px-2 py-1 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
                   @click="applyPreset(7, 1)"
                 >
                   1 week
@@ -993,7 +993,7 @@ const submitSearch = async () => {
                 <Users class="h-4.5 w-4.5" />
               </div>
               <div class="min-w-0 flex-1">
-                <span class="block text-[10px] font-extrabold uppercase tracking-wider text-muted-foreground">
+                <span class="block text-[11px] font-extrabold uppercase tracking-wider text-muted-foreground">
                   Guests &amp; Rooms
                 </span>
                 <div class="truncate text-sm font-bold text-foreground">
@@ -1039,7 +1039,7 @@ const submitSearch = async () => {
                   />
                   <span class="min-w-0">
                     <span class="block text-xs font-bold text-foreground">Guest is a UAE resident</span>
-                    <span class="mt-0.5 block text-[11px] leading-relaxed text-muted-foreground">
+                    <span class="mt-0.5 block text-xs leading-relaxed text-muted-foreground">
                       Select this only if the staying guest is a UAE resident. We will request the applicable UAE resident rates from the hotel.
                     </span>
                   </span>
@@ -1061,7 +1061,7 @@ const submitSearch = async () => {
                   <button
                     v-if="internalRooms.length > 1"
                     type="button"
-                    class="text-[11px] font-semibold text-destructive hover:underline"
+                    class="text-xs font-semibold text-destructive hover:underline"
                     @click="removeRoom(index)"
                   >
                     Remove
@@ -1072,7 +1072,7 @@ const submitSearch = async () => {
                 <div class="flex items-center justify-between py-1.5">
                   <div>
                     <p class="text-xs font-semibold text-foreground">Adults</p>
-                    <p class="text-[10px] text-muted-foreground">Age 18+</p>
+                    <p class="text-[11px] text-muted-foreground">Age 18+</p>
                   </div>
                   <div class="flex items-center gap-2">
                     <button
@@ -1101,7 +1101,7 @@ const submitSearch = async () => {
                 <div class="flex items-center justify-between py-1.5 border-t border-border/50">
                   <div>
                     <p class="text-xs font-semibold text-foreground">Children</p>
-                    <p class="text-[10px] text-muted-foreground">Ages 1 – 17</p>
+                    <p class="text-[11px] text-muted-foreground">Ages 1 – 17</p>
                   </div>
                   <div class="flex items-center gap-2">
                     <button
@@ -1128,14 +1128,14 @@ const submitSearch = async () => {
 
                 <!-- Children Age Selects -->
                 <div v-if="room.children_ages && room.children_ages.length" class="mt-2 pt-2 border-t border-border/50">
-                  <p class="mb-1 text-[10px] font-bold uppercase text-muted-foreground">
+                  <p class="mb-1 text-[11px] font-bold uppercase text-muted-foreground">
                     Children's Age at Check-out
                   </p>
                   <div class="grid grid-cols-2 gap-2">
                     <div
                       v-for="(age, childIdx) in room.children_ages"
                       :key="childIdx"
-                      class="text-[11px] text-muted-foreground"
+                      class="text-xs text-muted-foreground"
                     >
                       <span>Child {{ childIdx + 1 }}</span>
                       <select
@@ -1210,7 +1210,7 @@ const submitSearch = async () => {
         <span class="font-bold text-primary truncate max-w-[130px]">
           {{ s.destination?.label || 'Hotel stay' }}
         </span>
-        <span class="text-muted-foreground text-[11px]">
+        <span class="text-muted-foreground text-xs">
           {{ formatDisplayDate(s.check_in) }}–{{ formatDisplayDate(s.check_out) }}
         </span>
       </button>

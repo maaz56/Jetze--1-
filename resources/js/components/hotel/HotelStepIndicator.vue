@@ -41,7 +41,7 @@ const steps = [
               </span>
               <span
                 v-else
-                class="flex h-5 w-5 shrink-0 items-center justify-center rounded text-[11px] font-black"
+                class="flex h-5 w-5 shrink-0 items-center justify-center rounded text-xs font-black"
                 :class="currentStep === step.id
                   ? 'bg-primary text-white shadow-xs'
                   : 'bg-slate-200 text-slate-600'"

@@ -91,7 +91,7 @@ onMounted(load);
             </td>
             <td class="px-6 py-4">
               <div v-if="scopeChips(margin).length" class="flex flex-wrap gap-1">
-                <span v-for="chip in scopeChips(margin)" :key="chip" class="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-medium text-emerald-700">{{ chip }}</span>
+                <span v-for="chip in scopeChips(margin)" :key="chip" class="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700">{{ chip }}</span>
               </div>
               <span v-else class="text-xs italic text-gray-400">ALL HOTELS (default)</span>
             </td>

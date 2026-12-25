@@ -6,7 +6,7 @@
     @include('partials.google-tag-manager')
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Jetze</title>
+    @include('partials.seo')
 
     <link rel="icon" type="image/png" href="/favicon.png?v=5" sizes="354x354">
     <link rel="shortcut icon" type="image/png" href="/favicon.png?v=5">

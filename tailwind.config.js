@@ -21,31 +21,18 @@ export default {
     			'2xl': '1400px'
     		}
     	},
-		fontFamily: {
-            roboto: ['Roboto', 'sans-serif'],
-			manrope: ['Manrope', 'sans-serif'], // Modern, highly legible UI font for travel search and booking screens
-			raleway: ['Raleway', 'sans-serif'],  // For a clean, modern sans-serif font
-            nunito: ['Nunito', 'sans-serif'],  // For a rounded, friendly sans-serif font
-            arabic: ['Noto Naskh Arabic', 'serif'],
-			montserrat: ['Montserrat', 'sans-serif'],  // For Arabic script support
-        },
+		// One UI typeface. The older font-* names stay as aliases so existing markup picks it up.
+		fontFamily: Object.fromEntries(
+			['sans', 'roboto', 'manrope', 'raleway', 'nunito', 'montserrat']
+				.map((name) => [name, ['var(--font-ui, "Plus Jakarta Sans")', 'system-ui', 'sans-serif']])
+				.concat([['arabic', ['"Noto Naskh Arabic"', 'serif']]])
+		),
     	extend: {
 			
-			 fontSize: {
-                xs: "0.625rem", // 10px
-                sm: "0.75rem",  // 12px
-                base: "0.875rem", // 14px
-                lg: "1rem",     // 16px
-                xl: "1.125rem", // 18px
-                "2xl": "1.25rem", // 20px
-                "3xl": "1.5rem",  // 24px
-                "4xl": "1.875rem", // 30px
-                "5xl": "2.25rem",  // 36px
-                "6xl": "3rem",     // 48px
-                "7xl": "4rem",     // 64px
-                "8xl": "5rem",     // 80px
-                "9xl": "6rem",     // 96px
-            },
+			 fontSize: Object.fromEntries(
+                ['xs', 'sm', 'base', 'lg', 'xl', '2xl', '3xl', '4xl', '5xl', '6xl', '7xl', '8xl', '9xl']
+                    .map((size) => [size, `var(--text-${size})`])
+            ),
 			
 			spacing: {
                 xs: "0.125rem", // 2px

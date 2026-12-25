@@ -1176,11 +1176,11 @@ onMounted(async () => {
                                                 :key="sIndex"
                                                 class="min-w-[260px]"
                                             >
-                                                <div class="mb-3 text-[11px] font-semibold text-slate-900 print:text-gray-800">
+                                                <div class="mb-3 text-xs font-semibold text-slate-900 print:text-gray-800">
                                                     {{ flightSegment.from?.iata }} → {{ flightSegment.to?.iata }} (Baggage Allowance)
                                                 </div>
                                                 <div class="print:w-full">
-                                                    <table class="w-auto min-w-[260px] border-0 text-[10px] print:rounded-none">
+                                                    <table class="w-auto min-w-[260px] border-0 text-[11px] print:rounded-none">
                                                         <thead>
                                                             <tr class="border-b border-gray-300 print:border-gray-400 print:bg-white">
                                                                 <th class="px-3 py-2 text-left font-bold text-slate-950 print:bg-white print:text-gray-900">
@@ -1236,7 +1236,7 @@ onMounted(async () => {
                         </h2>
 
                         <div class="overflow-x-auto">
-                            <table class="w-full border-0 text-[11px] print:rounded-none">
+                            <table class="w-full border-0 text-xs print:rounded-none">
                                 <thead>
                                     <tr class="border-b border-gray-300 print:border-gray-400 print:bg-transparent">
                                         <th class="px-4 py-2.5 text-left font-bold text-slate-950 print:bg-transparent print:text-gray-900">
@@ -1293,7 +1293,7 @@ onMounted(async () => {
                         </h2>
 
                         <div class="overflow-x-auto">
-                            <table class="w-full border-0 text-[10px] print:rounded-none">
+                            <table class="w-full border-0 text-[11px] print:rounded-none">
                                 <thead>
                                     <tr class="border-b border-gray-300 print:border-gray-400 print:bg-transparent">
                                         <th class="px-2 py-2 text-left font-bold text-slate-950 print:bg-transparent print:text-gray-900">
@@ -1338,10 +1338,10 @@ onMounted(async () => {
                                 </tbody>
                                 <tfoot class="bg-gray-50 print:bg-transparent">
                                     <tr>
-                                        <td colspan="3" class="px-2 py-4 text-right text-[11px] font-bold text-slate-950">
+                                        <td colspan="3" class="px-2 py-4 text-right text-xs font-bold text-slate-950">
                                             Add-ons
                                         </td>
-                                        <td class="px-2 py-4 text-[11px] font-bold text-primary">
+                                        <td class="px-2 py-4 text-xs font-bold text-primary">
                                             {{ formatBookingAddOnsAmount(booking?.add_ones_amount) }}
                                         </td>
                                     </tr>
@@ -1349,30 +1349,30 @@ onMounted(async () => {
                                         v-for="adjustment in lockedCommercialAdjustments"
                                         :key="`${adjustment.sequence}-${adjustment.type}-${adjustment.rule_id}-${adjustment.fare_reference}`"
                                     >
-                                        <td colspan="3" class="px-2 pb-2 text-right text-[11px] font-bold text-slate-950">
+                                        <td colspan="3" class="px-2 pb-2 text-right text-xs font-bold text-slate-950">
                                             {{ adjustment.type === "segment_margin" ? "Segment Margin" : "Promotion" }}
                                             <span v-if="adjustment.title" class="font-normal text-slate-500">— {{ adjustment.title }}</span>
-                                            <span class="block text-[9px] font-normal text-slate-500">
+                                            <span class="block text-[11px] font-normal text-slate-500">
                                                 {{ describeLockedCommercialAdjustment(adjustment) }}
                                             </span>
                                         </td>
-                                        <td class="px-2 pb-2 text-[11px] font-bold text-primary">
+                                        <td class="px-2 pb-2 text-xs font-bold text-primary">
                                             {{ formatLockedCommercialAdjustment(adjustment) }}
                                         </td>
                                     </tr>
                                     <tr>
-                                        <td colspan="3" class="px-2 pb-2 text-right text-[11px] font-bold text-slate-950">
+                                        <td colspan="3" class="px-2 pb-2 text-right text-xs font-bold text-slate-950">
                                             Locked Total Amount ({{ lockedAdminBookingMoney?.currency || 'AED' }})
                                         </td>
-                                        <td class="px-2 pb-2 text-[11px] font-bold text-primary">
+                                        <td class="px-2 pb-2 text-xs font-bold text-primary">
                                             {{ formatLockedBookingAmount() }}
                                         </td>
                                     </tr>
                                     <tr>
-                                        <td colspan="3" class="px-2 pb-6 text-right text-[11px] font-bold text-slate-950">
+                                        <td colspan="3" class="px-2 pb-6 text-right text-xs font-bold text-slate-950">
                                             Customer Selected Total
                                         </td>
-                                        <td class="px-2 pb-6 text-[11px] font-bold text-primary">
+                                        <td class="px-2 pb-6 text-xs font-bold text-primary">
                                             {{ formatCustomerSelectedBookingAmount() }}
                                         </td>
                                     </tr>

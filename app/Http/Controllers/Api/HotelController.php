@@ -474,6 +474,28 @@ class HotelController extends Controller
             ], 422);
         }
 
+        // Synced hotels are answered from our own database; TBO is only asked
+        // about a hotel whose details have not been stored yet.
+        $stored = TboHotel::where('hotel_code', $hotelCodes->first())
+            ->where(fn ($query) => $query->whereNotNull('details_synced_at')->orWhereNotNull('images'))
+            ->first();
+
+        if ($stored) {
+            return response()->json([
+                'message' => 'Hotel image URLs fetched successfully.',
+                'data' => [
+                    'images_by_hotel' => [
+                        (string) $stored->hotel_code => collect($stored->images ?? [])
+                            ->filter(fn ($image) => is_string($image) && $image !== '')
+                            ->unique()
+                            ->take(self::SEARCH_CARD_IMAGE_LIMIT)
+                            ->values()
+                            ->all(),
+                    ],
+                ],
+            ]);
+        }
+
         Log::info('TBO Hotel Search Image Enrichment Request', [
             'search_session_id' => $session->uuid,
             'hotel_codes' => $hotelCodes->all(),

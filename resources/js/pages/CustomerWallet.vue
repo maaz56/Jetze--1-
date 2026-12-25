@@ -465,12 +465,12 @@ watch(user, (newUser) => {
                     </div>
                     <div class="mt-3 space-y-1.5 border-t border-slate-200/80 pt-2.5">
                         <div>
-                            <p class="text-[11px] font-medium uppercase tracking-wide text-slate-400">Account title</p>
+                            <p class="text-xs font-medium uppercase tracking-wide text-slate-400">Account title</p>
                             <p class="mt-0.5 truncate text-sm font-medium text-slate-700">{{ bank.account_title }}</p>
                         </div>
                         <div class="flex items-end justify-between gap-3">
                             <div class="min-w-0">
-                                <p class="text-[11px] font-medium uppercase tracking-wide text-slate-400">Account number</p>
+                                <p class="text-xs font-medium uppercase tracking-wide text-slate-400">Account number</p>
                                 <p class="mt-0.5 truncate font-mono text-sm font-semibold text-slate-900">{{ bank.account_number }}</p>
                             </div>
                             <span class="rounded-md bg-primary/10 px-2 py-1 text-xs font-bold text-primary">{{ bank.currency }}</span>

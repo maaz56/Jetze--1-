@@ -142,7 +142,7 @@ onMounted(() => {
         <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <div class="rounded border border-slate-200 bg-white p-3.5 shadow-xs">
                 <div class="flex items-center justify-between text-slate-500">
-                    <span class="text-[11px] font-bold uppercase tracking-wider">Total Airlines</span>
+                    <span class="text-xs font-bold uppercase tracking-wider">Total Airlines</span>
                     <Plane class="h-4 w-4 text-slate-400" />
                 </div>
                 <div class="mt-1 text-xl font-bold text-slate-900">
@@ -152,7 +152,7 @@ onMounted(() => {
 
             <div class="rounded border border-slate-200 bg-white p-3.5 shadow-xs">
                 <div class="flex items-center justify-between text-slate-500">
-                    <span class="text-[11px] font-bold uppercase tracking-wider">Active</span>
+                    <span class="text-xs font-bold uppercase tracking-wider">Active</span>
                     <CheckCircle2 class="h-4 w-4 text-emerald-500" />
                 </div>
                 <div class="mt-1 text-xl font-bold text-emerald-700">
@@ -162,7 +162,7 @@ onMounted(() => {
 
             <div class="rounded border border-slate-200 bg-white p-3.5 shadow-xs">
                 <div class="flex items-center justify-between text-slate-500">
-                    <span class="text-[11px] font-bold uppercase tracking-wider">Domestic</span>
+                    <span class="text-xs font-bold uppercase tracking-wider">Domestic</span>
                     <Plane class="h-4 w-4 text-sky-500" />
                 </div>
                 <div class="mt-1 text-xl font-bold text-sky-700">
@@ -172,7 +172,7 @@ onMounted(() => {
 
             <div class="rounded border border-slate-200 bg-white p-3.5 shadow-xs">
                 <div class="flex items-center justify-between text-slate-500">
-                    <span class="text-[11px] font-bold uppercase tracking-wider">International</span>
+                    <span class="text-xs font-bold uppercase tracking-wider">International</span>
                     <Globe2 class="h-4 w-4 text-indigo-500" />
                 </div>
                 <div class="mt-1 text-xl font-bold text-indigo-700">
@@ -242,7 +242,7 @@ onMounted(() => {
                                             class="w-full h-full object-contain"
                                         />
                                     </div>
-                                    <div v-else class="w-12 h-10 rounded border border-slate-200 bg-slate-50 flex items-center justify-center text-[10px] text-slate-400">
+                                    <div v-else class="w-12 h-10 rounded border border-slate-200 bg-slate-50 flex items-center justify-center text-[11px] text-slate-400">
                                         No logo
                                     </div>
                                 </TableCell>
@@ -257,7 +257,7 @@ onMounted(() => {
                                         :class="airline.type === 'domestic'
                                             ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                                             : 'bg-sky-50 text-sky-700 border-sky-200'"
-                                        class="rounded text-[11px] font-semibold px-2 py-0.5"
+                                        class="rounded text-xs font-semibold px-2 py-0.5"
                                     >
                                         {{ airline.type === 'international' ? 'International' : 'Domestic' }}
                                     </Badge>
@@ -268,7 +268,7 @@ onMounted(() => {
                                         :class="airline.is_active
                                             ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                                             : 'bg-slate-100 text-slate-600 border-slate-200'"
-                                        class="rounded text-[11px] font-semibold px-2 py-0.5"
+                                        class="rounded text-xs font-semibold px-2 py-0.5"
                                     >
                                         {{ airline.is_active ? 'Active' : 'Inactive' }}
                                     </Badge>

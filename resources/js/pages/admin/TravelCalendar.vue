@@ -214,7 +214,7 @@ onMounted(() => {
                         <p class="text-sm font-bold text-slate-900">
                             {{ moment(`${month}-01`).format("MMMM YYYY") }}
                         </p>
-                        <p class="text-[11px] font-medium text-slate-500">
+                        <p class="text-xs font-medium text-slate-500">
                             {{ monthTotal }} total travellers
                         </p>
                     </div>
@@ -231,7 +231,7 @@ onMounted(() => {
 
                 <!-- Weekday Headers -->
                 <div class="grid grid-cols-7 gap-1 mb-2 text-center">
-                    <span v-for="day in weekdays" :key="day" class="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    <span v-for="day in weekdays" :key="day" class="text-xs font-bold uppercase tracking-wider text-slate-400">
                         {{ day }}
                     </span>
                 </div>
@@ -255,7 +255,7 @@ onMounted(() => {
                             <span>{{ cell.day }}</span>
                             <span
                                 v-if="cell.count"
-                                class="mt-0.5 rounded-sm px-1 text-[9px] font-bold tabular-nums"
+                                class="mt-0.5 rounded-sm px-1 text-[11px] font-bold tabular-nums"
                                 :class="cell.key === selectedDate ? 'bg-white text-primary' : 'bg-primary text-white'"
                             >
                                 {{ cell.count }}
@@ -311,7 +311,7 @@ onMounted(() => {
                                     <!-- Passenger -->
                                     <td class="whitespace-nowrap px-4 py-3">
                                         <p class="font-bold text-slate-900">{{ row.name || "—" }}</p>
-                                        <p class="text-[11px] text-slate-500 uppercase">{{ row.type || "Adult" }}</p>
+                                        <p class="text-xs text-slate-500 uppercase">{{ row.type || "Adult" }}</p>
                                     </td>
 
                                     <!-- Route / Sector -->
@@ -345,7 +345,7 @@ onMounted(() => {
                                     </td>
 
                                     <!-- Ticket No -->
-                                    <td class="whitespace-nowrap px-4 py-3 text-slate-600 font-mono text-[11px]">
+                                    <td class="whitespace-nowrap px-4 py-3 text-slate-600 font-mono text-xs">
                                         {{ row.ticket_no || "—" }}
                                     </td>
 

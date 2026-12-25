@@ -278,7 +278,7 @@ onMounted(loadRequests);
                             <!-- Customer -->
                             <td class="whitespace-nowrap px-4 py-3">
                                 <p class="font-bold text-slate-900">{{ request.customer?.name || '—' }}</p>
-                                <p class="text-[11px] text-slate-500">{{ request.customer?.email || '—' }}</p>
+                                <p class="text-xs text-slate-500">{{ request.customer?.email || '—' }}</p>
                             </td>
 
                             <!-- Status -->

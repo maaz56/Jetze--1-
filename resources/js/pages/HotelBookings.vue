@@ -72,7 +72,7 @@ onMounted(loadBookings);
         >
           <div>
             <span
-              class="inline-block rounded px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider"
+              class="inline-block rounded px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider"
               :class="
                 booking.status === 'confirmed'
                   ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
@@ -88,7 +88,7 @@ onMounted(loadBookings);
               <span class="font-medium text-slate-900">{{ booking.check_in }}</span> to <span class="font-medium text-slate-900">{{ booking.check_out }}</span> ·
               <span class="font-bold text-primary">{{ formatMoney(booking.price_snapshot?.selling_money || { amount: booking.total_fare, currency: booking.currency }) }}</span>
             </p>
-            <p class="mt-1 font-mono text-[11px] text-slate-500">Ref: {{ booking.booking_reference_id }}</p>
+            <p class="mt-1 font-mono text-xs text-slate-500">Ref: {{ booking.booking_reference_id }}</p>
           </div>
           <Button
             class="h-10 rounded bg-primary px-5 text-xs font-bold text-white shadow-xs hover:bg-primary/95 shrink-0"

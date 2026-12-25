@@ -439,7 +439,7 @@ onMounted(loadDashboard);
           <p class="mt-2 text-2xl font-bold tracking-tight text-slate-900">
             {{ bookings?.total_count || 0 }}
           </p>
-          <span class="mt-1 block text-[11px] font-medium text-slate-500">Total system records</span>
+          <span class="mt-1 block text-xs font-medium text-slate-500">Total system records</span>
         </div>
 
         <!-- Ticketed -->
@@ -457,7 +457,7 @@ onMounted(loadDashboard);
           <p class="mt-2 text-2xl font-bold tracking-tight text-emerald-950">
             {{ bookings?.total_ticketed || 0 }}
           </p>
-          <span class="mt-1 block text-[11px] font-medium text-emerald-700">
+          <span class="mt-1 block text-xs font-medium text-emerald-700">
             {{ bookings?.total_count ? Math.round(((bookings?.total_ticketed || 0) / bookings.total_count) * 100) : 0 }}% of total bookings
           </span>
         </div>
@@ -477,7 +477,7 @@ onMounted(loadDashboard);
           <p class="mt-2 text-2xl font-bold tracking-tight text-amber-950">
             {{ bookings?.total_booked || 0 }}
           </p>
-          <span class="mt-1 block text-[11px] font-medium text-amber-700">Awaiting ticketing</span>
+          <span class="mt-1 block text-xs font-medium text-amber-700">Awaiting ticketing</span>
         </div>
 
         <!-- Canceled -->
@@ -495,7 +495,7 @@ onMounted(loadDashboard);
           <p class="mt-2 text-2xl font-bold tracking-tight text-rose-950">
             {{ bookings?.total_canceled || 0 }}
           </p>
-          <span class="mt-1 block text-[11px] font-medium text-rose-700">Void / canceled flights</span>
+          <span class="mt-1 block text-xs font-medium text-rose-700">Void / canceled flights</span>
         </div>
       </div>
 
@@ -716,7 +716,7 @@ onMounted(loadDashboard);
           <p class="mt-2 text-xl font-bold tracking-tight text-slate-900">
             {{ formatMoney(agentDepositTotals?.totalDeposits) }}
           </p>
-          <span class="mt-1 block text-[11px] font-medium text-slate-500">All submitted top-ups</span>
+          <span class="mt-1 block text-xs font-medium text-slate-500">All submitted top-ups</span>
         </div>
 
         <!-- Approved -->
@@ -730,7 +730,7 @@ onMounted(loadDashboard);
           <p class="mt-2 text-xl font-bold tracking-tight text-emerald-950">
             {{ formatMoney(agentDepositTotals?.totalApprovedDeposits) }}
           </p>
-          <span class="mt-1 block text-[11px] font-medium text-emerald-700">Cleared & credited</span>
+          <span class="mt-1 block text-xs font-medium text-emerald-700">Cleared & credited</span>
         </div>
 
         <!-- Pending -->
@@ -744,7 +744,7 @@ onMounted(loadDashboard);
           <p class="mt-2 text-xl font-bold tracking-tight text-amber-950">
             {{ formatMoney(agentDepositTotals?.totalPendingDeposits) }}
           </p>
-          <span class="mt-1 block text-[11px] font-medium text-amber-700">Requires verification</span>
+          <span class="mt-1 block text-xs font-medium text-amber-700">Requires verification</span>
         </div>
 
         <!-- Rejected -->
@@ -758,7 +758,7 @@ onMounted(loadDashboard);
           <p class="mt-2 text-xl font-bold tracking-tight text-rose-950">
             {{ formatMoney(agentDepositTotals?.totalRejectedDeposits) }}
           </p>
-          <span class="mt-1 block text-[11px] font-medium text-rose-700">Declined transactions</span>
+          <span class="mt-1 block text-xs font-medium text-rose-700">Declined transactions</span>
         </div>
       </div>
 
@@ -849,7 +849,7 @@ onMounted(loadDashboard);
                     <p class="text-xs font-bold text-slate-900">
                       {{ deposit?.agent?.agent_data?.company_name || deposit?.agent?.name || '—' }}
                     </p>
-                    <p class="text-[11px] text-slate-500">
+                    <p class="text-xs text-slate-500">
                       {{ deposit?.agent?.email || deposit?.agent?.agent_data?.phone || '' }}
                     </p>
                   </td>
@@ -859,7 +859,7 @@ onMounted(loadDashboard);
                     <div class="text-xs font-bold text-slate-900">
                       {{ formatMoney(deposit?.base_money, deposit?.aed_amount, 'AED') }}
                     </div>
-                    <div class="text-[11px] text-slate-500">
+                    <div class="text-xs text-slate-500">
                       Deposited: {{ formatMoney(deposit?.source_money, deposit?.amount, deposit?.currency) }}
                     </div>
                   </td>
@@ -939,7 +939,7 @@ onMounted(loadDashboard);
             <Ticket class="h-4 w-4" />
           </div>
           <span class="text-xs font-bold text-slate-800">Bookings</span>
-          <span class="text-[11px] text-slate-500">Manage all tickets</span>
+          <span class="text-xs text-slate-500">Manage all tickets</span>
         </router-link>
 
         <!-- Module 2: Request Inbox -->
@@ -951,7 +951,7 @@ onMounted(loadDashboard);
             <Layers class="h-4 w-4" />
           </div>
           <span class="text-xs font-bold text-slate-800">Request Inbox</span>
-          <span class="text-[11px] text-slate-500">Modifications & voids</span>
+          <span class="text-xs text-slate-500">Modifications & voids</span>
         </router-link>
 
         <!-- Module 3: Group Tickets -->
@@ -963,7 +963,7 @@ onMounted(loadDashboard);
             <Plane class="h-4 w-4" />
           </div>
           <span class="text-xs font-bold text-slate-800">Group Fares</span>
-          <span class="text-[11px] text-slate-500">Inventory & blocks</span>
+          <span class="text-xs text-slate-500">Inventory & blocks</span>
         </router-link>
 
         <!-- Module 4: Users & Agents -->
@@ -975,7 +975,7 @@ onMounted(loadDashboard);
             <Users class="h-4 w-4" />
           </div>
           <span class="text-xs font-bold text-slate-800">Agents & Users</span>
-          <span class="text-[11px] text-slate-500">Wallets & approvals</span>
+          <span class="text-xs text-slate-500">Wallets & approvals</span>
         </router-link>
 
         <!-- Module 5: Ledger & Financials -->
@@ -987,7 +987,7 @@ onMounted(loadDashboard);
             <FileText class="h-4 w-4" />
           </div>
           <span class="text-xs font-bold text-slate-800">Admin Ledger</span>
-          <span class="text-[11px] text-slate-500">Accounts & statements</span>
+          <span class="text-xs text-slate-500">Accounts & statements</span>
         </router-link>
 
         <!-- Module 6: Insights & Analytics -->
@@ -999,7 +999,7 @@ onMounted(loadDashboard);
             <TrendingUp class="h-4 w-4" />
           </div>
           <span class="text-xs font-bold text-slate-800">Insights</span>
-          <span class="text-[11px] text-slate-500">Trends & performance</span>
+          <span class="text-xs text-slate-500">Trends & performance</span>
         </router-link>
       </div>
     </div>

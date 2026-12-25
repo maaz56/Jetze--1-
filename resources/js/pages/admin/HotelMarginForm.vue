@@ -191,7 +191,7 @@ const save = async () => {
             <Input v-model="searchText" placeholder="Search by name..." class="h-10" @input="onSearch" />
             <ul v-if="suggestions.length" class="absolute z-10 mt-1 max-h-64 w-full overflow-auto rounded-md border bg-white shadow-lg">
               <li v-for="item in suggestions" :key="`${item.type}-${item.value}`" class="cursor-pointer px-3 py-2 text-sm hover:bg-gray-50" @click="addScope(item)">
-                <span class="mr-2 rounded bg-gray-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-gray-600">{{ item.type }}</span>{{ item.label }}
+                <span class="mr-2 rounded bg-gray-100 px-1.5 py-0.5 text-[11px] font-semibold uppercase text-gray-600">{{ item.type }}</span>{{ item.label }}
               </li>
             </ul>
           </div>
@@ -199,7 +199,7 @@ const save = async () => {
           <div v-for="scope in scopeFields" :key="scope.field">
             <p class="text-xs font-bold uppercase text-gray-500">{{ scope.title }}</p>
             <div v-if="form[scope.field].length" class="mt-1 flex flex-wrap gap-1">
-              <span v-for="code in form[scope.field]" :key="code" class="flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-1 text-[11px] text-emerald-700">
+              <span v-for="code in form[scope.field]" :key="code" class="flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-1 text-xs text-emerald-700">
                 {{ labels[`${scope.field}:${code}`] || code }}
                 <X class="h-3 w-3 cursor-pointer hover:text-red-500" @click="removeScope(scope.field, code)" />
               </span>

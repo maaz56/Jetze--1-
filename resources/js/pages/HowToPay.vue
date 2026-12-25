@@ -934,7 +934,7 @@ const toggleAccordion = (accordionId) => {
 .payment-page {
     min-height: 100vh;
     background: #ffffff;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    font-family: inherit;
 }
 
 /* Hero Section */

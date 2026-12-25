@@ -39,7 +39,7 @@
         <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <div class="rounded border border-slate-200 bg-white p-3.5 shadow-xs">
                 <div class="flex items-center justify-between text-slate-500">
-                    <span class="text-[11px] font-bold uppercase tracking-wider">Flight Type</span>
+                    <span class="text-xs font-bold uppercase tracking-wider">Flight Type</span>
                     <PlaneTakeoff class="h-4 w-4 text-primary" />
                 </div>
                 <div class="mt-1 text-sm font-bold text-slate-900 capitalize">
@@ -49,7 +49,7 @@
 
             <div class="rounded border border-slate-200 bg-white p-3.5 shadow-xs">
                 <div class="flex items-center justify-between text-slate-500">
-                    <span class="text-[11px] font-bold uppercase tracking-wider">Total Travelers</span>
+                    <span class="text-xs font-bold uppercase tracking-wider">Total Travelers</span>
                     <Users class="h-4 w-4 text-sky-500" />
                 </div>
                 <div class="mt-1 text-sm font-bold text-sky-700">
@@ -59,7 +59,7 @@
 
             <div class="rounded border border-slate-200 bg-white p-3.5 shadow-xs">
                 <div class="flex items-center justify-between text-slate-500">
-                    <span class="text-[11px] font-bold uppercase tracking-wider">Assigned Agent</span>
+                    <span class="text-xs font-bold uppercase tracking-wider">Assigned Agent</span>
                     <UserCheck class="h-4 w-4 text-emerald-500" />
                 </div>
                 <div class="mt-1 text-xs font-bold text-emerald-700 truncate" :title="selectedAgent?.email || 'Direct Booking'">
@@ -69,7 +69,7 @@
 
             <div class="rounded border border-slate-200 bg-white p-3.5 shadow-xs">
                 <div class="flex items-center justify-between text-slate-500">
-                    <span class="text-[11px] font-bold uppercase tracking-wider">Total Amount</span>
+                    <span class="text-xs font-bold uppercase tracking-wider">Total Amount</span>
                     <CreditCard class="h-4 w-4 text-amber-500" />
                 </div>
                 <div class="mt-1 text-sm font-bold text-slate-900">
@@ -86,11 +86,11 @@
                         <UserCheck class="w-4 h-4 text-primary" />
                         <span>Agent / Partner Assignment</span>
                     </h2>
-                    <p class="text-[11px] text-slate-500 mt-0.5">
+                    <p class="text-xs text-slate-500 mt-0.5">
                         Link this booking to a registered travel agency account or manage as a direct office booking
                     </p>
                 </div>
-                <span v-if="selectedAgent" class="text-[10px] font-mono font-semibold uppercase px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
+                <span v-if="selectedAgent" class="text-[11px] font-mono font-semibold uppercase px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
                     {{ selectedAgent.role || 'Agent' }}
                 </span>
             </div>
@@ -118,7 +118,7 @@
                                         class="cursor-pointer text-xs py-2 px-3 hover:bg-slate-100 flex items-center justify-between"
                                     >
                                         <span class="truncate font-medium text-slate-800">{{ user.email }}</span>
-                                        <span class="text-[10px] font-mono px-1.5 py-0.2 rounded bg-slate-100 text-slate-600 ml-2 flex-shrink-0">
+                                        <span class="text-[11px] font-mono px-1.5 py-0.2 rounded bg-slate-100 text-slate-600 ml-2 flex-shrink-0">
                                             {{ user.role }}
                                         </span>
                                     </CommandItem>
@@ -138,12 +138,12 @@
                         <PlaneTakeoff class="w-4 h-4 text-primary" />
                         <span>Travel Route & Schedule</span>
                     </h2>
-                    <p class="text-[11px] text-slate-500 mt-0.5">
+                    <p class="text-xs text-slate-500 mt-0.5">
                         Configure origin, destination, departure dates, flight segments, and cabin tier
                     </p>
                 </div>
                 <div class="flex items-center gap-2">
-                    <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200 uppercase font-semibold">
+                    <span class="text-xs font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200 uppercase font-semibold">
                         {{ localValue.flightType.replace('-', ' ') }}
                     </span>
                 </div>
@@ -221,7 +221,7 @@
                                 <div class="flex items-center justify-between">
                                     <div>
                                         <Label for="adult-field" class="text-xs font-semibold text-slate-800">Adult</Label>
-                                        <p class="text-[10px] text-slate-400">12+ years</p>
+                                        <p class="text-[11px] text-slate-400">12+ years</p>
                                     </div>
                                     <NumberField id="adult-field" v-model="localValue.adult" :min="1" :max="maxAdults" @update:modelValue="handleAdultChange" class="w-28">
                                         <NumberFieldContent class="rounded border border-slate-200">
@@ -235,7 +235,7 @@
                                 <div class="flex items-center justify-between">
                                     <div>
                                         <Label for="child-field" class="text-xs font-semibold text-slate-800">Child</Label>
-                                        <p class="text-[10px] text-slate-400">2 - 11 years</p>
+                                        <p class="text-[11px] text-slate-400">2 - 11 years</p>
                                     </div>
                                     <NumberField id="child-field" v-model="localValue.child" :min="0" :max="maxChildren" @update:modelValue="handleChildChange" class="w-28">
                                         <NumberFieldContent class="rounded border border-slate-200">
@@ -249,7 +249,7 @@
                                 <div class="flex items-center justify-between">
                                     <div>
                                         <Label for="infant-field" class="text-xs font-semibold text-slate-800">Infant</Label>
-                                        <p class="text-[10px] text-slate-400">Under 2 years</p>
+                                        <p class="text-[11px] text-slate-400">Under 2 years</p>
                                     </div>
                                     <NumberField id="infant-field" v-model="localValue.infant" :min="0" :max="maxInfants" @update:modelValue="handleInfantChange" class="w-28">
                                         <NumberFieldContent class="rounded border border-slate-200">
@@ -279,7 +279,7 @@
                         icon="PlaneTakeoff"
                         :has-error="!!errors.origin"
                     />
-                    <div v-if="errors.origin" class="text-rose-600 text-[11px] font-medium">{{ errors.origin }}</div>
+                    <div v-if="errors.origin" class="text-rose-600 text-xs font-medium">{{ errors.origin }}</div>
                 </div>
 
                 <div class="space-y-1.5">
@@ -288,7 +288,7 @@
                         <button
                             type="button"
                             @click="swapAirports"
-                            class="text-[11px] text-primary hover:text-primary/80 flex items-center gap-1 font-semibold transition"
+                            class="text-xs text-primary hover:text-primary/80 flex items-center gap-1 font-semibold transition"
                             title="Swap Origin and Destination"
                         >
                             <ArrowLeftRight class="w-3 h-3" />
@@ -302,13 +302,13 @@
                         icon="PlaneLanding"
                         :has-error="!!errors.destination"
                     />
-                    <div v-if="errors.destination" class="text-rose-600 text-[11px] font-medium">{{ errors.destination }}</div>
+                    <div v-if="errors.destination" class="text-rose-600 text-xs font-medium">{{ errors.destination }}</div>
                 </div>
 
                 <div class="space-y-1.5">
                     <label class="block text-xs font-semibold text-slate-700">Departure Date <span class="text-rose-500">*</span></label>
                     <Calender v-model="localValue.dateRange.start" :minValue="todayDate" class="rounded border border-slate-200" />
-                    <div v-if="errors.start" class="text-rose-600 text-[11px] font-medium">{{ errors.start }}</div>
+                    <div v-if="errors.start" class="text-rose-600 text-xs font-medium">{{ errors.start }}</div>
                 </div>
             </div>
 
@@ -326,7 +326,7 @@
                         icon="PlaneTakeoff"
                         :has-error="!!errors.origin"
                     />
-                    <div v-if="errors.origin" class="text-rose-600 text-[11px] font-medium">{{ errors.origin }}</div>
+                    <div v-if="errors.origin" class="text-rose-600 text-xs font-medium">{{ errors.origin }}</div>
                 </div>
 
                 <div class="space-y-1.5">
@@ -335,7 +335,7 @@
                         <button
                             type="button"
                             @click="swapAirports"
-                            class="text-[11px] text-primary hover:text-primary/80 flex items-center gap-1 font-semibold transition"
+                            class="text-xs text-primary hover:text-primary/80 flex items-center gap-1 font-semibold transition"
                             title="Swap Origin and Destination"
                         >
                             <ArrowLeftRight class="w-3 h-3" />
@@ -349,13 +349,13 @@
                         icon="PlaneLanding"
                         :has-error="!!errors.destination"
                     />
-                    <div v-if="errors.destination" class="text-rose-600 text-[11px] font-medium">{{ errors.destination }}</div>
+                    <div v-if="errors.destination" class="text-rose-600 text-xs font-medium">{{ errors.destination }}</div>
                 </div>
 
                 <div class="space-y-1.5">
                     <label class="block text-xs font-semibold text-slate-700">Departure Date <span class="text-rose-500">*</span></label>
                     <Calender v-model="localValue.dateRange.start" :minValue="todayDate" class="rounded border border-slate-200" />
-                    <div v-if="errors.start" class="text-rose-600 text-[11px] font-medium">{{ errors.start }}</div>
+                    <div v-if="errors.start" class="text-rose-600 text-xs font-medium">{{ errors.start }}</div>
                 </div>
 
                 <div class="space-y-1.5">
@@ -365,7 +365,7 @@
                         :minValue="localValue.dateRange.start || todayDate"
                         class="rounded border border-slate-200"
                     />
-                    <div v-if="errors.end" class="text-rose-600 text-[11px] font-medium">{{ errors.end }}</div>
+                    <div v-if="errors.end" class="text-rose-600 text-xs font-medium">{{ errors.end }}</div>
                 </div>
             </div>
 
@@ -387,7 +387,7 @@
                             icon="PlaneTakeoff"
                             :has-error="!!(errors.multiCityTrips && errors.multiCityTrips[index] && errors.multiCityTrips[index].origin)"
                         />
-                        <div v-if="errors.multiCityTrips && errors.multiCityTrips[index] && errors.multiCityTrips[index].origin" class="text-rose-600 text-[11px] font-medium">
+                        <div v-if="errors.multiCityTrips && errors.multiCityTrips[index] && errors.multiCityTrips[index].origin" class="text-rose-600 text-xs font-medium">
                             {{ errors.multiCityTrips[index].origin }}
                         </div>
                     </div>
@@ -403,7 +403,7 @@
                             icon="PlaneLanding"
                             :has-error="!!(errors.multiCityTrips && errors.multiCityTrips[index] && errors.multiCityTrips[index].destination)"
                         />
-                        <div v-if="errors.multiCityTrips && errors.multiCityTrips[index] && errors.multiCityTrips[index].destination" class="text-rose-600 text-[11px] font-medium">
+                        <div v-if="errors.multiCityTrips && errors.multiCityTrips[index] && errors.multiCityTrips[index].destination" class="text-rose-600 text-xs font-medium">
                             {{ errors.multiCityTrips[index].destination }}
                         </div>
                     </div>
@@ -417,7 +417,7 @@
                             :minValue="index === 0 ? todayDate : localValue.multiCityTrips[index - 1]?.date || todayDate"
                             class="w-full rounded border border-slate-200"
                         />
-                        <div v-if="errors.multiCityTrips && errors.multiCityTrips[index] && errors.multiCityTrips[index].date" class="text-rose-600 text-[11px] font-medium">
+                        <div v-if="errors.multiCityTrips && errors.multiCityTrips[index] && errors.multiCityTrips[index].date" class="text-rose-600 text-xs font-medium">
                             {{ errors.multiCityTrips[index].date }}
                         </div>
                     </div>
@@ -460,7 +460,7 @@
                         <Users class="w-4 h-4 text-primary" />
                         <span>Passenger Manifest Details</span>
                     </h2>
-                    <p class="text-[11px] text-slate-500 mt-0.5">
+                    <p class="text-xs text-slate-500 mt-0.5">
                         Ensure given names and surnames match official passport or government ID exactly
                     </p>
                 </div>
@@ -489,7 +489,7 @@
                                             <h3 class="text-xs sm:text-sm font-bold text-slate-900">
                                                 {{ traveller.type === 'ADT' ? 'Adult' : traveller.type === 'CNN' ? 'Child' : 'Infant' }} Passenger {{ index + 1 }}
                                             </h3>
-                                            <span class="text-[11px] text-slate-400 font-normal">
+                                            <span class="text-xs text-slate-400 font-normal">
                                                 {{ traveller.firstName || traveller.lastName ? `${traveller.title} ${traveller.firstName} ${traveller.lastName}` : 'Incomplete manifest' }}
                                             </span>
                                         </div>
@@ -529,7 +529,7 @@
                                     </div>
 
                                     <div v-if="agentTravellers.length > 0" class="flex items-center gap-2">
-                                        <span class="text-[11px] text-slate-500">Quick-Fill:</span>
+                                        <span class="text-xs text-slate-500">Quick-Fill:</span>
                                         <Select @update:modelValue="handleSelectedTravellerAgentChange($event, index)">
                                             <SelectTrigger class="h-8 text-xs bg-white w-48 rounded border-slate-200">
                                                 <SelectValue placeholder="Saved Passenger" />
@@ -549,7 +549,7 @@
                                         </Select>
                                     </div>
                                 </div>
-                                <div v-if="getErrorPath(`travellers.${index}.gender`)" class="text-rose-600 text-[11px] font-medium">
+                                <div v-if="getErrorPath(`travellers.${index}.gender`)" class="text-rose-600 text-xs font-medium">
                                     {{ getErrorPath(`travellers.${index}.gender`) }}
                                 </div>
 
@@ -573,7 +573,7 @@
                                                 </SelectGroup>
                                             </SelectContent>
                                         </Select>
-                                        <div v-if="getErrorPath(`travellers.${index}.title`)" class="text-rose-600 text-[11px] font-medium">
+                                        <div v-if="getErrorPath(`travellers.${index}.title`)" class="text-rose-600 text-xs font-medium">
                                             {{ getErrorPath(`travellers.${index}.title`) }}
                                         </div>
                                     </div>
@@ -590,7 +590,7 @@
                                             class="h-9 text-xs rounded border-slate-200 bg-white uppercase"
                                             @input="traveller.firstName = $event.target.value.toUpperCase()"
                                         />
-                                        <div v-if="getErrorPath(`travellers.${index}.firstName`)" class="text-rose-600 text-[11px] font-medium">
+                                        <div v-if="getErrorPath(`travellers.${index}.firstName`)" class="text-rose-600 text-xs font-medium">
                                             {{ getErrorPath(`travellers.${index}.firstName`) }}
                                         </div>
                                     </div>
@@ -607,7 +607,7 @@
                                             class="h-9 text-xs rounded border-slate-200 bg-white uppercase"
                                             @input="traveller.lastName = $event.target.value.toUpperCase()"
                                         />
-                                        <div v-if="getErrorPath(`travellers.${index}.lastName`)" class="text-rose-600 text-[11px] font-medium">
+                                        <div v-if="getErrorPath(`travellers.${index}.lastName`)" class="text-rose-600 text-xs font-medium">
                                             {{ getErrorPath(`travellers.${index}.lastName`) }}
                                         </div>
                                     </div>
@@ -626,7 +626,7 @@
                                             placeholder="YYYY-MM-DD"
                                             class="h-9 text-xs rounded border-slate-200 bg-white"
                                         />
-                                        <div v-if="getErrorPath(`travellers.${index}.dob`)" class="text-rose-600 text-[11px] font-medium">
+                                        <div v-if="getErrorPath(`travellers.${index}.dob`)" class="text-rose-600 text-xs font-medium">
                                             {{ getErrorPath(`travellers.${index}.dob`) }}
                                         </div>
                                     </div>
@@ -642,7 +642,7 @@
                                             @update:modelValue="(value) => traveller.issueCountry = value"
                                             class="h-9 text-xs rounded border-slate-200"
                                         />
-                                        <div v-if="getErrorPath(`travellers.${index}.nationality`)" class="text-rose-600 text-[11px] font-medium">
+                                        <div v-if="getErrorPath(`travellers.${index}.nationality`)" class="text-rose-600 text-xs font-medium">
                                             {{ getErrorPath(`travellers.${index}.nationality`) }}
                                         </div>
                                     </div>
@@ -669,7 +669,7 @@
                                                     </SelectGroup>
                                                 </SelectContent>
                                             </Select>
-                                            <div v-if="getErrorPath(`travellers.${index}.documentType`)" class="text-rose-600 text-[11px] font-medium">
+                                            <div v-if="getErrorPath(`travellers.${index}.documentType`)" class="text-rose-600 text-xs font-medium">
                                                 {{ getErrorPath(`travellers.${index}.documentType`) }}
                                             </div>
                                         </div>
@@ -685,7 +685,7 @@
                                                 placeholder="e.g. A12345678"
                                                 class="h-9 text-xs rounded border-slate-200 bg-white uppercase font-mono"
                                             />
-                                            <div v-if="getErrorPath(`travellers.${index}.documentNo`)" class="text-rose-600 text-[11px] font-medium">
+                                            <div v-if="getErrorPath(`travellers.${index}.documentNo`)" class="text-rose-600 text-xs font-medium">
                                                 {{ getErrorPath(`travellers.${index}.documentNo`) }}
                                             </div>
                                         </div>
@@ -703,7 +703,7 @@
                                                 placeholder="YYYY-MM-DD"
                                                 class="h-9 text-xs rounded border-slate-200 bg-white"
                                             />
-                                            <div v-if="getErrorPath(`travellers.${index}.expiryDate`)" class="text-rose-600 text-[11px] font-medium">
+                                            <div v-if="getErrorPath(`travellers.${index}.expiryDate`)" class="text-rose-600 text-xs font-medium">
                                                 {{ getErrorPath(`travellers.${index}.expiryDate`) }}
                                             </div>
                                         </div>
@@ -718,7 +718,7 @@
                                                 v-model="traveller.issueCountry"
                                                 class="h-9 text-xs rounded border-slate-200"
                                             />
-                                            <div v-if="getErrorPath(`travellers.${index}.issueCountry`)" class="text-rose-600 text-[11px] font-medium">
+                                            <div v-if="getErrorPath(`travellers.${index}.issueCountry`)" class="text-rose-600 text-xs font-medium">
                                                 {{ getErrorPath(`travellers.${index}.issueCountry`) }}
                                             </div>
                                         </div>
@@ -752,7 +752,7 @@
                         <CreditCard class="w-4 h-4 text-emerald-600" />
                         <span>PNR Record & Financial Settlement</span>
                     </h2>
-                    <p class="text-[11px] text-slate-500 mt-0.5">
+                    <p class="text-xs text-slate-500 mt-0.5">
                         Record global distribution GDS PNR locator and total payable booking ledger amount
                     </p>
                 </div>
@@ -767,7 +767,7 @@
                         placeholder="e.g. 6Q8XYZ"
                         class="h-9 text-xs rounded border-slate-200 bg-white font-mono uppercase font-bold text-slate-900"
                     />
-                    <p class="text-[10px] text-slate-400">6-character booking reference from Sabre, Amadeus, or airline portal</p>
+                    <p class="text-[11px] text-slate-400">6-character booking reference from Sabre, Amadeus, or airline portal</p>
                 </div>
 
                 <div class="space-y-1.5">
@@ -783,7 +783,7 @@
                             class="pl-12 h-9 text-xs rounded border-slate-200 bg-white font-bold text-slate-900"
                         />
                     </div>
-                    <p class="text-[10px] text-slate-400">Total payable fare including all taxes and fees</p>
+                    <p class="text-[11px] text-slate-400">Total payable fare including all taxes and fees</p>
                 </div>
             </div>
 

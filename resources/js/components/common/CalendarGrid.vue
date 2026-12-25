@@ -3,7 +3,7 @@
   <div class="calendar-grid-wrap">
     <div class="grid grid-cols-7 gap-0.5 text-center text-xs w-full">
       <!-- Weekday headers -->
-      <div v-for="day in ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su']" :key="day" class="font-medium py-1 text-[9px] sm:text-[11px] text-gray-500">
+      <div v-for="day in ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su']" :key="day" class="font-medium py-1 text-[11px] sm:text-xs text-gray-500">
         {{ day }}
       </div>
 
@@ -21,8 +21,8 @@
           }"
           @click="day && !isDisabled(day) && $emit('date-selected', day)"
         >
-          <span class="text-[11px] sm:text-sm">{{ day.day }}</span>
-          <span v-if="priceForDay(day)" class="text-[7px] text-emerald-600 leading-none mt-0.5">
+          <span class="text-xs sm:text-sm">{{ day.day }}</span>
+          <span v-if="priceForDay(day)" class="text-[11px] text-emerald-600 leading-none mt-0.5">
             {{ formatPrice(priceForDay(day)) }}
           </span>
         </div>

@@ -139,7 +139,7 @@ onMounted(() => {
         <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
             <div class="rounded border border-slate-200 bg-white p-3.5 shadow-xs">
                 <div class="flex items-center justify-between text-slate-500">
-                    <span class="text-[11px] font-bold uppercase tracking-wider">Total Airports</span>
+                    <span class="text-xs font-bold uppercase tracking-wider">Total Airports</span>
                     <Building2 class="h-4 w-4 text-slate-400" />
                 </div>
                 <div class="mt-1 text-xl font-bold text-slate-900">
@@ -149,7 +149,7 @@ onMounted(() => {
 
             <div class="rounded border border-slate-200 bg-white p-3.5 shadow-xs">
                 <div class="flex items-center justify-between text-slate-500">
-                    <span class="text-[11px] font-bold uppercase tracking-wider">Cities Covered</span>
+                    <span class="text-xs font-bold uppercase tracking-wider">Cities Covered</span>
                     <MapPin class="h-4 w-4 text-sky-500" />
                 </div>
                 <div class="mt-1 text-xl font-bold text-sky-700">
@@ -159,7 +159,7 @@ onMounted(() => {
 
             <div class="rounded border border-slate-200 bg-white p-3.5 shadow-xs">
                 <div class="flex items-center justify-between text-slate-500">
-                    <span class="text-[11px] font-bold uppercase tracking-wider">Countries</span>
+                    <span class="text-xs font-bold uppercase tracking-wider">Countries</span>
                     <Globe class="h-4 w-4 text-emerald-500" />
                 </div>
                 <div class="mt-1 text-xl font-bold text-emerald-700">
@@ -235,7 +235,7 @@ onMounted(() => {
                                 <TableCell>
                                     <div class="flex items-center gap-1.5 text-xs text-slate-700">
                                         <span>{{ airport.city_name }}</span>
-                                        <span v-if="airport.iata_city_code" class="text-slate-400 font-mono text-[11px]">
+                                        <span v-if="airport.iata_city_code" class="text-slate-400 font-mono text-xs">
                                             ({{ airport.iata_city_code }})
                                         </span>
                                     </div>

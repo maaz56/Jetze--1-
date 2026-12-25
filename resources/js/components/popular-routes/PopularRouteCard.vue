@@ -42,12 +42,12 @@
       <!-- Badges on image -->
       <div class="absolute top-3 left-3 right-3 flex items-center justify-between pointer-events-none gap-2">
         <div class="flex items-center gap-1.5 flex-wrap">
-          <span class="px-2.5 py-1 bg-white/95 backdrop-blur-sm text-slate-800 text-[11px] font-semibold rounded-full shadow-sm capitalize">
+          <span class="px-2.5 py-1 bg-white/95 backdrop-blur-sm text-slate-800 text-xs font-semibold rounded-full shadow-sm capitalize">
             {{ journeyTypeLabel }}
           </span>
           <span
             v-if="route.type"
-            class="px-2.5 py-1 bg-black/60 backdrop-blur-sm text-white text-[11px] font-medium rounded-full shadow-sm capitalize"
+            class="px-2.5 py-1 bg-black/60 backdrop-blur-sm text-white text-xs font-medium rounded-full shadow-sm capitalize"
           >
             {{ route.type }}
           </span>
@@ -55,7 +55,7 @@
 
         <span
           v-if="isBestDeal"
-          class="px-2.5 py-1 bg-amber-500 text-white text-[11px] font-bold rounded-full shadow-md uppercase tracking-wider flex items-center gap-1"
+          class="px-2.5 py-1 bg-amber-500 text-white text-xs font-bold rounded-full shadow-md uppercase tracking-wider flex items-center gap-1"
         >
           <Sparkles class="w-3 h-3" /> Best Deal
         </span>

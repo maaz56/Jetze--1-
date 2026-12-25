@@ -819,11 +819,11 @@ onMounted(async () => {
                                                     :key="sIndex"
                                                     class="min-w-[260px]"
                                                 >
-                                                    <div class="mb-3 text-[11px] font-semibold text-slate-900 print:text-gray-800">
+                                                    <div class="mb-3 text-xs font-semibold text-slate-900 print:text-gray-800">
                                                         {{ flightSegment.from?.iata }} → {{ flightSegment.to?.iata }} (Baggage Allowance)
                                                     </div>
                                                     <div class="print:w-full">
-                                                        <table class="w-auto min-w-[260px] border-0 text-[10px] print:rounded-none">
+                                                        <table class="w-auto min-w-[260px] border-0 text-[11px] print:rounded-none">
                                                             <thead>
                                                                 <tr class="border-b border-gray-300 print:border-gray-400 print:bg-white">
                                                                     <th class="px-3 py-2 text-left font-bold text-slate-950 print:bg-white print:text-gray-900">
@@ -879,7 +879,7 @@ onMounted(async () => {
                             </h2>
 
                             <div class="overflow-x-auto">
-                                <table class="w-full border-0 text-[11px] print:rounded-none">
+                                <table class="w-full border-0 text-xs print:rounded-none">
                                     <thead>
                                         <tr class="border-b border-gray-300 print:border-gray-400 print:bg-transparent">
                                             <th class="px-4 py-2.5 text-left font-bold text-slate-950 print:bg-transparent print:text-gray-900">

@@ -22,7 +22,7 @@
             <!-- Header and quote expiry live inside the payment shell. -->
             <div class="flex items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-3.5 sm:px-5 sm:py-4">
               <div>
-                <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-primary">Secure checkout</p>
+                <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-primary">Secure checkout</p>
                 <h1 class="mt-0.5 text-lg font-bold text-slate-900 sm:text-xl">Make Payment</h1>
               </div>
               <div :class="['inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs sm:text-sm', isBookingExpired ? 'bg-red-50 text-destructive' : 'bg-slate-100 text-slate-600']">
@@ -40,7 +40,7 @@
               <aside class="border-b border-slate-200 bg-slate-50/80 lg:border-b-0 lg:border-r">
                 <div :class="['grid lg:block', isTabbyAvailable ? 'grid-cols-4' : 'grid-cols-3']">
                     <button type="button" @click="activePaymentTab = 'wallet'" :class="[
-                      'flex min-w-0 flex-col items-center justify-center gap-1.5 border-r border-slate-200 px-2 py-3 text-center text-[11px] font-semibold transition-colors lg:w-full lg:flex-row lg:justify-start lg:gap-3 lg:border-r-0 lg:px-4 lg:py-4 lg:text-left lg:text-sm',
+                      'flex min-w-0 flex-col items-center justify-center gap-1.5 border-r border-slate-200 px-2 py-3 text-center text-xs font-semibold transition-colors lg:w-full lg:flex-row lg:justify-start lg:gap-3 lg:border-r-0 lg:px-4 lg:py-4 lg:text-left lg:text-sm',
                       activePaymentTab === 'wallet' ? 'border-b-2 border-b-primary bg-white text-primary lg:border-b lg:border-l-4' : 'text-slate-600 hover:bg-white'
                     ]" :aria-current="activePaymentTab === 'wallet' ? 'page' : undefined">
                       <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-primary/20 bg-primary/10 text-primary lg:h-8 lg:w-8 lg:rounded">
@@ -49,7 +49,7 @@
                       <span class="lg:hidden">Wallet</span><span class="hidden lg:inline">Wallet Balance</span>
                     </button>
                     <button type="button" v-on:click="activePaymentTab = 'debit-card'" :class="[
-                      'flex min-w-0 flex-col items-center justify-center gap-1.5 border-r border-slate-200 px-2 py-3 text-center text-[11px] font-semibold transition-colors lg:w-full lg:flex-row lg:justify-start lg:gap-3 lg:border-r-0 lg:px-4 lg:py-4 lg:text-left lg:text-sm',
+                      'flex min-w-0 flex-col items-center justify-center gap-1.5 border-r border-slate-200 px-2 py-3 text-center text-xs font-semibold transition-colors lg:w-full lg:flex-row lg:justify-start lg:gap-3 lg:border-r-0 lg:px-4 lg:py-4 lg:text-left lg:text-sm',
                       activePaymentTab === 'debit-card' ? 'border-b-2 border-b-primary bg-white text-primary lg:border-b lg:border-l-4' : 'text-slate-600 hover:bg-white'
                     ]" :aria-current="activePaymentTab === 'debit-card' ? 'page' : undefined">
                       <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-primary/20 bg-primary/10 text-primary lg:h-8 lg:w-8 lg:rounded">
@@ -58,7 +58,7 @@
                       <span>Debit Card</span>
                     </button>
                     <button type="button" v-on:click="activePaymentTab = 'credit-card'" :class="[
-                      'flex min-w-0 flex-col items-center justify-center gap-1.5 border-r border-slate-200 px-2 py-3 text-center text-[11px] font-semibold transition-colors lg:w-full lg:flex-row lg:justify-start lg:gap-3 lg:border-r-0 lg:px-4 lg:py-4 lg:text-left lg:text-sm',
+                      'flex min-w-0 flex-col items-center justify-center gap-1.5 border-r border-slate-200 px-2 py-3 text-center text-xs font-semibold transition-colors lg:w-full lg:flex-row lg:justify-start lg:gap-3 lg:border-r-0 lg:px-4 lg:py-4 lg:text-left lg:text-sm',
                       activePaymentTab === 'credit-card' ? 'border-b-2 border-b-primary bg-white text-primary lg:border-b lg:border-l-4' : 'text-slate-600 hover:bg-white'
                     ]" :aria-current="activePaymentTab === 'credit-card' ? 'page' : undefined">
                       <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-primary/20 bg-primary/10 text-primary lg:h-8 lg:w-8 lg:rounded">
@@ -67,7 +67,7 @@
                       <span>Credit Card</span>
                     </button>
                     <button v-if="isTabbyAvailable" type="button" v-on:click="activePaymentTab = 'tabby'" :class="[
-                      'flex min-w-0 flex-col items-center justify-center gap-1.5 px-2 py-3 text-center text-[11px] font-semibold transition-colors lg:w-full lg:flex-row lg:justify-start lg:gap-3 lg:px-4 lg:py-4 lg:text-left lg:text-sm',
+                      'flex min-w-0 flex-col items-center justify-center gap-1.5 px-2 py-3 text-center text-xs font-semibold transition-colors lg:w-full lg:flex-row lg:justify-start lg:gap-3 lg:px-4 lg:py-4 lg:text-left lg:text-sm',
                       activePaymentTab === 'tabby' ? 'border-b-2 border-b-primary bg-white text-primary lg:border-b lg:border-l-4' : 'text-slate-600 hover:bg-white'
                     ]" :aria-current="activePaymentTab === 'tabby' ? 'page' : undefined">
                       <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-primary/20 bg-primary/10 text-xs font-black text-primary lg:h-8 lg:w-8 lg:rounded">
@@ -417,7 +417,7 @@
                   </div>
                 </div>
 
-                <p class="mt-5 border-t border-slate-200 pt-4 text-[11px] leading-5 text-slate-500 sm:mt-6 sm:text-xs">
+                <p class="mt-5 border-t border-slate-200 pt-4 text-xs leading-5 text-slate-500 sm:mt-6 sm:text-xs">
                   Your payment and personal information are protected with secure encryption.
                 </p>
 
@@ -434,10 +434,10 @@
             <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_12px_30px_-22px_rgba(15,23,42,0.35)]">
               <div class="flex items-center justify-between border-b border-primary/10 bg-gradient-to-r from-primary/[0.08] via-white to-sky-50 px-4 py-3.5">
                 <div>
-                  <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-primary">Your trip</p>
+                  <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-primary">Your trip</p>
                   <h2 class="mt-0.5 text-lg font-bold text-slate-900">Flight summary</h2>
                 </div>
-                <span class="rounded-full bg-white px-2.5 py-1 text-[10px] font-bold text-primary shadow-sm ring-1 ring-primary/10">
+                <span class="rounded-full bg-white px-2.5 py-1 text-[11px] font-bold text-primary shadow-sm ring-1 ring-primary/10">
                   Flight details
                 </span>
               </div>
@@ -2233,10 +2233,9 @@ const paymentModalDescription = computed(() => {
 </script>
 
 <style scoped>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
 :deep(*) {
-  font-family: 'Inter', sans-serif;
+  font-family: inherit;
 }
 
 /* Smooth transitions */

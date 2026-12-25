@@ -94,7 +94,7 @@ const stats = [
                                 <component :is="feature.icon" class="w-5 h-5" />
                             </div>
                             <span 
-                                class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded"
+                                class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded"
                                 :class="feature.badgeBg"
                             >
                                 {{ feature.badge }}
@@ -130,7 +130,7 @@ const stats = [
                         <div class="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight">
                             {{ stat.value }}
                         </div>
-                        <div class="text-[11px] sm:text-xs font-medium text-gray-300 mt-1 uppercase tracking-wider">
+                        <div class="text-xs sm:text-xs font-medium text-gray-300 mt-1 uppercase tracking-wider">
                             {{ stat.label }}
                         </div>
                     </div>

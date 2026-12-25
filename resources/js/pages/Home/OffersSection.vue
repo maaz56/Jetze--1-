@@ -1,14 +1,14 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { RouterLink } from 'vue-router';
-import { ChevronLeft, ChevronRight, Plane, ExternalLink } from 'lucide-vue-next';
+import { ChevronLeft, ChevronRight, ArrowUpRight, Plane, BedDouble, Palmtree } from 'lucide-vue-next';
 import { usePopularRoutes } from '@/components/popular-routes/usePopularRoutes';
 import { formatAmount } from '@/lib/utils';
 
 const categories = ['All Offers', 'Flights', 'Hotels', 'Holidays'];
 const activeTab = ref('All Offers');
 const currentPage = ref(0);
-const itemsPerPage = 4;
+const itemsPerPage = 5;
 let autoplayTimer = null;
 
 // Dynamic Popular Routes integration
@@ -23,7 +23,6 @@ const nonFlightOffers = ref([
         description: 'Grab this great value deal on your next luxury stay.',
         image: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=500&h=500&fit=crop',
         link: '/hotel/search',
-        hasRedAccent: false,
     },
     {
         id: 'hotel-2',
@@ -32,7 +31,6 @@ const nonFlightOffers = ref([
         description: 'Enjoy complimentary breakfast & spa credits on top stays.',
         image: 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=500&h=500&fit=crop',
         link: '/hotel/search',
-        hasRedAccent: true,
     },
     {
         id: 'holiday-1',
@@ -41,7 +39,6 @@ const nonFlightOffers = ref([
         description: 'Guided tours, 4-star boutique hotels, and seamless transfers.',
         image: 'https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?w=500&h=500&fit=crop',
         link: '/holidays',
-        hasRedAccent: true,
     },
     {
         id: 'holiday-2',
@@ -50,7 +47,6 @@ const nonFlightOffers = ref([
         description: 'Experience 5-day curated getaway package with private guide.',
         image: 'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=500&h=500&fit=crop',
         link: '/holidays',
-        hasRedAccent: false,
     },
     {
         id: 'hotel-3',
@@ -59,7 +55,6 @@ const nonFlightOffers = ref([
         description: 'Unwind at luxury beachfront properties worldwide.',
         image: 'https://images.unsplash.com/photo-1540555700478-4be289fbecef?w=500&h=500&fit=crop',
         link: '/hotel/search',
-        hasRedAccent: true,
     },
     {
         id: 'hotel-4',
@@ -68,7 +63,6 @@ const nonFlightOffers = ref([
         description: 'Stay right in the center with exclusive member pricing.',
         image: 'https://images.unsplash.com/photo-1564501049412-61c2a3083791?w=500&h=500&fit=crop',
         link: '/hotel/search',
-        hasRedAccent: false,
     },
 ]);
 
@@ -81,7 +75,6 @@ const fallbackFlightOffers = [
         description: 'Book international flights with Jetze and enjoy exclusive discounts.',
         image: 'https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=500&h=500&fit=crop',
         link: '/flight/search',
-        hasRedAccent: true,
     },
     {
         id: 'fallback-fl-2',
@@ -90,7 +83,6 @@ const fallbackFlightOffers = [
         description: 'Lowest guaranteed fares on domestic and regional routes.',
         image: 'https://images.unsplash.com/photo-1530789253388-582c481c54b0?w=500&h=500&fit=crop',
         link: '/flight/search',
-        hasRedAccent: true,
     },
 ];
 
@@ -109,7 +101,7 @@ const popularRouteFlightOffers = computed(() => {
 
         let desc = '';
         if (r.price && Number(r.price.amount) > 0) {
-            desc = `Starting from ${r.price.currency} ${formatAmount(r.price.amount, r.price.currency)} · ${journey} (${travelClass})${airlineName}`;
+            desc = `Starting from ${formatAmount(r.price.amount, r.price.currency)} · ${journey} (${travelClass})${airlineName}`;
         } else {
             desc = `Check live fares · ${journey} (${travelClass})${airlineName}`;
         }
@@ -135,7 +127,6 @@ const popularRouteFlightOffers = computed(() => {
             image: r.image?.url || 'https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=500&h=500&fit=crop',
             link: `/flight/search?${queryParams}`,
             routeLink: r.slug ? `/flights/${r.slug}` : `/popular-routes/${r.id}`,
-            hasRedAccent: index % 2 === 1,
             price: r.price && Number(r.price.amount) > 0 ? r.price : null,
             isPopularRoute: true,
             airlineName: r.airline?.name,
@@ -184,6 +175,20 @@ const visibleOffers = computed(() => {
     const start = currentPage.value * itemsPerPage;
     return filteredOffers.value.slice(start, start + itemsPerPage);
 });
+
+const categoryIcons = { FLIGHTS: Plane, HOTELS: BedDouble, HOLIDAYS: Palmtree };
+
+// Desktop mosaic is 4 columns x 2 rows. Spans depend on how many offers the
+// page holds, so a short page still fills the grid without gaps.
+const tileSpans = {
+    1: ['lg:col-span-4 lg:row-span-2'],
+    2: ['lg:col-span-2 lg:row-span-2', 'lg:col-span-2 lg:row-span-2'],
+    3: ['lg:col-span-2 lg:row-span-2', 'lg:col-span-2', 'lg:col-span-2'],
+    4: ['lg:col-span-2 lg:row-span-2', '', '', 'lg:col-span-2'],
+    5: ['lg:col-span-2 lg:row-span-2', '', '', '', ''],
+};
+
+const tileSpan = (index) => tileSpans[visibleOffers.value.length]?.[index] ?? '';
 
 const selectTab = (cat) => {
     activeTab.value = cat;
@@ -264,195 +269,167 @@ onUnmounted(() => {
 </script>
 
 <template>
-    <section class="w-full py-4 sm:py-6 px-3 sm:px-6 lg:px-8">
-        <div 
-            class="max-w-7xl mx-auto bg-white rounded-2xl border border-gray-200/80 p-3.5 sm:p-7 shadow-xs"
+    <section class="site-width py-4 sm:py-6">
+        <div
             @mouseenter="stopAutoplay"
             @mouseleave="startAutoplay"
             @touchstart="handleTouchStart"
             @touchend="handleTouchEnd"
         >
-            
-            <!-- Section Header: Title & Navigation Controls -->
-            <div class="flex items-center justify-between mb-3 sm:mb-4">
+            <!-- Heading on the left, category filter on the right -->
+            <div class="mb-4 flex flex-col gap-3 sm:mb-6 lg:flex-row lg:items-end lg:justify-between">
                 <div>
-                    <h2 class="text-xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">
+                    <h2 class="text-2xl font-extrabold tracking-tight text-gray-900 sm:text-4xl">
                         Jetze Offers
                     </h2>
-                    <p class="text-[11px] sm:text-sm text-gray-500 mt-0.5">Curated travel discounts & limited-time deals</p>
+                    <p class="mt-1 text-sm text-gray-500 sm:text-base">Curated travel discounts & limited-time deals</p>
                 </div>
 
-                <!-- Carousel Navigation Arrows -->
-                <div v-if="totalPages > 1" class="flex items-center gap-1.5 sm:gap-2">
-                    <button 
-                        @click="prevSlide" 
-                        class="w-8 h-8 rounded-lg border border-gray-200 bg-white flex items-center justify-center text-gray-600 hover:bg-primary hover:text-white hover:border-primary shadow-2xs transition-colors cursor-pointer active:scale-95"
-                        title="Previous Offers"
-                    >
-                        <ChevronLeft class="w-4 h-4" />
-                    </button>
-                    <button 
-                        @click="nextSlide" 
-                        class="w-8 h-8 rounded-lg border border-gray-200 bg-white flex items-center justify-center text-gray-600 hover:bg-primary hover:text-white hover:border-primary shadow-2xs transition-colors cursor-pointer active:scale-95"
-                        title="Next Offers"
-                    >
-                        <ChevronRight class="w-4 h-4" />
-                    </button>
-                </div>
-            </div>
-
-            <!-- Scrollable Category Tabs Bar -->
-            <div class="flex items-center gap-2 sm:gap-6 border-b border-gray-200 pb-3 mb-4 sm:mb-6 overflow-x-auto no-scrollbar">
-                <button 
-                    v-for="cat in categories" 
-                    :key="cat"
-                    @click="selectTab(cat)"
-                    :class="[
-                        'px-3 py-1.5 sm:px-0 sm:pb-2 sm:pt-0 rounded-full sm:rounded-none transition-all cursor-pointer font-bold text-xs sm:text-sm whitespace-nowrap flex items-center gap-1.5 shrink-0',
-                        activeTab === cat 
-                            ? 'bg-primary text-white sm:bg-transparent sm:text-primary sm:border-b-2 sm:border-primary sm:-mb-px shadow-xs sm:shadow-none' 
-                            : 'bg-slate-100 text-gray-600 hover:bg-slate-200 sm:bg-transparent sm:text-gray-500 sm:hover:text-gray-800 sm:border-b-2 sm:border-transparent sm:-mb-px'
-                    ]"
-                >
-                    <span>{{ cat }}</span>
-                    <span 
-                        v-if="cat === 'Flights' && routes.length > 0" 
+                <div class="no-scrollbar flex max-w-full items-center gap-1 self-start overflow-x-auto rounded-full border border-gray-200 bg-white p-1 shadow-xs lg:self-auto">
+                    <button
+                        v-for="cat in categories"
+                        :key="cat"
+                        type="button"
+                        :aria-pressed="activeTab === cat"
+                        @click="selectTab(cat)"
                         :class="[
-                            'text-[10px] px-1.5 py-0.5 rounded-full font-extrabold',
-                            activeTab === cat 
-                                ? 'bg-white/20 text-white sm:bg-primary/10 sm:text-primary' 
-                                : 'bg-slate-200 text-slate-700 sm:bg-primary/10 sm:text-primary'
+                            'shrink-0 cursor-pointer whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-bold transition-colors sm:px-5 sm:py-2',
+                            activeTab === cat ? 'bg-primary text-white' : 'text-gray-600 hover:bg-slate-100'
                         ]"
                     >
-                        {{ routes.length }}
-                    </span>
-                </button>
+                        {{ cat }}
+                    </button>
+                </div>
             </div>
 
-            <!-- Offers Carousel Grid (2 rows x 2 cols = 4 items visible) -->
-            <Transition name="fade-slide" mode="out-in">
-                <div 
+            <!-- Image mosaic: one spotlight offer plus smaller tiles -->
+            <Transition name="fade" mode="out-in">
+                <div
                     :key="`${activeTab}-${currentPage}`"
-                    class="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-5 lg:gap-6 content-start min-h-[290px] sm:min-h-[380px]"
+                    class="grid auto-rows-[210px] grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4 lg:grid-rows-[repeat(2,230px)]"
                 >
-                    <div 
-                        v-for="offer in visibleOffers" 
+                    <article
+                        v-for="(offer, index) in visibleOffers"
                         :key="offer.id"
-                        class="bg-white rounded-xl border border-gray-200/90 p-3 sm:p-4 shadow-xs hover:shadow-md transition-all duration-200 flex gap-3 sm:gap-4 items-stretch group relative"
+                        :class="[
+                            'group relative isolate overflow-hidden rounded-2xl bg-slate-800 shadow-sm transition-shadow hover:shadow-xl',
+                            index === 0 ? 'sm:col-span-2' : '',
+                            tileSpan(index)
+                        ]"
                     >
-                        <!-- Left Image Thumbnail -->
-                        <div class="w-24 h-24 xs:w-28 xs:h-28 sm:w-36 sm:h-36 flex-shrink-0 rounded-lg overflow-hidden bg-gray-100 relative">
-                            <img 
-                                :src="offer.image" 
-                                :alt="offer.title"
-                                class="w-full h-full object-cover rounded-lg group-hover:scale-105 transition-transform duration-300"
-                                loading="lazy"
-                            />
-                            <div 
-                                v-if="offer.price" 
-                                class="absolute bottom-1 left-1 right-1 bg-black/80 backdrop-blur-xs text-white rounded px-1 py-0.5 text-[9px] sm:text-[10px] font-bold text-center truncate"
-                            >
-                                from {{ offer.price.currency }} {{ formatAmount(offer.price.amount, offer.price.currency) }}
+                        <img
+                            :src="offer.image"
+                            alt=""
+                            loading="lazy"
+                            class="absolute inset-0 -z-10 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        />
+                        <div class="absolute inset-0 -z-10 bg-gradient-to-t from-slate-950/90 via-slate-950/45 to-slate-950/10"></div>
+
+                        <!-- Makes the whole tile bookable -->
+                        <RouterLink :to="offer.routeLink || offer.link" :aria-label="`Book now: ${offer.title}`" class="absolute inset-0 z-10 rounded-2xl"></RouterLink>
+
+                        <div class="flex h-full flex-col justify-between p-4" :class="index === 0 ? 'lg:p-7' : ''">
+                            <div class="flex items-start justify-between gap-2">
+                                <span class="flex items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-1 text-xs font-extrabold uppercase tracking-wider text-slate-800">
+                                    <component :is="categoryIcons[offer.category]" class="h-3.5 w-3.5 text-primary" />
+                                    {{ offer.category }}
+                                </span>
+                                <span
+                                    v-if="offer.price"
+                                    class="truncate rounded-full bg-amber-300 px-2.5 py-1 text-xs font-extrabold text-slate-900"
+                                >
+                                    from {{ formatAmount(offer.price.amount, offer.price.currency) }}
+                                </span>
                             </div>
-                        </div>
 
-                        <!-- Right Content -->
-                        <div class="flex-1 flex flex-col justify-between min-w-0 py-0.5">
-                            <div>
-                                <!-- Header Row: Category & Details Link / T&C -->
-                                <div class="flex items-center justify-between gap-2 text-xs mb-1">
-                                    <span class="font-bold text-gray-500 uppercase tracking-wider text-[10px] sm:text-[11px] flex items-center gap-1">
-                                        <Plane v-if="offer.category === 'FLIGHTS'" class="w-3 h-3 text-primary" />
-                                        {{ offer.category }}
-                                    </span>
-                                    <RouterLink 
-                                        v-if="offer.routeLink"
-                                        :to="offer.routeLink"
-                                        class="text-[10px] sm:text-[11px] font-semibold text-gray-400 hover:text-primary transition-colors flex items-center gap-0.5"
-                                        title="View route guide"
-                                    >
-                                        <span>Route Guide</span>
-                                        <ExternalLink class="w-3 h-3" />
-                                    </RouterLink>
-                                    <span v-else class="text-[9px] sm:text-[10px] font-semibold text-gray-400 uppercase tracking-wider">
-                                        T&C'S APPLY
-                                    </span>
-                                </div>
-
-                                <!-- Title -->
-                                <h3 class="text-xs sm:text-base font-extrabold text-gray-900 leading-snug line-clamp-2">
+                            <div class="text-white">
+                                <h3
+                                    class="line-clamp-2 font-extrabold leading-snug"
+                                    :class="index === 0 ? 'text-xl lg:text-4xl' : 'text-lg'"
+                                >
                                     {{ offer.title }}
                                 </h3>
-
-                                <!-- Red Accent Line -->
-                                <div v-if="offer.hasRedAccent" class="w-6 h-[2px] bg-rose-500 my-1 sm:my-2"></div>
-
-                                <!-- Description / Fares info -->
-                                <p class="text-[11px] sm:text-sm text-gray-500 leading-normal line-clamp-2 mt-0.5 sm:mt-1">
+                                <p
+                                    class="mt-1 text-white/80"
+                                    :class="index === 0 ? 'line-clamp-2 text-sm lg:text-base' : 'line-clamp-1 text-sm'"
+                                >
                                     {{ offer.description }}
                                 </p>
-                            </div>
 
-                            <!-- CTA Link using Primary Color -->
-                            <div class="flex items-center justify-between pt-1.5 sm:pt-2">
-                                <RouterLink 
-                                    v-if="offer.routeLink" 
-                                    :to="offer.routeLink"
-                                    class="text-[11px] sm:text-xs text-gray-500 hover:text-primary font-medium"
-                                >
-                                    Details
-                                </RouterLink>
-                                <span v-else></span>
+                                <div class="mt-3 flex items-center justify-between gap-2">
+                                    <RouterLink
+                                        v-if="offer.routeLink"
+                                        :to="offer.routeLink"
+                                        class="relative z-20 text-xs font-semibold text-white/80 underline underline-offset-4 hover:text-white"
+                                    >
+                                        Route Guide
+                                    </RouterLink>
+                                    <span v-else class="text-xs font-semibold uppercase tracking-wider text-white/60">T&C's apply</span>
 
-                                <RouterLink 
-                                    :to="offer.link" 
-                                    class="text-primary hover:opacity-85 font-black text-xs sm:text-sm uppercase tracking-wider hover:underline flex items-center gap-1 active:translate-x-0.5 transition-transform"
-                                >
-                                    <span>BOOK NOW</span>
-                                    <span class="text-xs">→</span>
-                                </RouterLink>
+                                    <span
+                                        aria-hidden="true"
+                                        class="flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-white px-3 text-xs font-extrabold uppercase tracking-wider text-primary transition-colors group-hover:bg-primary group-hover:text-white"
+                                    >
+                                        <span :class="index === 0 ? '' : 'hidden xl:inline'">Book now</span>
+                                        <ArrowUpRight class="h-4 w-4" />
+                                    </span>
+                                </div>
                             </div>
                         </div>
-                    </div>
+                    </article>
                 </div>
             </Transition>
 
-            <!-- Carousel Pagination Dots -->
-            <div class="flex items-center justify-center gap-2 mt-4 sm:mt-6 h-4">
-                <template v-if="totalPages > 1">
-                    <button 
-                        v-for="pageIndex in totalPages" 
+            <!-- Pager: progress segments and arrows -->
+            <div v-if="totalPages > 1" class="mt-4 flex items-center justify-between gap-4 sm:mt-5">
+                <div class="flex flex-1 items-center gap-1.5">
+                    <button
+                        v-for="pageIndex in totalPages"
                         :key="pageIndex"
+                        type="button"
+                        :aria-label="`Go to page ${pageIndex}`"
                         @click="goToPage(pageIndex - 1)"
-                        :class="[
-                            'h-2 rounded-full transition-all cursor-pointer',
-                            currentPage === (pageIndex - 1) 
-                                ? 'w-6 bg-primary' 
-                                : 'w-2 bg-gray-300 hover:bg-gray-400'
-                        ]"
-                        :title="`Go to page ${pageIndex}`"
-                    ></button>
-                </template>
-            </div>
+                        class="max-w-[56px] flex-1 cursor-pointer py-2"
+                    >
+                        <span
+                            class="block h-1 rounded-full transition-colors"
+                            :class="currentPage === pageIndex - 1 ? 'bg-primary' : 'bg-gray-300'"
+                        ></span>
+                    </button>
+                </div>
 
+                <div class="flex items-center gap-2">
+                    <button
+                        type="button"
+                        aria-label="Previous offers"
+                        @click="prevSlide"
+                        class="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-gray-200 bg-white text-gray-700 transition-colors hover:border-primary hover:bg-primary hover:text-white"
+                    >
+                        <ChevronLeft class="h-4 w-4" />
+                    </button>
+                    <button
+                        type="button"
+                        aria-label="Next offers"
+                        @click="nextSlide"
+                        class="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-gray-200 bg-white text-gray-700 transition-colors hover:border-primary hover:bg-primary hover:text-white"
+                    >
+                        <ChevronRight class="h-4 w-4" />
+                    </button>
+                </div>
+            </div>
         </div>
     </section>
 </template>
 
 <style scoped>
-.fade-slide-enter-active,
-.fade-slide-leave-active {
-    transition: opacity 0.25s ease, transform 0.25s ease;
+.fade-enter-active,
+.fade-leave-active {
+    transition: opacity 0.25s ease;
 }
 
-.fade-slide-enter-from {
+.fade-enter-from,
+.fade-leave-to {
     opacity: 0;
-    transform: translateX(12px);
-}
-
-.fade-slide-leave-to {
-    opacity: 0;
-    transform: translateX(-12px);
 }
 
 .no-scrollbar::-webkit-scrollbar {
