@@ -304,117 +304,62 @@ onBeforeUnmount(() => window.removeEventListener("currency-changed", refreshForC
 
 <template>
    <div>
-    <!-- Main content that won't be printed directly -->
-    <div class="non-printable">
-      <!-- Your other page content goes here -->
-    </div>
-
-    <!-- This section will be used for printing -->
-    <div class="container mx-auto px-4 py-8 print-landscape" id="print-section">
-      <!-- Header Section -->
-      <header class="mb-8 print:mb-6">
-        <div class="flex flex-col md:flex-row items-center justify-between">
-          <div class="flex items-center mb-4 md:mb-0">
-            
-          
-            <div>
-              <img src="/public/assets/logo.png" alt="Company Logo" class="w-88 h-[90px] rounded-md" />
-
-              <h1 class="text-2xl font-bold text-gray-800">{{ agentData?.agent_data?.company_name }}</h1>
-              <p class="text-gray-600">{{ agentData?.agent_data?.phone }}</p>
-              <p class="text-gray-600">{{ agentData?.agent_data?.company_email }}</p>
-            </div>
-          </div>
-          <button 
-            @click="printLedger"
-            class="flex items-center px-4 py-2 bg-primary text-white rounded-md shadow hover:bg-primary/50 transition-colors print:hidden"
-          >
-            Print Ledger
+    <div class="space-y-4 print-landscape" id="print-section">
+      <header class="flex flex-wrap items-center justify-between gap-3">
+        <!-- Letterhead, printed only -->
+        <div class="hidden w-full print:block">
+          <img src="/public/assets/logo.png" alt="Company Logo" class="h-[90px] w-auto" />
+          <p class="text-xl font-bold text-gray-800">{{ agentData?.agent_data?.company_name }}</p>
+          <p class="text-gray-600">{{ agentData?.agent_data?.phone }}</p>
+          <p class="text-gray-600">{{ agentData?.agent_data?.company_email }}</p>
+        </div>
+        <h1 class="text-2xl font-extrabold text-slate-900">Transactions</h1>
+        <div class="flex flex-wrap items-center gap-2 print:hidden">
+          <input v-model="startDate" type="date" aria-label="Start date" class="h-11 rounded border border-slate-200 bg-white px-3 text-sm text-slate-700 focus:border-primary focus:ring-primary/30" />
+          <span class="text-sm text-slate-400">to</span>
+          <input v-model="endDate" type="date" aria-label="End date" class="h-11 rounded border border-slate-200 bg-white px-3 text-sm text-slate-700 focus:border-primary focus:ring-primary/30" />
+          <button type="button" class="inline-flex h-11 items-center gap-2 rounded bg-gradient-to-b from-[hsl(var(--primary-button-start))] to-[hsl(var(--primary-button-end))] px-4 py-2 text-sm font-semibold text-white transition hover:brightness-95" @click="fetchAgentLedger">
+            <Search class="h-4 w-4" /> Search
+          </button>
+          <button type="button" class="h-11 rounded border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 hover:border-primary/50" @click="printLedger">
+            Print ledger
           </button>
         </div>
       </header>
-      <!-- Date Filter Section - Added -->
-      <div class="mb-6 print:hidden">
-        <div class="flex flex-col md:flex-row gap-4 items-end">
-          <div class="w-full md:w-auto">
-            <label for="start-date" class="block text-sm font-medium text-gray-700 mb-1">Start Date</label>
-            <input 
-            v-model="startDate"
-              type="date" 
-              id="start-date"
-              class="w-full md:w-48 px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-primary focus:border-primary"
-            />
-          </div>
-          <div class="w-full md:w-auto">
-            <label for="end-date" class="block text-sm font-medium text-gray-700 mb-1">End Date</label>
-            <input 
-            v-model="endDate"
-              type="date" 
-              id="end-date"
-              class="w-full md:w-48 px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-primary focus:border-primary"
-            />
-          </div>
-          <button @click="fetchAgentLedger"
-            class="w-full md:w-auto flex items-center justify-center gap-2 px-4 py-2 bg-primary text-white rounded-md shadow hover:bg-primary/50 transition-colors"
-          >
-            <Search class="w-4 h-4" />
-            Search
-          </button>
-        </div>
-      </div>
-     
 
-      <!-- Ledger Section -->
-      <section>
-        <div>
-          <div class="flex items-center justify-between mb-4">
-            <span class="text-3xl font-medium">Ledgers</span>
-          </div>
-          <div class="overflow-x-auto">
-            <table class="min-w-full bg-white border border-gray-200 shadow-md rounded-lg">
-              <thead>
-                <tr class="text-left bg-gray-100">
-                  <th class="px-6 py-3 text-sm font-medium text-gray-700">
-                    Date
-                  </th>
-                  <th class="px-6 py-3 text-sm font-medium text-gray-700">
-                    Transaction Type
-                  </th>
-                  <th class="px-6 py-3 text-sm font-medium text-gray-700">
-                    Reference ID
-                  </th>
-                  <th class="px-6 py-3 text-sm font-medium text-gray-700">
-                    Details
-                  </th>
-                  <th class="px-6 py-3 text-sm font-medium text-gray-700">
-                    Debit
-                  </th>
-                  <th class="px-6 py-3 text-sm font-medium text-gray-700">
-                    Credit
-                  </th>
-                  <th class="px-6 py-3 text-sm font-medium text-gray-700">
-                    Balance
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
+      <section class="overflow-hidden rounded bg-white shadow-xs">
+        <p v-if="!agentLedger?.ledger?.length" class="px-4 py-10 text-center text-sm text-slate-500">No transactions for these dates.</p>
+        <div v-else class="overflow-x-auto">
+          <table class="min-w-full">
+            <thead>
+              <tr class="bg-[hsl(var(--primary)/0.08)] text-left text-xs text-[hsl(var(--primary-dark))]">
+                <th class="px-4 py-3 font-bold">Date</th>
+                <th class="px-4 py-3 font-bold">Type</th>
+                <th class="px-4 py-3 font-bold">Reference</th>
+                <th class="px-4 py-3 font-bold">Details</th>
+                <th class="px-4 py-3 text-right font-bold">Debit</th>
+                <th class="px-4 py-3 text-right font-bold">Credit</th>
+                <th class="px-4 py-3 text-right font-bold">Balance</th>
+              </tr>
+            </thead>
+            <tbody>
                 <!-- Loop through the agentLedger data -->
                 <tr
                   v-for="(transaction, index) in agentLedger?.ledger"
                   :key="index"
                   class="border-t"
                 >
-                  <td class="px-6 py-4 text-sm text-gray-800">
+                  <td class="px-4 py-3 text-sm text-gray-800">
                     {{ formatDate(transaction.date) }}
                   </td>
-                  <td class="px-6 py-4 text-sm text-gray-800">
+                  <td class="px-4 py-3 text-sm text-gray-800">
                     <div>{{ formatTransactionType(transaction?.transaction_type) }}</div>
                     <p v-if="transaction?.transaction_type === 'manually_issued'"
                       class="mt-1 inline-block rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">
                       Manually issued (no ledger deduction)
                     </p>
                   </td>
-                  <td class="px-6 py-4 text-sm text-gray-800">
+                  <td class="px-4 py-3 text-sm text-gray-800">
                     <button
                       v-if="canOpenReference(transaction)"
                       @click="openReferenceLink(transaction)"
@@ -426,7 +371,7 @@ onBeforeUnmount(() => window.removeEventListener("currency-changed", refreshForC
                       {{ getReferenceLabel(transaction) }}
                     </span>
                   </td>
-                  <td class="px-6 py-4 text-sm text-gray-800">
+                  <td class="px-4 py-3 text-sm text-gray-800">
                     <div class="flex items-center gap-2">
                       <span>{{ getDetailsLabel(transaction) }}</span>
                       <button
@@ -438,7 +383,7 @@ onBeforeUnmount(() => window.removeEventListener("currency-changed", refreshForC
                       </button>
                     </div>
                   </td>
-                  <td class="px-6 py-4 text-sm text-red-600">
+                  <td class="px-4 py-3 text-sm whitespace-nowrap text-right text-red-600">
                     <!-- Display Debit value, if 0 show '-' -->
                     {{
                       Number(transaction.debit) !== 0
@@ -446,7 +391,7 @@ onBeforeUnmount(() => window.removeEventListener("currency-changed", refreshForC
                         : "-"
                     }}
                   </td>
-                  <td class="px-6 py-4 text-sm text-gray-600">
+                  <td class="px-4 py-3 text-sm whitespace-nowrap text-right text-gray-600">
                     <!-- Display Credit value, if 0 show '-' -->
                     {{
                       Number(transaction?.credit) !== 0
@@ -454,13 +399,12 @@ onBeforeUnmount(() => window.removeEventListener("currency-changed", refreshForC
                         : "-"
                     }}
                   </td>
-                  <td class="px-6 py-4 text-sm text-gray-800">
+                  <td class="whitespace-nowrap px-4 py-3 text-right text-sm font-bold text-gray-900">
                     {{ formatAmount(transaction.balance_money?.amount, transaction.balance_money?.currency) }}
                   </td>
                 </tr>
               </tbody>
-            </table>
-          </div>
+          </table>
         </div>
       </section>
       <footer class="print-footer hidden print:block mt-8 pt-4 border-t border-gray-200">

@@ -384,60 +384,29 @@ watch(user, (newUser) => {
 <template>
 
 
-    <div class="space-y-6">
-        <div class="max-w-full mx-auto">
-            <div class="bg-white rounded-lg overflow-hidden">
-                <div class="">
-                    <h1 class="text-2xl font-bold text-gray-800 mb-2">
-                        Deposits Overview
-                    </h1>
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <div class="bg-primary/10 rounded-lg p-4 flex items-center">
-                            <Receipt class="h-8 w-8 text-primary mr-4" />
-                            <div>
-                                <p class="text-sm font-medium text-primary">Balance</p>
-                                <p class="text-2xl font-bold text-primary">
-                                    {{ formatAmount(agentLedger?.balance_money?.amount, agentLedger?.balance_money?.currency) }}
-                                </p>
-                            </div>
-                        </div>
-                        <!-- <div class="bg-green-50 rounded-lg p-4 flex items-center">
-                            <CheckCircleIcon class="h-8 w-8 text-green-500 mr-4" />
-                            <div>
-                                <p class="text-sm font-medium text-green-600">Approved Deposits</p>
-                                <p class="text-2xl font-bold text-green-800">
-                                    {{ formatAmount(agentDepositData?.totalApprovedDeposits?.amount, agentDepositData?.totalApprovedDeposits?.currency) }}
-                                </p>
-                            </div>
-                        </div>
-                        <div class="bg-yellow-50 rounded-lg p-4 flex items-center">
-                            <Receipt class="h-8 w-8 text-yellow-500 mr-4" />
-                            <div>
-                                <p class="text-sm font-medium text-yellow-600">Total Pending Deposits</p>
-                                <p class="text-2xl font-bold text-yellow-800">
-                                    {{ formatAmount(agentDepositData?.totalPendingDeposits?.amount, agentDepositData?.totalPendingDeposits?.currency) }}
-                                </p>
-                            </div>
-                        </div> -->
-                    </div>
-                    <p v-if="agentDepositData?.legacy_unconverted_count"
-                        class="mt-3 text-sm text-amber-700">
-                        {{ agentDepositData.legacy_unconverted_count }} older deposit(s) are excluded from the AED balance because their locked historical rate is unavailable.
-                    </p>
-                </div>
-            </div>
+    <div class="space-y-4">
+        <h1 class="text-2xl font-extrabold text-slate-900">Deposits</h1>
+
+        <div class="rounded bg-gradient-to-r from-[hsl(var(--primary-dark))] to-primary p-5 text-white">
+            <p class="text-sm font-semibold text-white/80">Wallet balance</p>
+            <p class="mt-1 break-words text-3xl font-extrabold">
+                {{ formatAmount(agentLedger?.balance_money?.amount, agentLedger?.balance_money?.currency) }}
+            </p>
+            <p v-if="agentDepositData?.legacy_unconverted_count" class="mt-2 text-sm text-amber-200">
+                {{ agentDepositData.legacy_unconverted_count }} older deposit(s) are excluded from the AED balance because their locked historical rate is unavailable.
+            </p>
         </div>
 
         <!-- Available bank accounts -->
         <section v-if="banks.length"
-            class="mb-4 overflow-hidden rounded-lg border border-slate-200 bg-gradient-to-br from-white via-white to-primary/5 shadow-sm">
+            class="overflow-hidden rounded bg-white shadow-xs">
             <div class="flex items-start justify-between gap-3 border-b border-slate-100 px-4 py-3">
                 <div>
                     <p class="text-xs font-semibold uppercase tracking-[0.16em] text-primary">Bank transfer</p>
                     <h2 class="mt-1 text-xl font-bold text-slate-900">Select bank account</h2>
                     <p class="mt-1 text-sm text-slate-500">Choose the account where you sent the funds.</p>
                 </div>
-                <span class="hidden rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-500 sm:block">Scroll to view all</span>
+                
             </div>
 
             <div class="flex gap-3 overflow-x-auto px-4 py-3 snap-x snap-mandatory">
@@ -482,8 +451,8 @@ watch(user, (newUser) => {
         </section>
 
         <!-- Deposit section -->
-        <div class="bg-white rounded-lg mb-3">
-            <span class="text-2xl font-bold">New Deposit</span>
+        <div class="rounded bg-white p-5 shadow-xs">
+            <h2 class="mb-4 text-lg font-bold text-slate-900">New deposit</h2>
             <div class="space-y-6">
                 <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                     <div class="grid content-start gap-1">
@@ -634,22 +603,20 @@ watch(user, (newUser) => {
 
 
 
-        <div>
-            <div class="bg-white px-4 rounded-lg border border-gray-200">
-                <div
-                    class="flex flex-col py-4 space-y-3 lg:flex-row lg:items-center lg:justify-between lg:space-y-0 lg:space-x-4">
-                    <div class="flex items-center flex-1 space-x-4">
-                        <div class="relative w-full max-w-sm items-center">
-                            <Input v-model="depositSearch" id="search" type="search" placeholder="Search deposits..." class="pl-10" />
-                            <span class="absolute start-0 inset-y-0 flex items-center justify-center px-2">
-                                <Search class="size-4 text-muted-foreground" />
-                            </span>
-                        </div>
+        <!-- Deposit history -->
+        <div class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <h2 class="text-lg font-bold text-slate-900">Deposit history</h2>
+                <div class="flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto sm:flex-1 sm:justify-end">
+                    <div class="relative min-w-[180px] flex-1 sm:max-w-xs">
+                        <Search class="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                        <input v-model="depositSearch" type="search" aria-label="Search deposits" placeholder="Search deposits"
+                            class="h-11 w-full rounded border border-slate-200 bg-white pl-10 pr-4 text-sm text-slate-900 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30" />
                     </div>
                     <Popover>
                         <PopoverTrigger as-child>
                             <Button variant="outline"
-                                :class="cn('w-full sm:w-[280px] justify-start text-left font-normal bg-white text-xs sm:text-sm', !value && 'text-muted-foreground')">
+                                :class="cn('h-11 justify-start rounded bg-white text-left text-sm font-semibold text-slate-700', !value && 'text-muted-foreground')">
                                 <CalendarIcon class="mr-2 h-3 w-3 sm:h-4 sm:w-4 flex-shrink-0" />
                                 <span class="truncate">
                                     <template v-if="value?.start">
@@ -661,7 +628,7 @@ watch(user, (newUser) => {
                                             {{ df.format(value.start.toDate(getLocalTimeZone())) }}
                                         </template>
                                     </template>
-                                    <template v-else> Pick a date </template>
+                                    <template v-else>Deposit dates</template>
                                 </span>
                             </Button>
                         </PopoverTrigger>
@@ -672,92 +639,54 @@ watch(user, (newUser) => {
                                 @click="value = { start: undefined, end: undefined }">Clear dates</button>
                         </PopoverContent>
                     </Popover>
-                    <div
-                        class="flex flex-col flex-shrink-0 space-y-3 md:flex-row md:items-center lg:justify-end md:space-y-0 md:space-x-3">
-                        <Button variant="outline" @click="printDeposits" class="flex items-center bg-white">
-                            <Printer class="w-4 h-4 mr-2" /> Print
-                        </Button>
-                    </div>
-                </div>
-                <section v-if="!loading && filteredDeposits.length > 0"
-                    class="bg-gray-50">
-                    <div class="bg-white shadow-sm rounded-lg overflow-hidden">
-                        <div class="overflow-x-auto">
-                            <table class="w-full min-w-[1000px] text-sm text-left text-gray-500">
-                                <thead class="text-xs text-gray-700 uppercase bg-gray-100">
-                                    <tr>
-                                        <th scope="col" class="px-3 py-3">Receipt Reference</th>
-                                        <th scope="col" class="px-1 py-3">Date</th>
-                                        <th scope="col" class="px-1 py-3">Payment Method</th>
-                                        <th scope="col" class="px-1 py-3">Payment Type</th>
-                                        <th scope="col" class="px-1 py-3">Additional Details</th>
-                                        <th scope="col" class="px-1 py-3">Deposit Status</th>
-                                        <th scope="col" class="px-1 py-3">Amount</th>
-                                        <th scope="col" class="px-1 py-3">Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr v-for="deposit in filteredDeposits" :key="deposit.id"
-                                        class="bg-white border-b hover:bg-gray-50">
-                                        <td class="px-3 py-4 font-medium text-gray-900 whitespace-nowrap">
-                                            {{ deposit.receipt_reference || "_" }}
-                                        </td>
-                                        <td class="px-1 py-4">{{ deposit.date || "_" }}</td>
-                                        <td class="px-1 py-4">
-                                            <span class="inline-flex items-center gap-1">
-                                                <CreditCard v-if="deposit.payment_method === 'abhipay'"
-                                                    class="w-3 h-3 text-green-600" />
-                                                <span>{{ deposit.payment_method === 'abhipay' ? 'Abhi Pay' : (deposit.payment_type === 'cash' ? 'Cash' : 'Bank Transfer') }}</span>
-                                            </span>
-                                        </td>
-                                        <td class="px-1 py-4">{{ deposit?.payment_type || "_" }}</td>
-                                        <td class="px-1 py-4">{{ deposit.additional_details || "_" }}</td>
-                                        <td class="px-1 py-4">
-                                            <span :class="{
-                                                'text-yellow-700 bg-yellow-200 rounded-lg p-2': deposit.deposit_status === 'pending',
-                                                'text-gray-600 bg-gray-200 rounded-lg p-2': deposit.deposit_status === 'approved',
-                                                'text-red-500 bg-red-200 p-2 rounded-lg': deposit.deposit_status === 'rejected',
-                                                uppercase: true,
-                                            }">
-                                                {{ deposit.deposit_status || "_" }}
-                                            </span>
-                                            <p v-if="deposit.deposit_status === 'rejected' && deposit.rejection_reason"
-                                                class="mt-1 max-w-[220px] truncate text-xs text-red-600"
-                                                :title="deposit.rejection_reason">
-                                                Reason: {{ deposit.rejection_reason }}
-                                            </p>
-                                        </td>
-                                        <td class="px-1 py-4">{{ formatAmount(deposit.source_money?.amount ?? deposit.amount, deposit.source_money?.currency ?? deposit.currency) }}</td>
-                                        <td class="px-1 py-4">
-                                            <div class="flex space-x-2">
-                                                <button @click="openDialog(deposit)" aria-label="View deposit details"
-                                                    class="text-gray-600 hover:text-gray-900">
-                                                    <EyeIcon class="w-5 h-5" />
-                                                </button>
-                                                <button @click="deleteDeposit(deposit.id)" aria-label="Delete deposit"
-                                                    class="text-red-600 hover:text-red-900"
-                                                    :hidden="deposit.deposit_status === 'approved'"
-                                                    :class="{ 'opacity-50 cursor-not-allowed': deposit.deposit_status === 'approved' }">
-                                                    <TrashIcon class="w-5 h-5" />
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </section>
-                <div v-else-if="loading" class="p-6 text-center">
-                    <LoaderIcon class="w-8 h-8 animate-spin mx-auto text-gray-500" />
-                    <p class="mt-2 text-gray-600">Loading deposits...</p>
-                </div>
-                <div v-else class="p-6 text-center">
-                    <InboxIcon class="w-16 h-16 mx-auto text-gray-400" />
-                    <p class="mt-4 text-lg font-semibold text-gray-600">No deposits found</p>
-                    <p class="mt-2 text-gray-500">No deposits match the selected filters.</p>
+                    <button type="button" class="inline-flex h-11 items-center gap-2 rounded border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 hover:border-primary/50" @click="printDeposits">
+                        <Printer class="h-4 w-4" /> Print
+                    </button>
                 </div>
             </div>
+
+            <div v-if="loading" class="rounded bg-white p-6 text-center">
+                <LoaderIcon class="mx-auto h-8 w-8 animate-spin text-primary" />
+                <p class="mt-2 text-sm text-slate-500">Loading deposits…</p>
+            </div>
+            <div v-else-if="!filteredDeposits.length" class="rounded border-2 border-dashed border-slate-200 bg-white px-4 py-10 text-center">
+                <InboxIcon class="mx-auto h-10 w-10 text-slate-300" />
+                <p class="mt-3 font-semibold text-slate-800">No deposits found</p>
+                <p class="mt-1 text-sm text-slate-500">No deposits match the selected filters.</p>
+            </div>
+
+            <article v-for="deposit in loading ? [] : filteredDeposits" :key="deposit.id" class="flex min-w-0 flex-col overflow-hidden rounded bg-white shadow-xs md:flex-row">
+                <div class="flex shrink-0 flex-col justify-center bg-[hsl(var(--primary)/0.08)] px-4 py-4 text-[hsl(var(--primary-dark))] md:w-48">
+                    <p class="break-words text-lg font-extrabold">{{ formatAmount(deposit.source_money?.amount ?? deposit.amount, deposit.source_money?.currency ?? deposit.currency) }}</p>
+                    <p class="text-xs opacity-75">{{ deposit.date || "—" }}</p>
+                </div>
+                <div class="grid min-w-0 flex-1 grid-cols-2 items-center gap-4 p-4 text-sm lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_8rem_auto]">
+                    <div class="min-w-0">
+                        <p class="text-xs text-slate-400">Receipt reference</p>
+                        <p class="break-all font-bold text-slate-900">{{ deposit.receipt_reference || "—" }}</p>
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-xs text-slate-400">{{ deposit.payment_method === 'abhipay' ? 'Abhi Pay' : (deposit.payment_type === 'cash' ? 'Cash' : 'Bank transfer') }}</p>
+                        <p class="break-words font-bold text-slate-800">{{ deposit.payment_type || "—" }}</p>
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-xs text-slate-400">Details</p>
+                        <p class="break-words text-slate-700">{{ deposit.additional_details || "—" }}</p>
+                    </div>
+                    <div class="min-w-0">
+                        <span class="inline-block rounded px-3 py-1 text-xs font-semibold first-letter:uppercase" :class="deposit.deposit_status === 'approved' ? 'bg-emerald-50 text-emerald-700' : deposit.deposit_status === 'rejected' ? 'bg-rose-50 text-destructive' : 'bg-amber-100 text-amber-800'">
+                            {{ deposit.deposit_status || "—" }}
+                        </span>
+                        <p v-if="deposit.deposit_status === 'rejected' && deposit.rejection_reason" class="mt-1 truncate text-xs text-rose-600" :title="deposit.rejection_reason">{{ deposit.rejection_reason }}</p>
+                    </div>
+                    <div class="col-span-2 flex items-center gap-3 lg:col-span-1 lg:justify-end">
+                        <button v-if="deposit.deposit_status !== 'approved'" type="button" aria-label="Delete deposit" class="text-rose-600 hover:text-rose-800" @click="deleteDeposit(deposit.id)">
+                            <TrashIcon class="h-5 w-5" />
+                        </button>
+                        <button type="button" class="rounded bg-gradient-to-b from-[hsl(var(--primary-button-start))] to-[hsl(var(--primary-button-end))] px-4 py-2 text-sm font-semibold text-white transition hover:brightness-95" @click="openDialog(deposit)">View</button>
+                    </div>
+                </div>
+            </article>
         </div>
         <div v-if="showDialog" id="deposit-dialog" class="fixed inset-0 z-50 overflow-y-auto"
             aria-labelledby="modal-title" role="dialog" aria-modal="true">

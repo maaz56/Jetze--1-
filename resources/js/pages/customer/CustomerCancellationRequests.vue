@@ -6,17 +6,12 @@ import { useAuthStore } from "@/services/stores/auth";
 import { toast } from "vue3-toastify";
 import {
     Clock,
-    CheckCircle2,
-    XCircle,
     AlertTriangle,
     Ban,
     Search,
-    Filter,
-    CircleChevronRight,
     Plus,
     RefreshCw,
     X,
-    Eye,
     Loader2,
 } from "lucide-vue-next";
 import {
@@ -59,12 +54,12 @@ const isSubmittingNew = ref(false);
 const newReqError = ref("");
 
 const statusCards = [
-    { key: "all", label: "All", hint: "Total Requests", icon: Filter, text: "text-purple-700", iconColor: "text-purple-600", active: "border-purple-600 bg-purple-50/50 ring-1 ring-purple-600" },
-    { key: "pending", label: "Pending", hint: "Under Review", icon: Clock, text: "text-amber-700", iconColor: "text-amber-500", active: "border-amber-500 bg-amber-50/50 ring-1 ring-amber-500" },
-    { key: "processing", label: "Processing", hint: "In Progress", icon: RefreshCw, text: "text-blue-700", iconColor: "text-blue-500", active: "border-blue-500 bg-blue-50/50 ring-1 ring-blue-500" },
-    { key: "approved", label: "Approved", hint: "Completed", icon: CheckCircle2, text: "text-emerald-700", iconColor: "text-emerald-500", active: "border-emerald-500 bg-emerald-50/50 ring-1 ring-emerald-500" },
-    { key: "rejected", label: "Rejected", hint: "Declined", icon: XCircle, text: "text-rose-700", iconColor: "text-rose-500", active: "border-rose-500 bg-rose-50/50 ring-1 ring-rose-500" },
-    { key: "cancelled", label: "Cancelled", hint: "Withdrawn", icon: Ban, text: "text-gray-700", iconColor: "text-gray-500", active: "border-gray-500 bg-gray-50 ring-1 ring-gray-500" },
+    { key: "all", label: "All" },
+    { key: "pending", label: "Pending" },
+    { key: "processing", label: "Processing" },
+    { key: "approved", label: "Approved" },
+    { key: "rejected", label: "Rejected" },
+    { key: "cancelled", label: "Cancelled" },
 ];
 
 const errorMessage = (err, fallback) =>
@@ -257,206 +252,106 @@ onMounted(() => {
 </script>
 
 <template>
-    <div class="space-y-6">
-        <!-- Header -->
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div>
-                <h2 class="text-2xl font-bold text-gray-900 tracking-tight">Cancellation & Refund Requests</h2>
-                <p class="text-sm text-gray-500 mt-1">
-                    Submit ticket void or refund requests and track their status in real time.
-                </p>
-            </div>
-            <div class="flex items-center gap-3">
-                <button
-                    @click="openNewModal"
-                    class="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-primary hover:bg-primary/90 rounded-lg shadow-sm transition"
-                >
-                    <Plus class="w-4 h-4" />
-                    New Request
-                </button>
-                <button
-                    @click="refresh"
-                    class="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 shadow-sm transition"
-                >
-                    <RefreshCw class="w-4 h-4" :class="{ 'animate-spin': isLoading }" />
-                    Refresh
+    <div class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <h1 class="text-2xl font-extrabold text-slate-900">Cancellations</h1>
+            <div class="flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto sm:flex-1 sm:justify-end">
+                <div class="relative min-w-[180px] flex-1 sm:max-w-xs">
+                    <Search class="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                    <input
+                        v-model="searchQuery"
+                        type="search"
+                        maxlength="100"
+                        aria-label="Search requests"
+                        placeholder="PNR or passenger, then Enter"
+                        class="h-11 w-full rounded border border-slate-200 bg-white pl-10 pr-4 text-sm text-slate-900 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
+                        @keyup.enter="fetchRequests(1)"
+                    />
+                </div>
+                <select v-model="filterType" aria-label="Request type" class="h-11 rounded border border-slate-200 bg-white pl-3 pr-8 text-sm font-semibold text-slate-700 focus:border-primary focus:ring-primary/30" @change="fetchRequests(1)">
+                    <option value="all">All types</option>
+                    <option value="void">Void only</option>
+                    <option value="refund">Refund only</option>
+                </select>
+                <button type="button" class="inline-flex h-11 items-center gap-2 rounded bg-gradient-to-b from-[hsl(var(--primary-button-start))] to-[hsl(var(--primary-button-end))] px-4 py-2 text-sm font-semibold text-white transition hover:brightness-95" @click="openNewModal">
+                    <Plus class="h-4 w-4" /> New request
                 </button>
             </div>
         </div>
 
-        <!-- Status cards -->
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+        <div class="flex flex-wrap items-center gap-2">
             <button
                 v-for="card in statusCards"
                 :key="card.key"
+                type="button"
+                :aria-pressed="activeStatus === card.key"
+                class="cursor-pointer rounded border px-4 py-2 text-sm font-semibold transition"
+                :class="activeStatus === card.key ? 'border-primary bg-primary text-white' : 'border-slate-200 bg-white text-slate-700 hover:border-primary/50'"
                 @click="handleTabChange(card.key)"
-                :class="[
-                    'p-4 rounded-xl border text-left transition-all',
-                    activeStatus === card.key ? `${card.active} shadow-sm` : 'border-gray-200 bg-white hover:border-gray-300',
-                ]"
             >
-                <div class="flex items-center justify-between">
-                    <span :class="['text-xs font-semibold uppercase tracking-wider', card.text]">{{ card.label }}</span>
-                    <component :is="card.icon" :class="['w-4 h-4', card.iconColor]" />
-                </div>
-                <div class="text-2xl font-bold text-gray-900 mt-2">{{ counts[card.key] || 0 }}</div>
-                <div class="text-xs text-gray-500 mt-0.5">{{ card.hint }}</div>
+                {{ card.label }} <span class="tabular-nums">{{ counts[card.key] || 0 }}</span>
             </button>
+            <div class="ml-auto flex items-center gap-4 text-xs font-semibold text-slate-500">
+                <button v-if="searchQuery || filterType !== 'all'" type="button" class="hover:text-primary" @click="resetFilters">Reset filters</button>
+                <button type="button" class="inline-flex items-center gap-1.5 hover:text-primary" @click="refresh">
+                    <RefreshCw class="h-3.5 w-3.5" :class="{ 'animate-spin': isLoading }" /> Refresh
+                </button>
+            </div>
         </div>
 
-        <!-- Filter bar -->
-        <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm flex flex-col sm:flex-row gap-3 items-center justify-between">
-            <div class="flex items-center gap-3 w-full sm:w-auto">
-                <div class="relative w-full sm:w-64">
-                    <Search class="w-4 h-4 text-gray-400 absolute left-3 top-3 pointer-events-none" />
-                    <input
-                        v-model="searchQuery"
-                        @keyup.enter="fetchRequests(1)"
-                        type="text"
-                        maxlength="100"
-                        placeholder="Search PNR or pax name..."
-                        class="w-full pl-9 pr-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
-                    />
-                </div>
-                <select
-                    v-model="filterType"
-                    @change="fetchRequests(1)"
-                    class="py-2 px-3 text-sm border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
-                >
-                    <option value="all">All Types</option>
-                    <option value="void">Void Only</option>
-                    <option value="refund">Refund Only</option>
-                </select>
-            </div>
-            <button @click="resetFilters" class="text-xs text-gray-500 hover:text-gray-800 transition">
-                Reset Filters
-            </button>
+        <div v-if="isLoading" class="flex min-h-64 flex-col items-center justify-center rounded bg-white" role="status" aria-live="polite">
+            <Loader2 class="h-9 w-9 animate-spin text-primary" />
+            <p class="mt-3 text-sm font-medium text-slate-500">Loading requests…</p>
         </div>
 
-        <!-- Table -->
-        <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
-            <div class="overflow-x-auto">
-                <table class="w-full text-left text-sm text-gray-700">
-                    <thead class="bg-gray-50/80 border-b border-gray-200 text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                        <tr>
-                            <th class="px-4 py-3.5">Requested At</th>
-                            <th class="px-4 py-3.5">Type</th>
-                            <th class="px-4 py-3.5">PNR / Ref</th>
-                            <th class="px-4 py-3.5">Provider</th>
-                            <th class="px-4 py-3.5">Passengers</th>
-                            <th class="px-4 py-3.5">Ticket Amount</th>
-                            <th class="px-4 py-3.5">Status</th>
-                            <th class="px-4 py-3.5">Refund / Penalty</th>
-                            <th class="px-4 py-3.5 text-right">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-gray-200">
-                        <tr v-if="isLoading">
-                            <td colspan="9" class="px-4 py-12 text-center text-gray-500">
-                                <div class="inline-flex items-center gap-2">
-                                    <RefreshCw class="w-4 h-4 animate-spin text-primary" />
-                                    Loading requests...
-                                </div>
-                            </td>
-                        </tr>
-                        <tr v-else-if="requests.length === 0">
-                            <td colspan="9" class="px-4 py-16 text-center">
-                                <div class="max-w-sm mx-auto text-center space-y-2">
-                                    <Clock class="w-8 h-8 text-gray-300 mx-auto" />
-                                    <p class="font-medium text-gray-700">No requests found</p>
-                                    <p class="text-xs text-gray-400">You haven't submitted any {{ activeStatus !== 'all' ? activeStatus : '' }} cancellation requests.</p>
-                                </div>
-                            </td>
-                        </tr>
-                        <tr v-else v-for="req in requests" :key="req.id" class="hover:bg-gray-50/60 transition">
-                            <td class="px-4 py-3 text-xs text-gray-600 whitespace-nowrap">
-                                <div>{{ formatRequestDate(req.created_at) }}</div>
-                                <div v-if="req.customer_remarks" class="text-gray-400 italic mt-0.5 truncate max-w-[140px]" :title="req.customer_remarks">
-                                    "{{ req.customer_remarks }}"
-                                </div>
-                            </td>
-                            <td class="px-4 py-3">
-                                <span :class="['inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold uppercase', req.type === 'refund' ? 'bg-blue-100 text-blue-800' : 'bg-purple-100 text-purple-800']">
-                                    {{ req.type }}
-                                </span>
-                            </td>
-                            <td class="px-4 py-3 font-semibold text-gray-900 whitespace-nowrap">
-                                {{ bookingRef(req.booking, req.booking_id) }}
-                            </td>
-                            <td class="px-4 py-3 text-xs font-medium text-gray-700 capitalize">
-                                {{ req.booking?.flight_provider || 'N/A' }}
-                            </td>
-                            <td class="px-4 py-3 text-xs text-gray-600">
-                                <span class="font-medium text-gray-800">{{ req.passengers?.length || 0 }}</span> pax
-                            </td>
-                            <td class="px-4 py-3 whitespace-nowrap font-medium text-gray-900">
-                                {{ formatMoney(req.ticket_amount, req.currency) }}
-                            </td>
-                            <td class="px-4 py-3 whitespace-nowrap">
-                                <span :class="['inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium', requestStatusStyle(req.status).badge]">
-                                    <span class="w-1.5 h-1.5 rounded-full" :class="requestStatusStyle(req.status).dot"></span>
-                                    {{ req.status }}
-                                </span>
-                            </td>
-                            <td class="px-4 py-3 text-xs whitespace-nowrap">
-                                <div v-if="req.status === 'approved'">
-                                    <div class="text-emerald-700 font-semibold">+ {{ formatMoney(req.refund_amount, req.currency) }}</div>
-                                    <div v-if="Number(req.penalty_amount) > 0" class="text-rose-600 text-xs">- {{ formatMoney(req.penalty_amount, req.currency) }} penalty</div>
-                                </div>
-                                <div v-else-if="req.admin_remarks" class="text-gray-500 italic max-w-[140px] truncate" :title="req.admin_remarks">
-                                    "{{ req.admin_remarks }}"
-                                </div>
-                                <div v-else class="text-gray-300">—</div>
-                            </td>
-                            <td class="px-4 py-3 text-right whitespace-nowrap">
-                                <div class="inline-flex items-center gap-1.5">
-                                    <button @click="openDetailsModal(req)" class="p-1.5 text-gray-500 hover:text-gray-800 rounded-lg hover:bg-gray-100 transition" title="View Details">
-                                        <Eye class="w-4 h-4" />
-                                    </button>
-                                    <button @click="navigateToBookingDetails(req)" class="p-1.5 text-primary rounded-lg hover:bg-primary/10 transition" title="View Booking">
-                                        <CircleChevronRight class="w-4 h-4" />
-                                    </button>
-                                    <button
-                                        v-if="req.status === 'pending'"
-                                        @click="openCancelModal(req)"
-                                        class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg transition"
-                                        title="Cancel this request"
-                                    >
-                                        <Ban class="w-3.5 h-3.5" />
-                                        Cancel
-                                    </button>
-                                </div>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
+        <div v-else-if="requests.length === 0" class="rounded border-2 border-dashed border-slate-200 bg-white px-4 py-10 text-center">
+            <Clock class="mx-auto h-10 w-10 text-slate-300" />
+            <p class="mt-3 font-semibold text-slate-800">No requests found</p>
+            <p class="mt-1 text-sm text-slate-500">You haven't submitted any {{ activeStatus !== 'all' ? activeStatus : '' }} cancellation requests.</p>
+        </div>
 
-            <!-- Pagination -->
-            <div v-if="pagination.total > 0" class="px-4 py-3 border-t border-gray-200 bg-gray-50/50 flex items-center justify-between text-xs text-gray-500">
-                <div>
-                    Showing <span class="font-medium text-gray-700">{{ ((pagination.current_page - 1) * pagination.per_page) + 1 }}</span>
-                    to <span class="font-medium text-gray-700">{{ Math.min(pagination.current_page * pagination.per_page, pagination.total) }}</span>
-                    of <span class="font-medium text-gray-700">{{ pagination.total }}</span> results
+        <div v-else class="space-y-3">
+            <article v-for="req in requests" :key="req.id" class="flex min-w-0 flex-col overflow-hidden rounded bg-white shadow-xs md:flex-row">
+                <div class="flex shrink-0 flex-col justify-center bg-[hsl(var(--primary)/0.08)] px-4 py-4 text-[hsl(var(--primary-dark))] md:w-44">
+                    <p class="break-all text-xl font-extrabold">{{ bookingRef(req.booking, req.booking_id) }}</p>
+                    <p class="text-xs capitalize opacity-75">{{ req.type }} · {{ req.booking?.flight_provider || 'N/A' }}</p>
                 </div>
-                <div class="flex items-center gap-2">
-                    <button
-                        :disabled="pagination.current_page <= 1"
-                        @click="fetchRequests(pagination.current_page - 1)"
-                        class="px-2.5 py-1 bg-white border border-gray-300 rounded hover:bg-gray-50 disabled:opacity-50 disabled:pointer-events-none transition"
-                    >
-                        Previous
-                    </button>
-                    <span>Page {{ pagination.current_page }} of {{ pagination.last_page }}</span>
-                    <button
-                        :disabled="pagination.current_page >= pagination.last_page"
-                        @click="fetchRequests(pagination.current_page + 1)"
-                        class="px-2.5 py-1 bg-white border border-gray-300 rounded hover:bg-gray-50 disabled:opacity-50 disabled:pointer-events-none transition"
-                    >
-                        Next
-                    </button>
+                <div class="grid min-w-0 flex-1 grid-cols-2 items-center gap-4 p-4 text-sm lg:grid-cols-4 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)_7rem_auto]">
+                    <div class="min-w-0">
+                        <p class="text-xs text-slate-400">Requested</p>
+                        <p class="font-bold text-slate-800">{{ formatRequestDate(req.created_at) }}</p>
+                        <p class="text-xs text-slate-500">{{ req.passengers?.length || 0 }} passenger(s)</p>
+                        <p v-if="req.customer_remarks" class="truncate text-xs italic text-slate-400" :title="req.customer_remarks">"{{ req.customer_remarks }}"</p>
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-xs text-slate-400">Ticket amount</p>
+                        <p class="break-words font-bold text-slate-900">{{ formatMoney(req.ticket_amount, req.currency) }}</p>
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-xs text-slate-400">Refund / penalty</p>
+                        <template v-if="req.status === 'approved'">
+                            <p class="font-bold text-emerald-700">+ {{ formatMoney(req.refund_amount, req.currency) }}</p>
+                            <p v-if="Number(req.penalty_amount) > 0" class="text-xs text-rose-600">- {{ formatMoney(req.penalty_amount, req.currency) }} penalty</p>
+                        </template>
+                        <p v-else-if="req.admin_remarks" class="truncate italic text-slate-500" :title="req.admin_remarks">"{{ req.admin_remarks }}"</p>
+                        <p v-else class="text-slate-300">—</p>
+                    </div>
+                    <div>
+                        <span class="inline-block rounded px-3 py-1 text-xs font-semibold first-letter:uppercase" :class="requestStatusStyle(req.status).badge">{{ req.status }}</span>
+                    </div>
+                    <div class="col-span-2 flex flex-wrap items-center gap-3 lg:col-span-4 lg:justify-end xl:col-span-1">
+                        <button v-if="req.status === 'pending'" type="button" class="text-xs font-semibold text-rose-600 hover:underline" @click="openCancelModal(req)">Cancel</button>
+                        <button type="button" class="text-xs font-semibold text-slate-500 hover:text-primary" @click="navigateToBookingDetails(req)">Booking</button>
+                        <button type="button" class="rounded bg-gradient-to-b from-[hsl(var(--primary-button-start))] to-[hsl(var(--primary-button-end))] px-4 py-2 text-sm font-semibold text-white transition hover:brightness-95" @click="openDetailsModal(req)">Details</button>
+                    </div>
                 </div>
-            </div>
+            </article>
+        </div>
+
+        <div v-if="!isLoading && pagination.last_page > 1" class="flex items-center justify-between gap-3 text-sm text-slate-500">
+            <button type="button" :disabled="pagination.current_page <= 1" class="rounded border border-slate-200 bg-white px-4 py-2 font-semibold disabled:opacity-50" @click="fetchRequests(pagination.current_page - 1)">Previous</button>
+            <span>Page {{ pagination.current_page }} of {{ pagination.last_page }} · {{ pagination.total }} requests</span>
+            <button type="button" :disabled="pagination.current_page >= pagination.last_page" class="rounded border border-slate-200 bg-white px-4 py-2 font-semibold disabled:opacity-50" @click="fetchRequests(pagination.current_page + 1)">Next</button>
         </div>
 
         <!-- Cancel confirmation modal -->

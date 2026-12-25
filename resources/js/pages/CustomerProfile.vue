@@ -2,7 +2,8 @@
 import Button from "@/components/ui/button/Button.vue";
 import apiClient from "@/config/axios";
 import apiService from "@/services/store/apiService";
-import DateRangePicker from "@/components/common/DateRangePicker.vue";
+import CustomerFlightTrips from "./customer/CustomerFlightTrips.vue";
+import CustomerHotelTrips from "./customer/CustomerHotelTrips.vue";
 
 
 import {
@@ -66,7 +67,6 @@ import { statusLabel } from "@/lib/bookingRequests";
 import moment from "moment";
 import { useAuthStore } from "@/services/stores/auth";
 import { useTransactionStore } from "@/services/stores/transaction";
-import { useHotelStore } from "@/services/stores/hotel";
 
 import {
     FETCH_TRANSACTIONS,
@@ -101,20 +101,8 @@ const bookingsError = ref(null);
 const error = ref(null);
 const authStore = useAuthStore();
 const transactionStore = useTransactionStore();
-const hotelStore = useHotelStore();
-const searchQuery = ref("");
-const dateRange = ref({
-    start: null,
-    end: null,
-});
 const emit = defineEmits(['filter-change']);
 const activeFilter = ref('all');
-const hotelBookingsLoading = ref(false);
-const hotelBookingsError = ref("");
-const hotelBookingsLoaded = ref(false);
-const hotelBookings = computed(() => hotelStore.getBookings);
-const hotelBookingMeta = computed(() => hotelStore.getBookingMeta);
-
 const editingProfile = ref(false);
 const profileSaving = ref(false);
 const profileError = ref('');
@@ -221,8 +209,8 @@ async function fetchBookings() {
             booking_mode: 'B2C',
             userId: user_id.value,
             bookingFilter: activeFilter.value,
-            searchQuery: searchQuery.value,
-            dateRange: dateRange.value
+            searchQuery: '',
+            dateRange: { start: null, end: null },
         });
     } catch (e) {
         bookingsError.value = "Failed to load bookings. Please try again.";
@@ -230,37 +218,6 @@ async function fetchBookings() {
         bookingsLoading.value = false;
     }
 }
-
-async function fetchHotelBookings(page = 1) {
-    hotelBookingsLoading.value = true;
-    hotelBookingsError.value = "";
-
-    try {
-        await hotelStore.fetchHotelBookings({ page });
-        hotelBookingsLoaded.value = true;
-    } catch (e) {
-        hotelBookingsError.value = e.response?.data?.message || "Unable to load hotel bookings.";
-    } finally {
-        hotelBookingsLoading.value = false;
-    }
-}
-
-const formatHotelMoney = (booking) => {
-    const money = booking.price_snapshot?.selling_money || {
-        amount: booking.total_fare,
-        currency: booking.currency,
-    };
-
-    if (money?.amount === null || money?.amount === undefined || !money?.currency) {
-        return "Unavailable";
-    }
-
-    return `${money.currency} ${Number(money.amount).toLocaleString(undefined, {
-        minimumFractionDigits: 0,
-        maximumFractionDigits: 2,
-    })}`;
-};
-
 
 /* ------------------------------------------------------------------ */
 /*  DEPOSITS & LEDGER                                                 */
@@ -375,14 +332,13 @@ const formatDate = (d) =>
 /*  DASHBOARD PRESENTATION                                            */
 /* ------------------------------------------------------------------ */
 const navItems = [
-    { section: 'bookings', label: 'Flight bookings', icon: Plane, hint: 'Your trips and tickets', banner: '/assets/dashboard/wing.webp' },
-    { section: 'hotel-bookings', label: 'Hotel bookings', icon: Building2, hint: 'Stays and vouchers', banner: '/assets/dashboard/banner-hotels.webp' },
-    { section: 'cancellation-requests', label: 'Cancellations', icon: Ban, hint: 'Requests you have sent', banner: '/assets/dashboard/banner-cancellations.webp' },
-    { section: 'deposits', label: 'Deposits', icon: WalletCards, hint: 'Add money and receipts', banner: '/assets/dashboard/banner-deposits.webp' },
-    { section: 'wallet', label: 'Transactions', icon: ListChecks, hint: 'Your account ledger', banner: '/assets/dashboard/banner-transactions.webp' },
-    { section: 'profile', label: 'My profile', icon: UserRound, hint: 'Personal details', banner: '/assets/dashboard/banner-profile.webp' },
+    { section: 'bookings', label: 'Flight bookings', icon: Plane },
+    { section: 'hotel-bookings', label: 'Hotel bookings', icon: Building2 },
+    { section: 'cancellation-requests', label: 'Cancellations', icon: Ban },
+    { section: 'deposits', label: 'Deposits', icon: WalletCards },
+    { section: 'wallet', label: 'Transactions', icon: ListChecks },
+    { section: 'profile', label: 'My profile', icon: UserRound },
 ];
-const activeItem = computed(() => navItems.find((item) => item.section === activeTab.value) || navItems[0]);
 const displayName = computed(() =>
     [customer.value?.name || user.value?.name, customer.value?.last_name].filter(Boolean).join(' ') || 'Traveller');
 
@@ -394,34 +350,9 @@ const statusFilters = computed(() => [
     { value: 'voided', label: 'Voided', count: bookings.value?.total_voided ?? 0 },
 ]);
 
-const statusTones = {
-    ticketed: 'bg-emerald-50 text-emerald-700',
-    booked: 'bg-amber-50 text-amber-700',
-    canceled: 'bg-rose-50 text-rose-700',
-    cancelled: 'bg-rose-50 text-rose-700',
-    voided: 'bg-purple-50 text-purple-700',
-    confirmed: 'bg-emerald-50 text-emerald-700',
-};
-
 function flightData(booking) {
     const data = booking?.flight_data;
     return (typeof data === 'string' ? parseFlightData(data) : data) || {};
-}
-
-function tripRoute(booking) {
-    const data = flightData(booking);
-    const flights = data.leg?.flights || data.flights || [];
-    const dates = data.dates || [];
-    return {
-        from: flights[0]?.from?.iata || dates[0]?.departureLocation || booking.origin || '—',
-        to: flights[flights.length - 1]?.to?.iata || dates[dates.length - 1]?.arrivalLocation || booking.destination || '—',
-    };
-}
-
-function travelDate(booking) {
-    const data = flightData(booking);
-    const value = booking.booking_source == 1 ? data.leg?.flights?.[0]?.departure_at : data.dates?.[0]?.departureDate;
-    return value ? moment(value).format('ddd, DD MMM YYYY') : '—';
 }
 
 const bookingNumber = (booking) =>
@@ -443,14 +374,8 @@ function openBooking(booking) {
 /* ------------------------------------------------------------------ */
 /*  DESTINATION CARD: follows the customer's latest booking           */
 /* ------------------------------------------------------------------ */
-// Cities we hold a photo of; any other destination gets the beach picture
-const cityPhotos = {
-    'dubai': 'dubai', 'abu dhabi': 'abu-dhabi', 'new delhi': 'delhi', 'delhi': 'delhi',
-    'london': 'london', 'istanbul': 'istanbul', 'paris': 'paris', 'bangkok': 'bangkok',
-};
 const latestCity = ref('');
-const destinationPhoto = computed(() =>
-    `/assets/dashboard/${cityPhotos[latestCity.value.toLowerCase()] || 'beach'}.webp`);
+const allFlights = ref([]);
 
 function flightCity(booking) {
     const data = flightData(booking);
@@ -486,6 +411,7 @@ async function fetchLatestDestination() {
     ].filter((trip) => trip.city);
     trips.sort((a, b) => new Date(b.at) - new Date(a.at));
     latestCity.value = trips[0]?.city || '';
+    allFlights.value = flights.value?.data?.bookings || [];
 }
 
 watch(user_id, (id) => { if (id) fetchLatestDestination(); }, { immediate: true });
@@ -500,12 +426,11 @@ watch([user_id, activeTab], ([id, tab]) => {
         fetchAgent();
         fetchBookings();
     }
-    if (tab === 'hotel-bookings') fetchHotelBookings();
 }, { immediate: true });
 </script>
 
 <template>
-    <div class="site-width py-4 lg:py-6">
+    <div class="account-dashboard site-width py-4 lg:py-6">
         <div class="grid gap-4 lg:grid-cols-[256px_minmax(0,1fr)]">
             <!-- Account menu -->
             <aside class="min-w-0 space-y-4 self-start lg:sticky lg:top-24">
@@ -534,43 +459,37 @@ watch([user_id, activeTab], ([id, tab]) => {
                 </nav>
                 </div>
 
-                <router-link :to="{ name: 'HotelSearch' }" class="group relative isolate hidden h-64 flex-col justify-end overflow-hidden rounded p-4 text-white lg:flex">
-                    <img :src="destinationPhoto" alt="" loading="lazy" class="absolute inset-0 -z-20 h-full w-full object-cover transition duration-500 group-hover:scale-105" />
-                    <span class="absolute inset-0 -z-10 bg-gradient-to-t from-[hsl(var(--primary-dark))] via-[hsl(var(--primary-dark)/0.35)] to-transparent" aria-hidden="true"></span>
-                    <span class="text-base font-bold">{{ latestCity ? `Stay in ${latestCity}` : 'Plan your next stay' }}</span>
-                    <span class="mt-0.5 text-sm text-white/85">Find a hotel for your next trip</span>
-                    <span class="mt-3 inline-flex w-fit items-center gap-1 rounded bg-white px-3 py-1.5 text-xs font-semibold text-primary">
+                <div class="hidden rounded border border-slate-200 bg-white p-4 shadow-xs lg:block">
+                    <div class="flex items-center gap-3">
+                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded bg-primary/10 text-primary">
+                            <Building2 class="h-5 w-5" aria-hidden="true" />
+                        </span>
+                        <div class="min-w-0">
+                            <p class="truncate text-sm font-bold text-slate-900">{{ latestCity ? `Stay in ${latestCity}` : 'Plan your next stay' }}</p>
+                            <p class="text-xs text-slate-500">Find a hotel for your next trip</p>
+                        </div>
+                    </div>
+                    <router-link :to="{ name: 'HotelSearch' }" class="mt-3 flex items-center justify-center gap-1 rounded bg-primary px-3 py-2 text-xs font-semibold text-white transition hover:bg-[hsl(var(--primary-dark))]">
                         Search hotels
                         <ChevronRight class="h-3.5 w-3.5" />
-                    </span>
-                </router-link>
+                    </router-link>
+                </div>
             </aside>
 
             <div class="min-w-0 space-y-4">
-                <header class="relative isolate flex min-h-[180px] flex-wrap items-end justify-between gap-3 overflow-hidden rounded bg-[hsl(var(--primary-dark))] p-4 text-white sm:min-h-[220px] sm:p-6">
-                    <img :src="activeItem.banner" alt="" class="absolute inset-0 -z-20 h-full w-full object-cover object-[center_60%]" />
-                    <div class="absolute inset-0 -z-10 bg-gradient-to-r from-[hsl(var(--primary-dark))] via-[hsl(var(--primary-dark)/0.6)] to-transparent" aria-hidden="true"></div>
-                    <div class="min-w-0">
-                        <p class="text-sm font-medium text-white/85">Welcome back, {{ displayName }}</p>
-                        <h1 class="mt-1 text-xl font-bold sm:text-2xl">{{ activeItem.label }}</h1>
-                        <p class="mt-1 text-sm text-white/85">{{ activeItem.hint }}</p>
-                    </div>
-                    <router-link
-                        v-if="activeTab === 'bookings' || activeTab === 'hotel-bookings'"
-                        :to="activeTab === 'bookings' ? { name: 'Home' } : { name: 'HotelSearch' }"
-                        class="rounded bg-white px-5 py-2.5 text-sm font-semibold text-primary transition hover:bg-slate-100"
-                    >
-                        {{ activeTab === 'bookings' ? 'Book a flight' : 'Book a hotel' }}
-                    </router-link>
-                </header>
+
 
             <!-- Profile -->
-            <section v-if="activeTab === 'profile'" class="account-sub min-w-0 rounded border border-slate-200 bg-white p-4 shadow-xs">
-                <div v-if="customer" class="space-y-6">
+            <section v-if="activeTab === 'profile'" class="min-w-0 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <h1 class="text-2xl font-extrabold text-slate-900">My profile</h1>
+                    <Button v-if="customer && !editingProfile" @click="startEditingProfile" class="rounded px-5 text-white">Edit profile</Button>
+                </div>
+                <div v-if="customer" class="space-y-4">
                     <p v-if="profileSuccess" role="status" class="rounded bg-green-50 p-3 text-sm text-green-700">{{ profileSuccess }}</p>
-                    <div class="grid gap-6 lg:grid-cols-3">
-                        <div class="rounded border border-slate-200 p-4 lg:col-span-2">
-                            <div class="mb-5 flex flex-wrap items-center justify-between gap-3"><div><h3 class="text-lg font-semibold text-slate-900">Personal information</h3><p class="mt-1 text-sm text-slate-500">Your contact details and travel preferences.</p></div><Button v-if="!editingProfile" @click="startEditingProfile" class="rounded px-5 text-white">Edit profile</Button></div>
+                    <div class="grid gap-4 lg:grid-cols-3">
+                        <div class="rounded bg-white p-5 shadow-xs lg:col-span-2">
+                            <div class="mb-5 flex flex-wrap items-center justify-between gap-3"><div><h3 class="text-lg font-semibold text-slate-900">Personal information</h3><p class="mt-1 text-sm text-slate-500">Your contact details and travel preferences.</p></div></div>
                             <form v-if="editingProfile" @submit.prevent="saveProfile" class="grid gap-4 sm:grid-cols-2">
                                 <div><Label for="profile-name">First name</Label><Input id="profile-name" v-model="profileForm.name" required maxlength="255" /></div>
                                 <div><Label for="profile-last-name">Last name</Label><Input id="profile-last-name" v-model="profileForm.last_name" maxlength="255" /></div>
@@ -591,7 +510,7 @@ watch([user_id, activeTab], ([id, tab]) => {
                             </dl>
                         </div>
                         <div class="space-y-4">
-                            <div class="rounded border border-slate-200 p-5"><h3 class="font-semibold text-slate-900">Account</h3><p class="mt-3 text-sm text-slate-500">Member since</p><p class="mt-1 text-sm font-medium text-slate-900">{{ customer.created_at ? formatDate(customer.created_at) : 'Not available' }}</p></div>
+                            <div class="rounded bg-white p-5 shadow-xs"><h3 class="font-semibold text-slate-900">Account</h3><p class="mt-3 text-sm text-slate-500">Member since</p><p class="mt-1 text-sm font-medium text-slate-900">{{ customer.created_at ? formatDate(customer.created_at) : 'Not available' }}</p></div>
                         </div>
                     </div>
                 </div>
@@ -599,182 +518,35 @@ watch([user_id, activeTab], ([id, tab]) => {
             </section>
 
             <!-- Flight bookings -->
-            <template v-if="activeTab === 'bookings'">
-                <div class="grid grid-cols-2 gap-px overflow-hidden rounded bg-slate-200/70 border border-slate-200 sm:grid-cols-5">
-                    <button
-                        v-for="filter in statusFilters"
-                        :key="filter.value"
-                        type="button"
-                        :aria-pressed="activeFilter === filter.value"
-                        class="cursor-pointer border-b-[3px] bg-white px-4 py-3 text-left transition last:col-span-2 hover:bg-slate-50 sm:last:col-span-1"
-                        :class="activeFilter === filter.value ? 'border-primary' : 'border-transparent'"
-                        @click="filterBookings(filter.value)"
-                    >
-                        <span class="block text-xl font-bold tabular-nums text-slate-900">{{ filter.count }}</span>
-                        <span class="block text-sm text-slate-500">{{ filter.label }}</span>
-                    </button>
-                </div>
+            <CustomerFlightTrips
+                v-if="activeTab === 'bookings'"
+                :bookings="bookings?.bookings || []"
+                :all-bookings="allFlights"
+                :filters="statusFilters"
+                :active-filter="activeFilter"
+                :loading="bookingsLoading"
+                :error="bookingsError"
+                :remaining-time="getRemainingTime"
+                :booking-number="bookingNumber"
+                @filter="filterBookings"
+                @retry="fetchBookings"
+                @open="openBooking"
+            />
 
-                <form class="flex flex-wrap items-center gap-2" @submit.prevent="fetchBookings">
-                    <div class="relative min-w-[200px] flex-1">
-                        <Search class="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                        <input
-                            v-model="searchQuery"
-                            type="text"
-                            aria-label="Search bookings"
-                            placeholder="Search your bookings"
-                            class="h-11 w-full rounded border border-slate-200 bg-white pl-10 pr-4 text-sm text-slate-900 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
-                        />
-                    </div>
-                    <!-- The picker draws white text, so it needs a dark backing -->
-                    <div class="flex h-11 items-center rounded bg-[hsl(var(--primary-dark))] px-1">
-                        <DateRangePicker heading="Select Date Range" v-model="dateRange" />
-                    </div>
-                    <Button type="submit" class="h-11 rounded px-6 text-white" :disabled="bookingsLoading">Search</Button>
-                </form>
-
-                <div v-if="bookingsLoading" class="flex min-h-64 flex-col items-center justify-center rounded bg-white" role="status" aria-live="polite">
-                    <LoaderIcon class="h-9 w-9 animate-spin text-primary" />
-                    <p class="mt-3 text-sm font-medium text-slate-500">Loading bookings…</p>
-                </div>
-
-                <div v-else-if="bookingsError" class="flex min-h-64 flex-col items-center justify-center rounded bg-white text-center">
-                    <InboxIcon class="h-10 w-10 text-rose-400" />
-                    <p class="mt-3 font-medium text-rose-600">{{ bookingsError }}</p>
-                    <Button class="mt-4 text-white" @click="fetchBookings">Try again</Button>
-                </div>
-
-                <div v-else-if="!bookings?.bookings?.length" class="rounded border-2 border-dashed border-slate-200 bg-white px-4 py-10 text-center">
-                    <Plane class="mx-auto h-10 w-10 text-slate-300" />
-                    <p class="mt-3 font-semibold text-slate-800">No bookings here yet</p>
-                    <p class="mt-1 text-sm text-slate-500">Try another filter, or book your next flight.</p>
-                </div>
-
-                <div v-else class="space-y-4">
-                    <article
-                        v-for="booking in bookings.bookings"
-                        :key="booking.id"
-                        class="flex flex-col overflow-hidden rounded bg-white shadow-xs border border-slate-200 transition hover:shadow-md md:flex-row"
-                    >
-                        <div class="min-w-0 flex-1 p-4">
-                            <div class="flex flex-wrap items-center justify-between gap-2">
-                                <span class="rounded px-3 py-1 text-xs font-semibold capitalize" :class="statusTones[booking.status] || 'bg-slate-100 text-slate-600'">
-                                    {{ statusLabel(booking.status) }}{{ booking.is_manually_issued ? ' (manually issued)' : '' }}
-                                </span>
-                                <span v-if="booking.status === 'booked'" class="text-xs font-medium tabular-nums text-amber-700">
-                                    Expires: {{ getRemainingTime(booking.expiry_time) }}
-                                </span>
-                            </div>
-
-                            <div class="mt-4 flex items-center gap-4">
-                                <p class="text-lg font-bold tracking-tight text-slate-900">{{ tripRoute(booking).from }}</p>
-                                <div class="flex flex-1 items-center gap-2 text-slate-300" aria-hidden="true">
-                                    <span class="flex-1 border-t-2 border-dashed border-slate-200"></span>
-                                    <Plane class="h-5 w-5 rotate-45 text-primary" />
-                                    <span class="flex-1 border-t-2 border-dashed border-slate-200"></span>
-                                </div>
-                                <p class="text-lg font-bold tracking-tight text-slate-900">{{ tripRoute(booking).to }}</p>
-                            </div>
-
-                            <dl class="mt-4 grid gap-3 text-sm sm:grid-cols-3">
-                                <div class="min-w-0">
-                                    <dt class="text-xs text-slate-400">Travel date</dt>
-                                    <dd class="font-semibold text-slate-800">{{ travelDate(booking) }}</dd>
-                                </div>
-                                <div class="min-w-0">
-                                    <dt class="text-xs text-slate-400">Passengers</dt>
-                                    <dd v-for="passenger in booking.pessangers" :key="passenger.id" class="font-semibold text-slate-800">
-                                        {{ passenger.title }} {{ passenger.first_name }} {{ passenger.last_name }}
-                                        <span v-if="passenger.status && passenger.status !== booking.status" class="text-xs font-medium text-slate-500">
-                                            ({{ statusLabel(passenger.status) }})
-                                        </span>
-                                    </dd>
-                                </div>
-                                <div class="min-w-0">
-                                    <dt class="text-xs text-slate-400">Booked on</dt>
-                                    <dd class="font-semibold text-slate-800">{{ moment(booking.created_at).format('DD MMM YYYY, HH:mm') }}</dd>
-                                </div>
-                            </dl>
-                        </div>
-
-                        <!-- Ticket stub -->
-                        <div class="flex items-center justify-between gap-3 border-t-2 border-dashed border-slate-200 bg-slate-50 p-5 md:w-48 md:flex-col md:justify-center md:border-l-2 md:border-t-0 md:text-center">
-                            <div class="min-w-0">
-                                <p class="text-xs text-slate-400">PNR</p>
-                                <p class="break-all font-mono text-lg font-bold text-slate-900">{{ booking.itinerary_ref ?? booking.pnr ?? '—' }}</p>
-                                <p class="text-xs text-slate-500">ID {{ bookingNumber(booking) }}</p>
-                            </div>
-                            <button type="button" class="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded bg-primary px-4 py-2 text-sm font-semibold text-white transition hover:bg-[hsl(var(--primary-dark))]" @click="openBooking(booking)">
-                                Details
-                                <ChevronRight class="h-4 w-4" />
-                            </button>
-                        </div>
-                    </article>
-                </div>
-            </template>
-
-            <div v-if="activeTab === 'cancellation-requests'" class="account-sub min-w-0">
+            <div v-if="activeTab === 'cancellation-requests'" class="min-w-0">
                 <CancellationRequests />
             </div>
 
             <!-- Hotel bookings -->
-            <template v-if="activeTab === 'hotel-bookings'">
-                <div v-if="hotelBookingsLoading" class="flex min-h-64 flex-col items-center justify-center rounded bg-white" role="status" aria-live="polite">
-                    <LoaderIcon class="h-9 w-9 animate-spin text-primary" />
-                    <p class="mt-3 text-sm font-medium text-slate-500">Loading hotel bookings…</p>
-                </div>
-
-                <div v-else-if="hotelBookingsError" class="flex min-h-64 flex-col items-center justify-center rounded bg-white text-center">
-                    <InboxIcon class="h-10 w-10 text-rose-400" />
-                    <p class="mt-3 font-medium text-rose-600">{{ hotelBookingsError }}</p>
-                    <Button class="mt-4 text-white" @click="fetchHotelBookings()">Try again</Button>
-                </div>
-
-                <div v-else-if="!hotelBookings.length" class="rounded border-2 border-dashed border-slate-200 bg-white px-4 py-10 text-center">
-                    <Building2 class="mx-auto h-10 w-10 text-slate-300" />
-                    <p class="mt-3 font-semibold text-slate-800">No hotel bookings found</p>
-                    <p class="mt-1 text-sm text-slate-500">Your hotel reservations will appear here once booked.</p>
-                </div>
-
-                <div v-else class="space-y-4">
-                    <div class="grid gap-4 xl:grid-cols-2">
-                        <article v-for="booking in hotelBookings" :key="booking.booking_id" class="flex flex-col rounded bg-white p-5 shadow-xs border border-slate-200 sm:p-6">
-                            <div class="flex items-start justify-between gap-3">
-                                <h3 class="min-w-0 text-lg font-bold text-slate-900">{{ booking.hotel?.name || 'Hotel booking' }}</h3>
-                                <span class="shrink-0 rounded px-3 py-1 text-xs font-semibold capitalize" :class="statusTones[booking.status] || 'bg-amber-50 text-amber-700'">
-                                    {{ booking.status || 'pending' }}
-                                </span>
-                            </div>
-                            <p class="mt-1 text-xs text-slate-400">Ref {{ booking.booking_reference_id || '—' }}</p>
-                            <dl class="mt-4 grid grid-cols-2 gap-3 rounded bg-slate-50 p-4 text-sm">
-                                <div><dt class="text-xs text-slate-400">Check-in</dt><dd class="font-semibold text-slate-800">{{ booking.check_in || '—' }}</dd></div>
-                                <div><dt class="text-xs text-slate-400">Check-out</dt><dd class="font-semibold text-slate-800">{{ booking.check_out || '—' }}</dd></div>
-                            </dl>
-                            <div class="mt-4 flex items-center justify-between gap-3">
-                                <p class="text-lg font-bold text-slate-900">{{ formatHotelMoney(booking) }}</p>
-                                <button type="button" class="inline-flex cursor-pointer items-center gap-1 rounded bg-primary px-4 py-2 text-sm font-semibold text-white transition hover:bg-[hsl(var(--primary-dark))]" @click="router.push({ name: 'HotelBookingDetails', query: { booking_id: booking.booking_id } })">
-                                    View voucher
-                                    <ChevronRight class="h-4 w-4" />
-                                </button>
-                            </div>
-                        </article>
-                    </div>
-
-                    <div v-if="hotelBookingMeta?.last_page > 1" class="flex items-center justify-between text-sm">
-                        <Button variant="outline" :disabled="hotelBookingMeta.current_page <= 1 || hotelBookingsLoading" @click="fetchHotelBookings(hotelBookingMeta.current_page - 1)">Previous</Button>
-                        <span class="text-slate-500">Page {{ hotelBookingMeta.current_page }} of {{ hotelBookingMeta.last_page }}</span>
-                        <Button variant="outline" :disabled="hotelBookingMeta.current_page >= hotelBookingMeta.last_page || hotelBookingsLoading" @click="fetchHotelBookings(hotelBookingMeta.current_page + 1)">Next</Button>
-                    </div>
-                </div>
-            </template>
+            <CustomerHotelTrips v-if="activeTab === 'hotel-bookings'" />
 
             <!-- Deposits Overview Tab -->
-            <div v-if="activeTab === 'deposits'" class="account-sub min-w-0 rounded border border-slate-200 bg-white p-4 shadow-xs">
+            <div v-if="activeTab === 'deposits'" class="min-w-0">
 
                 <CustomerWallet />
 
             </div>
-            <div v-if="activeTab === 'wallet'" class="account-sub min-w-0 rounded border border-slate-200 bg-white p-4 shadow-xs">
+            <div v-if="activeTab === 'wallet'" class="min-w-0">
 
                 <AgentLedger />
 

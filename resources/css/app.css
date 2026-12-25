@@ -292,5 +292,36 @@ html.public-type {
 }
 
 /* Customer account sub-pages follow the admin console's radius and type scale */
-.account-sub :where(.rounded-md, .rounded-lg, .rounded-xl, .rounded-2xl) { border-radius: 4px; }
-.account-sub .text-2xl, .account-sub .text-3xl { font-size: var(--text-lg); line-height: 1.4; }
+/* Customer dashboard corners: 12px (stock rounded-xl; tailwind.config.js maps rounded-xl to 6px). */
+.account-dashboard :where(.rounded, .rounded-md, .rounded-lg, .rounded-xl, .rounded-2xl, input, select, textarea) { border-radius: 12px; }
+
+/* Tinted page behind the dashboard cards, bleeding to the window edges */
+.account-dashboard { background: hsl(var(--background-az)); box-shadow: 0 0 0 100vmax hsl(var(--background-az)); clip-path: inset(0 -100vmax); }
+
+/* The tint clips to the page box, which would crop the printed ledger */
+@media print { .account-dashboard { clip-path: none; box-shadow: none; background: none; } }
+
+/* Flight tickets: half-circle notches cut where a card meets its stub */
+.ticket-shadow { filter: drop-shadow(0 1px 3px rgb(15 23 42 / 0.12)); }
+.ticket-stub {
+    -webkit-mask: radial-gradient(circle at top left, #0000 9px, #000 10px) left / 51% 100% no-repeat, radial-gradient(circle at top right, #0000 9px, #000 10px) right / 51% 100% no-repeat;
+    mask: radial-gradient(circle at top left, #0000 9px, #000 10px) left / 51% 100% no-repeat, radial-gradient(circle at top right, #0000 9px, #000 10px) right / 51% 100% no-repeat;
+}
+.ticket-main {
+    -webkit-mask: radial-gradient(circle at bottom left, #0000 9px, #000 10px) left / 51% 100% no-repeat, radial-gradient(circle at bottom right, #0000 9px, #000 10px) right / 51% 100% no-repeat;
+    mask: radial-gradient(circle at bottom left, #0000 9px, #000 10px) left / 51% 100% no-repeat, radial-gradient(circle at bottom right, #0000 9px, #000 10px) right / 51% 100% no-repeat;
+}
+@media (min-width: 768px) {
+    .ticket-main {
+        -webkit-mask: radial-gradient(circle at top right, #0000 9px, #000 10px) top / 100% 51% no-repeat, radial-gradient(circle at bottom right, #0000 9px, #000 10px) bottom / 100% 51% no-repeat;
+        mask: radial-gradient(circle at top right, #0000 9px, #000 10px) top / 100% 51% no-repeat, radial-gradient(circle at bottom right, #0000 9px, #000 10px) bottom / 100% 51% no-repeat;
+    }
+    .ticket-stub {
+        -webkit-mask: radial-gradient(circle at top left, #0000 9px, #000 10px) top / 100% 51% no-repeat, radial-gradient(circle at bottom left, #0000 9px, #000 10px) bottom / 100% 51% no-repeat;
+        mask: radial-gradient(circle at top left, #0000 9px, #000 10px) top / 100% 51% no-repeat, radial-gradient(circle at bottom left, #0000 9px, #000 10px) bottom / 100% 51% no-repeat;
+    }
+}
+
+/* The shared date picker is drawn for dark bars; make its button a light one */
+.trip-dates > button { height: 2.75rem; border: 1px solid #e2e8f0; background: #fff; }
+.trip-dates > button :is(span, svg) { color: #334155; font-weight: 600; }
