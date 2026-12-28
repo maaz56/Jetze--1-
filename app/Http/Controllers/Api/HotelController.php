@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Currency;
 use App\Models\HotelBooking;
 use App\Models\HotelBookingEvent;
 use App\Models\HotelPrebook;
@@ -2419,8 +2420,32 @@ class HotelController extends Controller
         ];
     }
 
+    /** Resolve an enabled browser-selected currency, with a domain default only when none was selected. */
     protected function currencyCodeForRequest(Request $request, ?string $fallback = null): string
     {
+        $requestedCode = strtoupper(trim((string) (
+            $request->input('currency_code')
+            ?? $request->input('currencyCode')
+            ?? $fallback
+            ?? ''
+        )));
+
+        if ($requestedCode !== '') {
+            if (! preg_match('/^[A-Z]{3}$/', $requestedCode)) {
+                abort(422, 'A valid display currency is required.');
+            }
+
+            $currencyIsAvailable = $requestedCode === 'AED'
+                || Currency::query()
+                    ->where('code', $requestedCode)
+                    ->where('is_enabled', true)
+                    ->exists();
+
+            abort_unless($currencyIsAvailable, 422, 'The selected display currency is unavailable.');
+
+            return $requestedCode;
+        }
+
         $originHost = parse_url((string) $request->header('Origin'), PHP_URL_HOST);
         $host = strtolower((string) ($originHost ?: $request->getHost()));
         $host = preg_replace('/^www\./', '', $host);
@@ -2433,7 +2458,7 @@ class HotelController extends Controller
             return 'PKR';
         }
 
-        return strtoupper($fallback ?: $request->input('currencyCode', 'AED'));
+        return 'AED';
     }
 
     /**

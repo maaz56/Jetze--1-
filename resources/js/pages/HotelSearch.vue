@@ -451,12 +451,19 @@ const handleClickOutsideGuestsPanel = (event) => {
   }
 };
 
+// Prices are converted by the server, so results already on screen are searched again.
+const refreshForCurrencyChange = () => {
+  if (searchSessionId.value || isSearching.value) void searchHotels();
+};
+
 onMounted(() => {
   document.addEventListener("click", handleClickOutsideGuestsPanel);
+  window.addEventListener("currency-changed", refreshForCurrencyChange);
 });
 
 onBeforeUnmount(() => {
   document.removeEventListener("click", handleClickOutsideGuestsPanel);
+  window.removeEventListener("currency-changed", refreshForCurrencyChange);
   fetchSuggestions.cancel();
   progressiveSearchRun += 1;
   loadMoreObserver?.disconnect();

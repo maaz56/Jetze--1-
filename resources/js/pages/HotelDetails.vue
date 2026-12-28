@@ -423,11 +423,13 @@ const getAmenityIcon = (name = "") => {
 
 onMounted(() => {
   window.addEventListener("keydown", onKeydown);
+  window.addEventListener("currency-changed", loadHotelDetails);
   loadHotelDetails();
 });
 
 onBeforeUnmount(() => {
   window.removeEventListener("keydown", onKeydown);
+  window.removeEventListener("currency-changed", loadHotelDetails);
 });
 
 watch(() => route.fullPath, loadHotelDetails);
