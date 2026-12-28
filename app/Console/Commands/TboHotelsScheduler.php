@@ -14,6 +14,17 @@ class TboHotelsScheduler extends Command
 
     protected $description = 'Turn the background TBO hotel data sync on or off. Needs the Laravel scheduler (schedule:run every minute) running on the server.';
 
+    /** The background sync only covers these TBO city codes (Dubai and its areas). */
+    public const CITY_CODES = [
+        '115936', // Dubai
+        '346887', // Dubai Marina
+        '369509', // Palm Jumeirah
+        '337165', // Jumeirah
+        '121792', // Jebel Ali
+        '116319', // Deira
+        '120624', // Hatta
+    ];
+
     public static function path(): string
     {
         return storage_path('app/tbo-hotels-scheduler.json');
@@ -58,14 +69,15 @@ class TboHotelsScheduler extends Command
         }
 
         $state = static::state();
-        $total = \App\Models\TboHotel::count();
-        $pending = \App\Models\TboHotel::whereNull('details_synced_at')->count();
+        $hotels = \App\Models\TboHotel::whereIn('city_code', self::CITY_CODES);
+        $total = (clone $hotels)->count();
+        $pending = (clone $hotels)->whereNull('details_synced_at')->count();
 
         $this->table(['Setting', 'Value'], [
             ['Background sync', $state['enabled'] ? 'ON' : 'OFF'],
             ['Hotels per run (every 5 min)', $state['limit']],
             ['Refresh details older than (days)', $state['stale_days']],
-            ['Hotels in database', $total],
+            ['Dubai hotels in database', $total],
             ['Waiting for first details sync', $pending],
             ['Last started', $state['started_at'] ?? '-'],
             ['Last stopped', $state['stopped_at'] ?? '-'],

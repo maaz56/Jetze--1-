@@ -46,6 +46,7 @@ Schedule::call(function () {
         '--limit' => (int) $state['limit'],
         '--stale-days' => (int) $state['stale_days'],
         '--with-rooms' => true,
+        '--city' => \App\Console\Commands\TboHotelsScheduler::CITY_CODES,
     ]);
 })
     ->name('tbo-hotels-details-sync')
@@ -55,7 +56,11 @@ Schedule::call(function () {
     ->onOneServer();
 
 // Pick up newly added cities and hotels once a month.
-Schedule::command('tbo-hotels:sync --skip-countries --skip-cities')
+Schedule::command('tbo-hotels:sync', [
+    '--skip-countries',
+    '--skip-cities',
+    ...array_map(fn ($code) => '--city='.$code, \App\Console\Commands\TboHotelsScheduler::CITY_CODES),
+])
     ->monthlyOn(1, '02:00')
     ->when(fn () => \App\Console\Commands\TboHotelsScheduler::enabled())
     ->withoutOverlapping(720)
