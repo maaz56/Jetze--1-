@@ -25,7 +25,7 @@ export const resolveApiBaseUrl = () => {
         const url = new URL(configuredUrl, window.location.origin);
         const currentHostname = window.location.hostname.toLowerCase();
         const apiHostname = url.hostname.toLowerCase();
-        const isJetzeHost = /^(?:www\.)?jetze\.(?:ae|pk)$/.test(currentHostname);
+        const isJetzeHost = /^(?:www\.)?jetze\.(?:ae|pk|com)$/.test(currentHostname);
 
         // Both public domains serve this Laravel application. Keeping its API
         // same-origin is essential: Laravel's session and XSRF cookies are

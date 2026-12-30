@@ -41,6 +41,8 @@ return [
         'https://jetze.pk',
         'https://www.jetze.pk',
         'https://www.jetze.ae',
+        'https://jetze.com',
+        'https://www.jetze.com',
     ]),
     
 
