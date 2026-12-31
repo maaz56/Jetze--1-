@@ -681,7 +681,7 @@ class AtFlightTransformer
         return [
             "iata" => $iataCode,
             "name" => $this->carrierDisplayName($iataCode, $airline),
-            "logo" => $airline?->logo_url ?: $this->duffelLogoUrl($iataCode),
+            "logo" => $this->ownLogo($airline?->logo_url) ?: $this->localLogoUrl($iataCode),
         ];
     }
 
@@ -802,11 +802,24 @@ class AtFlightTransformer
         return $name;
     }
 
-    private function duffelLogoUrl(?string $iataCode): ?string
+    /** Our own logo file for the carrier, when we have one (never an external site). */
+    private function localLogoUrl(?string $iataCode): ?string
     {
-        return $iataCode
-            ? "https://assets.duffel.com/img/airlines/for-light-background/full-color-logo/{$iataCode}.svg"
-            : null;
+        $code = strtoupper(trim((string) $iataCode));
+
+        foreach (['png', 'svg'] as $extension) {
+            if ($code !== '' && is_file(public_path("images/airlines/{$code}.{$extension}"))) {
+                return "/images/airlines/{$code}.{$extension}";
+            }
+        }
+
+        return null;
+    }
+
+    /** Ignore any stored logo that points to another website. */
+    private function ownLogo(?string $logoUrl): ?string
+    {
+        return $logoUrl && str_starts_with($logoUrl, '/') ? $logoUrl : null;
     }
 
     private function resolveFareType(array $flightData, array $params): ?string

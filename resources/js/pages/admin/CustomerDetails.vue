@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, onMounted } from "vue";
+import { ref, computed, onMounted, onUnmounted } from "vue";
 import { useStore } from "vuex";
 import { useRoute, useRouter } from "vue-router";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -22,6 +22,20 @@ import {
     CirclePause,
     Clock,
     DollarSign,
+    Mail,
+    Phone,
+    MapPin,
+    Wallet,
+    Search,
+    Hash,
+    Coins,
+    LayoutGrid,
+    Plane,
+    BookText,
+    ArrowRight,
+    ChevronRight,
+    Copy,
+    Check,
 } from "lucide-vue-next";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -54,9 +68,12 @@ import {
     CUSTOMER_BOOKINGS,
     SAVE_AGENT_CHARGES,
     UPDATE_CARD_ALLOWANCE,
-    FETCH_CUSTOMER_DATA
+    FETCH_CUSTOMER_DATA,
+    UPDATE_CUSTOMER_TYPE
 } from "@/services/store/actions.type";
+import moment from "moment";
 import { formatAmount } from "@/lib/utils";
+import apiService from "@/services/store/apiService";
 import { useAuthStore } from "@/services/stores/auth";
 
 const authStore = useAuthStore();
@@ -388,7 +405,172 @@ function filterBookings(status) {
     fetchBookingsData();
 }
 
+
+// ---- Redesign helpers ----
+const activeTab = ref("overview");
+const ledgerSearch = ref("");
+
+const fullName = computed(() => `${agentData.value?.name || ""} ${agentData.value?.last_name || ""}`.trim() || "Customer");
+const initials = computed(() => {
+    const a = (agentData.value?.name || "").charAt(0);
+    const b = (agentData.value?.last_name || "").charAt(0);
+    return (a + b).toUpperCase() || "C";
+});
+
+const ledgerRows = computed(() => agentLedger.value?.ledger || []);
+const filteredLedger = computed(() => {
+    const q = ledgerSearch.value.trim().toLowerCase();
+    if (!q) return ledgerRows.value;
+    return ledgerRows.value.filter((t) =>
+        [t.date, t.transaction_type, t.reference_id, t.details]
+            .some((v) => String(v ?? "").toLowerCase().includes(q))
+    );
+});
+const ledgerTotals = computed(() => {
+    let debit = 0, credit = 0;
+    ledgerRows.value.forEach((t) => {
+        debit += Number(t.debit) || 0;
+        credit += Number(t.credit) || 0;
+    });
+    return { debit, credit };
+});
+const isAmountSet = (v) => Number(v) !== 0 && v !== null && v !== undefined && v !== "";
+
+const depositSplit = computed(() => {
+    const a = Number(agentDepositData.value?.totalApprovedDeposits?.amount) || 0;
+    const p = Number(agentDepositData.value?.totalPendingDeposits?.amount) || 0;
+    const total = a + p;
+    return { approved: total ? (a / total) * 100 : 0, pending: total ? (p / total) * 100 : 0, total };
+});
+
+// ---- Booking list (same presentation as the main Bookings section) ----
+const tableSearch = ref("");
+const copiedPnr = ref("");
+const now = ref(Date.now());
+let countdownInterval = null;
+
+const parseFlightData = (v) => {
+    if (!v) return null;
+    if (typeof v === "object") return v;
+    try { return JSON.parse(v); } catch (e) { return null; }
+};
+const formatBookingDate = (dateString) => {
+    if (!dateString) return "—";
+    return new Date(dateString).toLocaleDateString("en-US", { weekday: "short", year: "numeric", month: "short", day: "numeric" });
+};
+const getRemainingTime = (expiry) => {
+    if (!expiry) return "N/A";
+    const expiryTime = new Date(String(expiry).replace(" ", "T")).getTime();
+    const diff = expiryTime - now.value;
+    if (Number.isNaN(expiryTime) || diff <= 0) return "Expired";
+    const days = Math.floor(diff / 86400000);
+    const hours = Math.floor((diff % 86400000) / 3600000);
+    const minutes = Math.floor((diff % 3600000) / 60000);
+    const seconds = Math.floor((diff % 60000) / 1000);
+    let result = "";
+    if (days > 0) result += `${days}d `;
+    if (hours > 0 || days > 0) result += `${hours}h `;
+    return `${result}${minutes}m ${String(seconds).padStart(2, "0")}s`;
+};
+function getRouteData(booking) {
+    const flight = parseFlightData(booking?.flight_data);
+    let origin = null, destination = null;
+    const flights = flight?.leg?.flights || flight?.original?.leg?.flights || flight?.flights;
+    if (Array.isArray(flights) && flights.length > 0) {
+        const f = flights[0], l = flights[flights.length - 1];
+        origin = f?.from?.iata || f?.from?.code || (typeof f?.from === "string" ? f.from : null);
+        destination = l?.to?.iata || l?.to?.code || (typeof l?.to === "string" ? l.to : null);
+    }
+    if ((!origin || !destination) && Array.isArray(flight?.legs) && flight.legs.length > 0) {
+        const fl = flight.legs[0], ll = flight.legs[flight.legs.length - 1];
+        origin = origin || fl?.stops?.[0]?.departure?.airport?.iata_code || fl?.departure_airport || null;
+        const ls = ll?.stops;
+        destination = destination || (ls && ls.length > 0 ? ls[ls.length - 1]?.arrival?.airport?.iata_code : null) || ll?.arrival_airport || null;
+    }
+    return { origin: origin || booking?.origin || "—", destination: destination || booking?.destination || "—" };
+}
+function getTravelDate(booking) {
+    const flight = parseFlightData(booking?.flight_data);
+    return booking?.booking_source == 1 ? flight?.leg?.flights?.[0]?.departure_at : flight?.dates?.[0]?.departureDate;
+}
+const passengersOf = (booking) => booking.pessangers || booking.passengers || [];
+function passengerName(booking) {
+    const p = passengersOf(booking)[0];
+    return p ? [p.title, p.first_name, p.last_name].filter(Boolean).join(" ") : "—";
+}
+function copyPnrToClipboard(pnr) {
+    if (!pnr || !navigator?.clipboard?.writeText) return;
+    navigator.clipboard.writeText(pnr);
+    copiedPnr.value = pnr;
+    setTimeout(() => { if (copiedPnr.value === pnr) copiedPnr.value = ""; }, 2000);
+}
+const statusDots = { ticketed: "bg-emerald-500", booked: "bg-amber-500", voided: "bg-purple-500", canceled: "bg-rose-500" };
+const statusFilters = computed(() => [
+    { value: "all", label: "All", count: bookings.value?.total_count || 0 },
+    { value: "ticketed", label: "Ticketed", count: bookings.value?.total_ticketed || 0 },
+    { value: "booked", label: "On Hold", count: bookings.value?.total_booked || 0 },
+    { value: "voided", label: "Voided", count: bookings.value?.total_voided || 0 },
+    { value: "canceled", label: "Canceled", count: bookings.value?.total_canceled || 0 },
+]);
+const filteredBookingsList = computed(() => {
+    const list = bookings.value?.bookings || [];
+    const q = tableSearch.value.trim().toLowerCase();
+    if (!q) return list;
+    return list.filter((b) => {
+        const pnr = (b.itinerary_reference || b.itinerary_ref || b.pnr || "").toLowerCase();
+        const pax = passengersOf(b).map((p) => `${p.first_name || ""} ${p.last_name || ""}`).join(" ").toLowerCase();
+        const r = getRouteData(b);
+        return pnr.includes(q) || String(b.id || "").includes(q) || (b.agency_email || "").toLowerCase().includes(q)
+            || pax.includes(q) || `${r.origin} ${r.destination}`.toLowerCase().includes(q);
+    });
+});
+const visibleBookings = computed(() => activeTab.value === "overview" ? filteredBookingsList.value.slice(0, 5) : filteredBookingsList.value);
+function openBooking(b) {
+    if (authUser.value?.role !== "admin") return;
+    router.push({
+        name: "AdminCustomerBookingsLayout",
+        query: {
+            booking_id: b.id,
+            pnr: b?.itinerary_ref ? b.itinerary_ref : b.pnr,
+            agent_id: b.agent_id,
+            flight_mode: "B2C",
+            booking_source: b?.booking_source,
+            flight_provider: b?.flight_provider,
+        },
+    });
+}
+const customerMode = computed(() => agentData.value?.user?.mode || "B2C");
+const modeSaving = ref(false);
+async function toggleCustomerMode() {
+    if (modeSaving.value) return;
+    const next = customerMode.value === "B2B" ? "B2C" : "B2B";
+    if (!window.confirm(`Convert ${fullName.value} from ${customerMode.value} to ${next}?`)) return;
+    modeSaving.value = true;
+    try {
+        await store.dispatch(`customer/${UPDATE_CUSTOMER_TYPE}`, {
+            user_id: agentData.value?.user?.id || route.query.customer_id,
+            mode: next,
+        });
+    } finally {
+        // Reload so the page always shows what the server actually saved
+        await fetchAgent();
+        modeSaving.value = false;
+    }
+}
+function goBack() {
+    const role = authUser.value?.role;
+    if (role === "salesman") router.push({ name: "SalesmanUsers" });
+    else if (role === "reservation") router.push({ name: "ReservationUsers" });
+    else if (role === "admin") router.push({ name: "Customers" });
+}
+
 onMounted(async () => {
+    // Arriving from the list or a notification: this customer is no longer new.
+    if (route.query.customer_id && authStore.user?.role === "admin") {
+        apiService.markAdminSeen("customers", route.query.customer_id).catch(() => {});
+    }
+
+    countdownInterval = setInterval(() => { now.value = Date.now(); }, 1000);
     // fetchUser();
 
     fetchAgentLedger();
@@ -398,95 +580,330 @@ onMounted(async () => {
     //fetchAgentDeposits();
 
 });
+onUnmounted(() => clearInterval(countdownInterval));
 </script>
 <template>
-
-
-    <div class="min-h-screen p-6">
-        <div class="max-w-full mx-auto">
-            <div class="flex items-center justify-between mb-6">
-                <div class="flex items-center gap-4">
-                    <Button @click="
-                        authUser?.role === 'salesman'
-                            ? $router.push({ name: 'SalesmanUsers' })
-                            : authUser?.role === 'reservation'
-                                ? $router.push({ name: 'ReservationUsers' })
-                                : authUser?.role === 'admin'
-                                    ? $router.push({ name: 'Users' })
-                                    : null
-                        " variant="outline" size="sm">
-                        <ArrowLeft class="w-4 h-4 mr-1" />
-                        Back
-                    </Button>
-                    <h1 class="text-3xl font-medium leading-none tracking-tight text-gray-900">
-                        User Details
-                    </h1>
-                </div>
-            </div>
-            <div v-if="loading" class="text-center py-10">
-                <p class="text-lg text-gray-600">Loading user details...</p>
+    <div class="min-h-screen p-4 sm:p-6">
+        <div class="mx-auto max-w-[1500px]">
+            <!-- Top bar -->
+            <div class="mb-5 flex items-center gap-3 text-sm">
+                <button type="button" @click="goBack"
+                    class="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-1.5 font-medium text-gray-600 shadow-sm transition hover:text-primary">
+                    <ArrowLeft class="h-4 w-4" /> Customers
+                </button>
+                <span class="text-slate-300">/</span>
+                <span class="font-semibold text-gray-900">{{ fullName }}</span>
             </div>
 
-            <div v-else-if="error" class="text-center py-10">
-                <p class="text-lg text-red-600">{{ error }}</p>
-            </div>
+            <div v-if="loading" class="py-24 text-center text-gray-500">Loading customer…</div>
+            <div v-else-if="error && !agentData" class="py-24 text-center text-rose-600">{{ error }}</div>
 
-            <div v-else-if="agentData" class="space-y-8">
-                <!-- Profile Header Card -->
-                <div class="bg-white rounded-xl border shadow-sm p-6">
-                    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-                        <!-- Logo -->
-                        <div class="flex items-center gap-4">
-                            <div
-                                class="w-24 h-24 rounded-full bg-gray-100 flex items-center justify-center overflow-hidden border">
+            <div v-else-if="agentData" class="grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)] lg:items-start">
+                <!-- ============ Profile rail ============ -->
+                <aside class="overflow-hidden rounded-xl border bg-white shadow-sm lg:sticky lg:top-6">
+                    <div class="bg-gradient-to-b from-primary/10 to-transparent px-6 pb-5 pt-8">
+                        <div class="flex flex-col items-center text-center">
+                            <div class="flex h-24 w-24 items-center justify-center overflow-hidden rounded-full border-4 border-white bg-primary/10 shadow ring-1 ring-primary/20">
                                 <img v-if="agentData?.agent_data?.logo" :src="agentData.agent_data.logo"
-                                    :alt="`Logo of ${agentData.agent_data.company_name}`"
-                                    class="w-full h-full object-contain p-2" />
-                                <UserIcon v-else class="w-12 h-12 text-gray-400" />
+                                    :alt="`Logo of ${agentData.agent_data.company_name}`" class="h-full w-full object-contain p-2" />
+                                <span v-else class="text-3xl font-bold tracking-wide text-primary">{{ initials }}</span>
                             </div>
+                            <h2 class="mt-4 text-xl font-bold leading-tight text-gray-900">{{ fullName }}</h2>
+                            <p class="mt-1 text-sm text-gray-500">
+                                {{ agentData.agent_data?.company_name || 'Individual Customer' }}
+                            </p>
+                            <div class="mt-3 flex flex-wrap justify-center gap-2 text-[11px] font-semibold uppercase tracking-wider">
+                                <span class="rounded-full bg-gray-100 px-2.5 py-1 text-gray-600">{{ customerRole }}</span>
+                                <span class="rounded-full bg-primary/10 px-2.5 py-1 text-primary">{{ customerMode }}</span>
+                                <span v-if="agentData?.preferred_currency" class="rounded-full bg-emerald-50 px-2.5 py-1 text-emerald-700">
+                                    {{ agentData.preferred_currency }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
 
+                    <ul class="space-y-4 border-t px-6 py-5 text-sm">
+                        <li class="flex items-start gap-3">
+                            <Hash class="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                            <div class="min-w-0"><p class="text-xs text-gray-500">Customer ID</p>
+                                <p class="font-medium text-gray-900">{{ agentData.user?.id || agentData.id }}</p></div>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <Mail class="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                            <div class="min-w-0"><p class="text-xs text-gray-500">Email</p>
+                                <p class="break-all font-medium text-gray-900">{{ agentData.email }}</p></div>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <Phone class="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                            <div class="min-w-0"><p class="text-xs text-gray-500">Phone</p>
+                                <p class="font-medium text-gray-900">{{ agentData.phone || 'N/A' }}</p></div>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <MapPin class="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                            <div class="min-w-0"><p class="text-xs text-gray-500">Address</p>
+                                <p class="font-medium text-gray-900">{{ agentData.address || 'N/A' }}</p></div>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <CalendarIcon class="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                            <div class="min-w-0"><p class="text-xs text-gray-500">Member since</p>
+                                <p class="font-medium text-gray-900">{{ formatDate(agentData.created_at) }}</p></div>
+                        </li>
+                    </ul>
+
+                    <div v-if="authUser?.role === 'admin'" class="border-t px-6 py-4">
+                        <p class="mb-2 text-xs text-gray-500">Customer type</p>
+                        <div class="flex items-center justify-between gap-3 rounded-lg bg-gray-50 px-3 py-2.5">
+                            <span :class="['text-sm font-semibold', customerMode === 'B2C' ? 'text-primary' : 'text-gray-400']">B2C</span>
+                            <button type="button" role="switch" :aria-checked="customerMode === 'B2B'"
+                                :disabled="modeSaving" @click="toggleCustomerMode"
+                                :title="`Convert to ${customerMode === 'B2B' ? 'B2C' : 'B2B'}`"
+                                :class="['relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition disabled:opacity-50',
+                                    customerMode === 'B2B' ? 'bg-primary' : 'bg-gray-300']">
+                                <span :class="['inline-block h-5 w-5 transform rounded-full bg-white shadow transition',
+                                    customerMode === 'B2B' ? 'translate-x-5' : 'translate-x-0.5']"></span>
+                            </button>
+                            <span :class="['text-sm font-semibold', customerMode === 'B2B' ? 'text-primary' : 'text-gray-400']">B2B</span>
+                        </div>
+                        <p class="mt-2 text-xs text-gray-400">{{ modeSaving ? 'Saving…' : 'Switch to convert this customer.' }}</p>
+                    </div>
+
+                    <div v-if="authUser?.role === 'admin' || authUser?.role === 'reservation'" class="border-t p-4">
+                        <Button class="w-full gap-2 text-white" @click="openChargesDialog" type="button">
+                            <Plus class="h-4 w-4" /> Add Charges
+                        </Button>
+                    </div>
+                </aside>
+
+                <!-- ============ Main ============ -->
+                <main class="min-w-0 space-y-6">
+                    <!-- Balance hero -->
+                    <section class="rounded-xl border bg-white p-6 shadow-sm">
+                        <div class="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
                             <div>
-                                <h2 class="text-xl font-bold text-gray-900">
-                                    {{ agentData.name }} {{ agentData.last_name }}
-                                </h2>
-                                <p class="text-sm text-gray-500">
-                                    {{ agentData.agent_data?.company_name || 'Individual Customer' }}
+                                <p class="flex items-center gap-2 text-sm font-medium text-gray-500">
+                                    <Wallet class="h-4 w-4" /> Current balance
                                 </p>
-                                <p class="text-xs text-muted-foreground mt-1">
-                                    Member since {{ formatDate(agentData.created_at) }}
+                                <p class="mt-1 text-4xl font-bold tracking-tight text-primary sm:text-5xl">
+                                    {{ formatAdminMoney(agentLedger?.balance_money, agentLedger?.balance) }}
                                 </p>
                             </div>
+                            <div class="grid grid-cols-3 gap-6 text-sm">
+                                <div>
+                                    <p class="text-gray-500">Approved</p>
+                                    <p class="mt-0.5 text-lg font-bold text-emerald-600">{{ formatAdminMoney(agentDepositData?.totalApprovedDeposits) }}</p>
+                                </div>
+                                <div>
+                                    <p class="text-gray-500">Pending</p>
+                                    <p class="mt-0.5 text-lg font-bold text-amber-600">{{ formatAdminMoney(agentDepositData?.totalPendingDeposits) }}</p>
+                                </div>
+                                <div>
+                                    <p class="text-gray-500">Bookings</p>
+                                    <p class="mt-0.5 text-lg font-bold text-gray-900">{{ bookings?.total_count || 0 }}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-5">
+                            <div class="flex h-2 overflow-hidden rounded-full bg-gray-100">
+                                <div class="bg-emerald-500 transition-all" :style="{ width: depositSplit.approved + '%' }"></div>
+                                <div class="bg-amber-400 transition-all" :style="{ width: depositSplit.pending + '%' }"></div>
+                            </div>
+                            <p class="mt-2 text-xs text-gray-400">
+                                {{ depositSplit.total ? 'Deposit mix: approved vs pending' : 'No deposits yet' }}
+                            </p>
+                        </div>
+                    </section>
+
+                    <!-- Tabs -->
+                    <div class="flex gap-6 border-b text-sm font-semibold">
+                        <button v-for="t in [{k:'overview',l:'Overview',i:LayoutGrid},{k:'bookings',l:'Bookings',i:Plane},{k:'ledger',l:'Ledger',i:BookText}]"
+                            :key="t.k" type="button" @click="activeTab = t.k"
+                            :class="['-mb-px flex items-center gap-2 border-b-2 px-1 pb-3 transition',
+                                activeTab === t.k ? 'border-primary text-primary' : 'border-transparent text-gray-500 hover:text-gray-800']">
+                            <component :is="t.i" class="h-4 w-4" /> {{ t.l }}
+                        </button>
+                    </div>
+
+                    <!-- Bookings: same layout as the main Bookings section -->
+                    <section v-if="activeTab === 'overview' || activeTab === 'bookings'" class="rounded-xl bg-white shadow-sm ring-1 ring-slate-200/70">
+                        <div class="flex flex-col gap-3 border-b border-slate-100 px-5 py-3 lg:flex-row lg:items-center lg:justify-between">
+                            <div class="flex flex-wrap gap-1">
+                                <button v-for="filter in statusFilters" :key="filter.value" type="button"
+                                    :aria-pressed="activeFilter === filter.value"
+                                    class="flex cursor-pointer items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-medium transition"
+                                    :class="activeFilter === filter.value ? 'bg-primary text-white' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'"
+                                    @click="filterBookings(filter.value)">
+                                    {{ filter.label }}
+                                    <span class="text-xs tabular-nums" :class="activeFilter === filter.value ? 'text-white/70' : 'text-slate-400'">{{ filter.count }}</span>
+                                </button>
+                            </div>
+                            <div class="relative w-full lg:w-72">
+                                <Search class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                                <input v-model="tableSearch" type="text" placeholder="Search PNR, name, route..."
+                                    class="w-full rounded-full border-0 bg-slate-100 py-2 pl-9 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/40" />
+                            </div>
                         </div>
 
-                        <!-- Contact Info -->
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-                            <div>
-                                <p class="text-gray-500">Agent UID</p>
-                                <p class="font-medium">{{ agentData.user?.id || agentData.id }}</p>
-                            </div>
-                            <div v-if="agentData?.preferred_currency">
-                                <p class="text-gray-500">Preferred Currency</p>
-                                <p class="font-medium">{{ agentData?.preferred_currency  }}</p>
-                            </div>
-                            <div>
-                                <p class="text-gray-500">Email</p>
-                                <p class="font-medium">{{ agentData.email }}</p>
-                            </div>
-                            <div>
-                                <p class="text-gray-500">Phone</p>
-                                <p class="font-medium">{{ agentData.phone || 'N/A' }}</p>
-                            </div>
-                            <div>
-                                <p class="text-gray-500">Address</p>
-                                <p class="font-medium">{{ agentData.address || 'N/A' }}</p>
-                            </div>
+                        <div class="booking-grid hidden border-b border-slate-100 px-5 py-2.5 text-xs font-medium text-slate-400 md:grid">
+                            <span>Trip</span>
+                            <span>Passenger &amp; customer</span>
+                            <span>Reference</span>
+                            <span>Status</span>
+                            <span class="text-right">Action</span>
                         </div>
-                        <div class="flex flex-col space-y-2">
-                            <Button v-if="authUser.role === 'admin' || authUser.role === 'reservation'"
-                                class="text-white" @click="openChargesDialog" type="button">Add Charges</Button>
 
+                        <ul class="divide-y divide-slate-100">
+                            <li v-for="booking in visibleBookings" :key="booking.id"
+                                class="booking-grid grid px-5 py-4 transition-colors hover:bg-slate-50"
+                                :class="authUser?.role === 'admin' ? 'cursor-pointer' : ''"
+                                @click="openBooking(booking)">
+                                <!-- Trip -->
+                                <div class="min-w-0">
+                                    <p class="flex items-center gap-2 text-base font-bold text-slate-900">
+                                        {{ getRouteData(booking).origin }}
+                                        <ArrowRight class="h-3.5 w-3.5 shrink-0 text-slate-300" />
+                                        {{ getRouteData(booking).destination }}
+                                    </p>
+                                    <p class="mt-0.5 truncate text-sm text-slate-500">{{ formatBookingDate(getTravelDate(booking)) }}</p>
+                                </div>
+
+                                <!-- Passenger and customer -->
+                                <div class="min-w-0">
+                                    <p class="truncate text-sm font-semibold text-slate-800" :title="passengerName(booking)">
+                                        {{ passengerName(booking) }}
+                                        <span v-if="passengersOf(booking).length > 1" class="font-normal text-slate-400">+{{ passengersOf(booking).length - 1 }}</span>
+                                    </p>
+                                    <p class="mt-0.5 truncate text-sm text-slate-500" :title="booking.agency_email">
+                                        {{ booking?.user?.customer?.customer_uid || "—" }}
+                                        <template v-if="booking.agency_email"> · {{ booking.agency_email }}</template>
+                                    </p>
+                                </div>
+
+                                <!-- Reference -->
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-1">
+                                        <span class="truncate font-mono text-sm font-bold text-primary">{{ booking.itinerary_ref || booking.pnr || "—" }}</span>
+                                        <button v-if="booking.itinerary_ref || booking.pnr" type="button"
+                                            class="shrink-0 cursor-pointer rounded p-1 text-slate-300 hover:bg-slate-100 hover:text-slate-700"
+                                            title="Copy PNR" @click.stop="copyPnrToClipboard(booking.itinerary_ref || booking.pnr)">
+                                            <Check v-if="copiedPnr === (booking.itinerary_ref || booking.pnr)" class="h-3.5 w-3.5 text-emerald-600" />
+                                            <Copy v-else class="h-3.5 w-3.5" />
+                                        </button>
+                                    </div>
+                                    <p class="mt-0.5 text-xs text-slate-500">
+                                        #{{ booking.id }} · {{ parseFlightData(booking?.flight_data)?.provider?.name || booking?.flight_provider || "GDS" }}
+                                        <span v-if="booking.created_at" class="block">Booked {{ moment(booking.created_at).format("DD MMM YYYY, hh:mm A") }}</span>
+                                    </p>
+                                </div>
+
+                                <!-- Status and expiry -->
+                                <div class="min-w-0">
+                                    <p class="flex items-center gap-2 text-sm font-semibold capitalize text-slate-800">
+                                        <span class="h-2 w-2 shrink-0 rounded-full" :class="statusDots[booking.status] || 'bg-slate-400'"></span>
+                                        {{ booking.status || "Unknown" }}
+                                    </p>
+                                    <p v-if="booking?.status?.toLowerCase() === 'booked'" class="mt-0.5 pl-4 text-xs tabular-nums text-amber-700">
+                                        {{ getRemainingTime(booking.expiry_time) }}
+                                    </p>
+                                </div>
+
+                                <!-- Action -->
+                                <div class="col-span-2 flex items-center justify-end gap-1 md:col-span-1">
+                                    <button v-if="authUser?.role === 'admin'" type="button"
+                                        class="cursor-pointer rounded-lg p-1.5 text-slate-400 transition hover:bg-primary/10 hover:text-primary"
+                                        title="View Details" @click.stop="openBooking(booking)">
+                                        <ChevronRight class="h-4 w-4" />
+                                    </button>
+                                </div>
+                            </li>
+                        </ul>
+
+                        <div v-if="visibleBookings.length === 0" class="px-6 py-16 text-center">
+                            <Plane class="mx-auto mb-2 h-8 w-8 -rotate-45 text-slate-300" />
+                            <p class="text-sm font-semibold text-slate-800">No bookings found</p>
+                            <p class="mt-1 text-sm text-slate-400">No bookings match the selected filters or search query.</p>
+                            <button v-if="activeFilter !== 'all' || tableSearch" type="button"
+                                class="mt-3 cursor-pointer rounded-lg px-3 py-1.5 text-sm font-semibold text-primary hover:bg-primary/10"
+                                @click="tableSearch = ''; filterBookings('all')">
+                                Clear Filters
+                            </button>
                         </div>
-                        <Dialog class="bg-white" :open="isChargesOpen" @update:open="isChargesOpen = $event">
+
+                        <div class="flex items-center justify-between border-t border-slate-100 px-5 py-3 text-xs text-slate-400">
+                            <span>Showing {{ visibleBookings.length }} of {{ filteredBookingsList.length }} booking records</span>
+                            <button v-if="activeTab === 'overview' && filteredBookingsList.length > 5" type="button"
+                                class="cursor-pointer font-medium text-primary hover:underline" @click="activeTab = 'bookings'">
+                                View all →
+                            </button>
+                            <Button v-else-if="authUser?.role === 'admin'" size="sm" class="gap-2 text-white"
+                                @click="$router.push({ name: 'AdminCustomerBookings', query: { userId: agentData?.user?.id || agentData?.id, userRole: customerRole } })">
+                                <ShoppingCart class="h-4 w-4" /> Open in Bookings
+                            </Button>
+                        </div>
+                    </section>
+
+                    <!-- Ledger summary strip (overview) -->
+                    <section v-if="activeTab === 'overview'" class="grid gap-4 sm:grid-cols-3">
+                        <div class="rounded-xl border bg-white p-5 shadow-sm">
+                            <p class="text-sm text-gray-500">Total debits</p>
+                            <p class="mt-1 text-2xl font-bold text-rose-600">{{ formatAmount(ledgerTotals.debit) }}</p>
+                        </div>
+                        <div class="rounded-xl border bg-white p-5 shadow-sm">
+                            <p class="text-sm text-gray-500">Total credits</p>
+                            <p class="mt-1 text-2xl font-bold text-emerald-600">{{ formatAmount(ledgerTotals.credit) }}</p>
+                        </div>
+                        <button type="button" @click="activeTab = 'ledger'"
+                            class="rounded-xl border border-dashed border-gray-300 bg-white p-5 text-left transition hover:border-primary hover:bg-primary/5">
+                            <p class="text-sm text-gray-500">Transactions</p>
+                            <p class="mt-1 text-2xl font-bold text-gray-900">{{ ledgerRows.length }}</p>
+                            <p class="mt-1 text-xs font-medium text-primary">Open ledger →</p>
+                        </button>
+                    </section>
+
+                    <!-- Ledger -->
+                    <section v-if="activeTab === 'ledger'" class="rounded-xl border bg-white shadow-sm">
+                        <div class="flex flex-col gap-3 border-b border-gray-100 p-5 sm:flex-row sm:items-center sm:justify-between">
+                            <div>
+                                <h3 class="text-lg font-bold text-gray-900">Ledger</h3>
+                                <p class="text-sm text-gray-500">{{ filteredLedger.length }} of {{ ledgerRows.length }} transactions</p>
+                            </div>
+                            <div class="relative sm:w-72">
+                                <Search class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                                <input v-model="ledgerSearch" type="text" placeholder="Search reference, type, details…"
+                                    class="w-full rounded-xl border border-slate-200 bg-gray-50 py-2 pl-9 pr-3 text-sm outline-none transition focus:border-primary focus:bg-white" />
+                            </div>
+                        </div>
+
+                        <div v-if="!filteredLedger.length" class="px-6 py-16 text-center text-sm text-gray-400">
+                            No transactions to show.
+                        </div>
+                        <ul v-else class="divide-y divide-gray-100">
+                            <li v-for="(t, index) in filteredLedger" :key="index"
+                                class="flex flex-col gap-2 px-5 py-4 transition hover:bg-gray-50 sm:flex-row sm:items-center sm:gap-5">
+                                <div :class="['flex h-10 w-10 shrink-0 items-center justify-center rounded-xl',
+                                    isAmountSet(t.credit) ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600']">
+                                    <Coins class="h-5 w-5" />
+                                </div>
+                                <div class="min-w-0 flex-1">
+                                    <p class="truncate text-sm font-semibold text-gray-900">
+                                        {{ capitalize(String(t?.transaction_type || 'transaction')) }}
+                                        <span v-if="t?.reference_id" class="ml-1 font-mono text-xs font-medium text-gray-400">#{{ t.reference_id }}</span>
+                                    </p>
+                                    <p class="truncate text-xs text-gray-500">{{ t?.details || '—' }}</p>
+                                </div>
+                                <p class="text-xs text-gray-400 sm:w-28 sm:text-right">{{ t.date }}</p>
+                                <div class="flex items-center justify-between gap-6 sm:w-64 sm:justify-end">
+                                    <p class="text-sm font-bold" :class="isAmountSet(t.credit) ? 'text-emerald-600' : 'text-rose-600'">
+                                        {{ isAmountSet(t.credit) ? '+ ' + formatAmount(t.credit) : isAmountSet(t.debit) ? '− ' + formatAmount(t.debit) : '-' }}
+                                    </p>
+                                    <p class="w-28 text-right text-xs text-gray-500">Bal. <span class="font-semibold text-gray-800">{{ formatAmount(t?.balance) }}</span></p>
+                                </div>
+                            </li>
+                        </ul>
+                    </section>
+                </main>
+            </div>
+
+            <Dialog class="bg-white" :open="isChargesOpen" @update:open="isChargesOpen = $event">
 
                             <DialogContent class="sm:max-w-[425px] bg-white">
                                 <DialogHeader>
@@ -547,186 +964,21 @@ onMounted(async () => {
                                 </form>
                             </DialogContent>
                         </Dialog>
-                    </div>
-
-                </div>
-
-
-
-                <!-- Financial Summary -->
-                <div class="bg-white rounded-xl border shadow-sm p-6">
-                    <h3 class="text-lg font-semibold text-gray-800 mb-4">Financial Summary</h3>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                        <div class="bg-gradient-to-br from-blue-50 to-blue-100 p-4 rounded-lg border border-blue-200">
-                            <p class="text-sm text-blue-600 font-medium">Current Balance</p>
-                            <p class="text-2xl font-bold text-blue-800 mt-1">
-                                {{ formatAdminMoney(agentLedger?.balance_money, agentLedger?.balance) }}
-                            </p>
-                        </div>
-
-                        <div
-                            class="bg-gradient-to-br from-green-50 to-green-100 p-4 rounded-lg border border-green-200">
-                            <p class="text-sm text-green-600 font-medium">Approved Deposits</p>
-                            <p class="text-2xl font-bold text-green-800 mt-1">
-                                {{ formatAdminMoney(agentDepositData?.totalApprovedDeposits) }}
-                            </p>
-                        </div>
-
-                        <div
-                            class="bg-gradient-to-br from-yellow-50 to-yellow-100 p-4 rounded-lg border border-yellow-200">
-                            <p class="text-sm text-yellow-600 font-medium">Pending Deposits</p>
-                            <p class="text-2xl font-bold text-yellow-800 mt-1">
-                                {{ formatAdminMoney(agentDepositData?.totalPendingDeposits) }}
-                            </p>
-                        </div>
-
-                        <div
-                            class="bg-gradient-to-br from-purple-50 to-purple-100 p-4 rounded-lg border border-purple-200">
-                            <p class="text-sm text-purple-600 font-medium">Total Bookings</p>
-                            <p class="text-2xl font-bold text-purple-800 mt-1">
-                                {{ bookings?.total_count || 0 }}
-                            </p>
-                        </div>
-                    </div>
-                </div>
-                <!-- Bookings Overview -->
-                <div class="bg-white rounded-xl border shadow-sm p-6">
-                    <div class="flex items-center justify-between mb-4">
-                        <h3 class="text-lg font-semibold text-gray-800">Bookings Overview</h3>
-                        <Button v-if="authUser?.role === 'admin'"
-                            @click="$router.push({ name: 'AdminCustomerBookings', query: { userId: agentData?.user?.id || agentData?.id, userRole: customerRole } })"
-                            size="sm" class="flex items-center gap-2">
-                            <ShoppingCart class="w-4 h-4" />
-                            View All
-                        </Button>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                        <!-- All Bookings -->
-                        <div @click="filterBookings('all')"
-                            class="bg-gray-50 rounded-lg p-4 flex items-center cursor-pointer transition-all hover:shadow-md border"
-                            :class="{ 'ring-2 ring-gray-600 bg-gray-100': activeFilter === 'all' }">
-                            <CalendarIcon class="w-9 h-9 text-gray-600 mr-3" />
-                            <div>
-                                <p class="text-sm font-medium text-gray-600">All Bookings</p>
-                                <p class="text-xl font-bold text-gray-900">{{ bookings?.total_count || 0 }}</p>
-                            </div>
-                        </div>
-
-                        <!-- Ticketed -->
-                        <div @click="filterBookings('ticketed')"
-                            class="bg-emerald-50 rounded-lg p-4 flex items-center cursor-pointer transition-all hover:shadow-md border"
-                            :class="{ 'ring-2 ring-emerald-600 bg-emerald-100': activeFilter === 'ticketed' }">
-                            <CheckCircleIcon class="w-9 h-9 text-emerald-600 mr-3" />
-                            <div>
-                                <p class="text-sm font-medium text-emerald-700">Ticketed</p>
-                                <p class="text-xl font-bold text-emerald-900">{{ bookings?.total_ticketed || 0 }}</p>
-                            </div>
-                        </div>
-
-                        <!-- Canceled -->
-                        <div @click="filterBookings('canceled')"
-                            class="bg-red-50 rounded-lg p-4 flex items-center cursor-pointer transition-all hover:shadow-md border"
-                            :class="{ 'ring-2 ring-red-600 bg-red-100': activeFilter === 'canceled' }">
-                            <Ban class="w-9 h-9 text-red-600 mr-3" />
-                            <div>
-                                <p class="text-sm font-medium text-red-700">Canceled</p>
-                                <p class="text-xl font-bold text-red-900">{{ bookings?.total_canceled || 0 }}</p>
-                            </div>
-                        </div>
-
-                        <!-- On Hold -->
-                        <div @click="filterBookings('booked')"
-                            class="bg-amber-50 rounded-lg p-4 flex items-center cursor-pointer transition-all hover:shadow-md border"
-                            :class="{ 'ring-2 ring-amber-600 bg-amber-100': activeFilter === 'booked' }">
-                            <CirclePause class="w-9 h-9 text-amber-600 mr-3" />
-                            <div>
-                                <p class="text-sm font-medium text-amber-700">On Hold</p>
-                                <p class="text-xl font-bold text-amber-900">{{ bookings?.total_booked || 0 }}</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-
-            <div>
-                <div class="flex items-center justify-between mb-4">
-                    <span class="text-3xl font-medium">Ledgers</span>
-                </div>
-
-                <div class="overflow-x-auto">
-                    <table class="min-w-full bg-white border border-gray-200 shadow-md rounded-lg">
-                        <thead>
-                            <tr class="text-left bg-gray-100">
-                                <th class="px-6 py-3 text-sm font-medium text-gray-700">
-                                    Date
-                                </th>
-
-                                <th class="px-6 py-3 text-sm font-medium text-gray-700">
-                                    Transaction Type
-                                </th>
-                                <th class="px-6 py-3 text-sm font-medium text-gray-700">
-                                    Reference ID
-                                </th>
-                                <th class="px-6 py-3 text-sm font-medium text-gray-700">
-                                    Details
-                                </th>
-                                <th class="px-6 py-3 text-sm font-medium text-gray-700">
-                                    Debit
-                                </th>
-                                <th class="px-6 py-3 text-sm font-medium text-gray-700">
-                                    Credit
-                                </th>
-                                <th class="px-6 py-3 text-sm font-medium text-gray-700">
-                                    Balance
-                                </th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <!-- Loop through the agentLedger data -->
-                            <tr v-for="(
-transaction, index
-                                ) in agentLedger?.ledger" :key="index" class="border-t">
-                                <td class="px-6 py-4 text-sm text-gray-800">
-                                    {{ transaction.date }}
-                                </td>
-
-                                <td class="px-6 py-4 text-sm text-gray-800">
-                                    {{
-                                        capitalize(transaction?.transaction_type)
-                                    }}
-                                </td>
-                                <td class="px-6 py-4 text-sm text-gray-800">
-                                    {{ transaction?.reference_id }}
-                                </td>
-                                <td class="px-6 py-4 text-sm text-gray-800">
-                                    {{ transaction?.details }}
-                                </td>
-                                <td class="px-6 py-4 text-sm text-red-600">
-                                    <!-- Display Debit value, if 0 show '-' -->
-                                    {{
-                                        transaction.debit !== "0"
-                                            ? formatAmount(transaction.debit)
-                                            : "-"
-                                    }}
-                                </td>
-                                <td class="px-6 py-4 text-sm text-gray-600">
-                                    <!-- Display Credit value, if 0 show '-' -->
-                                    {{
-                                        transaction.credit !== "0"
-                                            ? formatAmount(transaction.credit)
-                                            : "-"
-                                    }}
-                                </td>
-                                <td class="px-6 py-4 text-sm text-gray-800">
-                                    {{ formatAmount(transaction?.balance) }}
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
         </div>
     </div>
 </template>
+
+<style scoped>
+/* One column set shared by the labels and every booking row */
+.booking-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem 1rem;
+}
+
+@media (min-width: 768px) {
+    .booking-grid {
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.6fr) minmax(0, 1.3fr) minmax(0, 0.8fr) 6.5rem;
+        align-items: center;
+    }
+}
+</style>

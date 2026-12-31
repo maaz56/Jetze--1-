@@ -48,7 +48,7 @@ class DatabaseSeeder extends Seeder
 
 
         $this->call([
-            // AirportSeeder::class,
+            AirportSeeder::class,
             // AircraftSeeder::class,
             AirlineSeeder::class,
             // airportMarginSeeder::class,

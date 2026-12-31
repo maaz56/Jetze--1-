@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Airline;
 use App\Models\Promotion;
+use App\Support\CustomerAudience;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
 
@@ -22,7 +23,7 @@ class PromotionService
     public function commercialRuleForFare(array $provider, array $flight, array $itineraryContext = []): ?array
     {
         $promotion = $this->resolveBestPromotion(
-            $this->activePromotionRules(),
+            $this->applicablePromotionRules(),
             $this->buildFlightContext(
                 $flight,
                 $this->airlineIdToIata(),
@@ -76,7 +77,7 @@ class PromotionService
             'ticketing_date' => now()->toDateString(),
             'reservation_type' => $itineraryContext['reservation_type'] ?? 'ALL-SECTORS',
         ];
-        $promotion = $this->resolveBestPromotion($this->activePromotionRules(), $context);
+        $promotion = $this->resolveBestPromotion($this->applicablePromotionRules(), $context);
 
         if (!$promotion) {
             return null;
@@ -143,7 +144,7 @@ class PromotionService
             return $transformedFlights;
         }
 
-        $promotions = $this->activePromotionRules();
+        $promotions = $this->applicablePromotionRules();
         if ($promotions->isEmpty()) {
             return $transformedFlights;
         }
@@ -415,6 +416,7 @@ class PromotionService
             // priority in commercial pricing.
             $rank = [
                 $this->targetsSpecificAirline($promotion) ? 1 : 0,
+                CustomerAudience::specificity($promotion->customer_mode),
                 $this->specificityScore($promotion),
                 (int) $promotion->id,
             ];
@@ -638,6 +640,16 @@ class PromotionService
     {
         return $this->activePromotions
             ??= Promotion::query()->where('is_active', true)->get();
+    }
+
+    /** Rules meant for the current shopper (all customers, or their B2C/B2B mode). */
+    private function applicablePromotionRules(): Collection
+    {
+        $mode = CustomerAudience::current();
+
+        return $this->activePromotionRules()
+            ->filter(fn (Promotion $promotion): bool => CustomerAudience::ruleApplies($promotion->customer_mode, $mode))
+            ->values();
     }
 
     /** Cache the airline lookup used by rule matching for this request. */

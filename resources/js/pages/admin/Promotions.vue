@@ -92,6 +92,10 @@ onMounted(() => {
                                 <span class="px-2.5 py-1 bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400 rounded-full text-xs font-medium">
                                     {{ promo.sale_channel }}
                                 </span>
+                                <span v-if="promo.customer_mode && promo.customer_mode !== 'ALL'"
+                                    class="ml-2 rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-800">
+                                    {{ promo.customer_mode }} only
+                                </span>
                             </td>
 
                             <td class="px-6 py-4">

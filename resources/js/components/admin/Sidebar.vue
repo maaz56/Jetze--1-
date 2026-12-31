@@ -24,67 +24,56 @@
   <aside
     v-bind="attrs"
     :class="[
-      'fixed lg:relative w-64 h-screen bg-white border-r border-slate-200 shadow-xs flex flex-col transition-transform duration-300 ease-in-out z-40 select-none',
+      'fixed lg:relative w-72 h-screen bg-primary border-r border-primary/20 shadow-sm flex flex-col transition-transform duration-300 ease-in-out z-40 select-none',
       isMobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
     ]"
   >
-    <!-- Brand Header (Pixel-aligned with Nav.vue 64px h-16) -->
-    <div class="h-16 px-4 border-b border-slate-200 bg-white flex items-center justify-between flex-shrink-0">
-      <router-link :to="{ name: 'Dashboard' }" class="flex items-center gap-2.5 group min-w-0">
-        <div class="h-9 w-9 rounded border border-slate-200 bg-slate-50 p-1 flex items-center justify-center group-hover:border-primary/40 transition-colors flex-shrink-0">
-          <img src="/public/assets/logo.png" alt="Jetze" class="h-7 w-auto object-contain" />
-        </div>
-        <div class="flex flex-col min-w-0">
-          <span class="text-xs font-bold tracking-tight text-slate-900 group-hover:text-primary transition-colors leading-none truncate">
-            JETZE
-          </span>
-          <span class="text-xs font-medium text-slate-500 mt-1 flex items-center gap-1.5 leading-none">
-            <span class="h-1.5 w-1.5 rounded-sm bg-emerald-500 animate-pulse flex-shrink-0"></span>
-            Admin Operations
-          </span>
-        </div>
+    <!-- Brand Header (aligned with the 64px top nav) -->
+    <div class="h-16 px-4 border-b border-gray-100 bg-white flex items-center justify-between flex-shrink-0">
+      <router-link :to="{ name: 'Dashboard' }" class="flex items-center min-w-0">
+        <img src="/public/assets/logo.png" alt="Jetze" class="h-11 w-auto object-contain" />
       </router-link>
 
       <!-- Mobile Close Button -->
       <button
         type="button"
         @click="closeSidebar"
-        class="lg:hidden p-1.5 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors focus:outline-none"
+        class="lg:hidden p-1.5 rounded-md text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors focus:outline-none"
         aria-label="Close sidebar"
       >
         <X class="w-5 h-5" />
       </button>
     </div>
 
-    <!-- Quick Navigation Search Bar -->
-    <div class="px-3 pt-2.5 pb-2 border-b border-slate-100 flex-shrink-0">
+    <!-- Quick Navigation Search -->
+    <div class="px-3 pt-3 pb-2 flex-shrink-0">
       <div class="relative">
-        <Search class="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+        <Search class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-white/60 pointer-events-none" />
         <input
           v-model="searchQuery"
           type="text"
           placeholder="Quick jump / filter..."
-          class="w-full pl-8 pr-7 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded text-slate-800 placeholder-slate-400 focus:outline-none focus:border-primary focus:bg-white transition-all"
+          class="w-full pl-9 pr-8 py-2 text-sm bg-white/10 border border-white/20 rounded-lg text-white placeholder-white/60 focus:outline-none focus:bg-white/15 focus:border-white/50 transition-all"
         />
         <button
           v-if="searchQuery"
           type="button"
           @click="searchQuery = ''"
-          class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5 rounded focus:outline-none"
+          class="absolute right-2.5 top-1/2 -translate-y-1/2 text-white/60 hover:text-white p-0.5 rounded focus:outline-none"
           aria-label="Clear filter"
         >
-          <X class="w-3 h-3" />
+          <X class="w-3.5 h-3.5" />
         </button>
       </div>
     </div>
 
     <!-- Navigation Scrollable Area -->
-    <nav class="flex-grow overflow-y-auto px-3 py-2.5 space-y-3.5 custom-sidebar-scroll">
+    <nav class="flex-grow overflow-y-auto px-3 py-3 space-y-4 custom-sidebar-scroll">
       <!-- Main Core Links -->
       <div v-if="coreLinks.length > 0" class="space-y-1">
-        <div class="px-2 pb-1 text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center justify-between">
+        <div class="px-3 pb-1 text-xs font-semibold uppercase tracking-wider text-white/60 flex items-center justify-between">
           <span>Main Menu</span>
-          <span v-if="searchQuery" class="text-xs lowercase font-normal text-slate-400">
+          <span v-if="searchQuery" class="text-xs lowercase font-normal text-white/60">
             {{ coreLinks.length }} found
           </span>
         </div>
@@ -93,108 +82,94 @@
           v-for="link in coreLinks"
           :key="link.name"
           :to="link.to"
-          class="group flex items-center justify-between px-2.5 py-1.5 text-[12.5px] font-semibold rounded transition-all duration-150"
+          class="group flex items-center justify-between px-3 py-2.5 text-sm rounded-lg transition-colors duration-200"
           :class="[
             isLinkActive(link)
-              ? 'bg-primary text-white shadow-xs'
-              : 'text-slate-700 hover:bg-slate-100 hover:text-slate-950'
+              ? 'bg-white text-primary font-semibold shadow-sm'
+              : 'text-white font-medium hover:bg-white/15'
           ]"
         >
-          <div class="flex items-center gap-2.5 min-w-0">
+          <div class="flex items-center gap-3 min-w-0">
             <component
               :is="link.icon"
-              class="w-4 h-4 flex-shrink-0 transition-colors"
-              :class="isLinkActive(link) ? 'text-white' : 'text-slate-400 group-hover:text-primary'"
+              class="w-5 h-5 flex-shrink-0"
+              :class="isLinkActive(link) ? 'text-primary' : 'text-white'"
             />
             <span class="truncate">{{ link.name }}</span>
           </div>
 
           <div class="flex items-center gap-1.5 ml-2 flex-shrink-0">
-            <!-- Dynamic Badges -->
             <span
               v-if="link.badge > 0"
-              class="px-1.5 py-0.5 text-[11px] font-bold rounded leading-none"
+              class="min-w-5 px-1.5 py-0.5 text-xs font-bold text-center rounded-full leading-none"
               :class="link.badgeColor"
             >
               {{ link.badge }}
             </span>
-            <!-- Active Indicator Pill -->
-            <span
-              v-else-if="isLinkActive(link)"
-              class="h-1.5 w-1.5 rounded-sm bg-white"
-            ></span>
           </div>
         </router-link>
       </div>
 
-      <!-- Collapsible Modules / Sections (One open at a time) -->
-      <div v-if="filteredMenuSections.length > 0" class="space-y-1.5 pt-1 border-t border-slate-100">
+      <!-- Collapsible Modules / Sections (one open at a time) -->
+      <div v-if="filteredMenuSections.length > 0" class="space-y-1 pt-3 border-t border-white/15">
         <div
           v-for="section in filteredMenuSections"
           :key="section.title"
           class="space-y-1"
         >
-          <!-- Section Header Button -->
           <button
             type="button"
             @click="toggleSection(section.originalIndex)"
-            class="group flex items-center justify-between w-full px-2 py-1 text-xs font-bold uppercase tracking-wider text-slate-500 hover:text-slate-900 rounded transition-colors focus:outline-none"
+            class="group flex items-center justify-between w-full px-3 py-2.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-white/15 rounded-lg transition-colors focus:outline-none"
           >
             <span class="truncate">{{ section.title }}</span>
 
-            <div class="flex items-center gap-1.5 ml-2 flex-shrink-0">
-              <!-- Collapsed Section Unread Badge -->
+            <div class="flex items-center gap-2 ml-2 flex-shrink-0">
               <span
                 v-if="sectionUnreadCount(section) > 0"
-                class="px-1.5 py-0.5 text-[11px] font-bold normal-case text-white bg-rose-500 rounded leading-none"
+                class="min-w-5 px-1.5 py-0.5 text-xs font-bold text-center normal-case text-white bg-rose-500 rounded-full leading-none"
               >
                 {{ sectionUnreadCount(section) }}
               </span>
 
               <ChevronDown
-                class="w-3.5 h-3.5 text-slate-400 transition-transform duration-200"
-                :class="{ 'rotate-180 text-slate-700': isSectionOpen(section) }"
+                class="w-4 h-4 text-white/80 transition-transform duration-200"
+                :class="{ 'rotate-180': isSectionOpen(section) }"
               />
             </div>
           </button>
 
-          <!-- Section Sub-items with Clean Vertical Guide Line -->
+          <!-- Section sub-items -->
           <div
             v-show="isSectionOpen(section)"
-            class="space-y-0.5 border-l-2 border-slate-200/90 ml-3 pl-2 py-0.5 transition-all"
+            class="space-y-1 border-l border-white/25 ml-5 pl-2 py-1"
           >
             <router-link
               v-for="item in section.items"
               :key="item.name"
               :to="item.to"
-              class="group flex items-center justify-between px-2 py-1 text-[12px] rounded transition-all duration-150"
+              class="group flex items-center justify-between px-3 py-2 text-sm rounded-lg transition-colors duration-200"
               :class="[
                 isItemActive(item)
-                  ? 'bg-primary/10 text-primary font-bold'
-                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-950 font-medium'
+                  ? 'bg-white text-primary font-semibold shadow-sm'
+                  : 'text-white/90 font-medium hover:bg-white/15 hover:text-white'
               ]"
             >
-              <div class="flex items-center gap-2 min-w-0">
+              <div class="flex items-center gap-3 min-w-0">
                 <component
                   :is="item.icon"
-                  class="w-3.5 h-3.5 flex-shrink-0 transition-colors"
-                  :class="isItemActive(item) ? 'text-primary' : 'text-slate-400 group-hover:text-primary'"
+                  class="w-[18px] h-[18px] flex-shrink-0"
+                  :class="isItemActive(item) ? 'text-primary' : 'text-white/90'"
                 />
                 <span class="truncate">{{ item.name }}</span>
               </div>
 
-              <div class="flex items-center gap-1 ml-2 flex-shrink-0">
-                <span
-                  v-if="item.notify && unreadCount(item.notify) > 0"
-                  class="px-1.5 py-0.5 text-[11px] font-bold text-white bg-rose-500 rounded leading-none"
-                >
-                  {{ unreadCount(item.notify) }}
-                </span>
-                <span
-                  v-else-if="isItemActive(item)"
-                  class="h-1.5 w-1.5 rounded-sm bg-primary"
-                ></span>
-              </div>
+              <span
+                v-if="item.notify && unreadCount(item.notify) > 0"
+                class="ml-2 min-w-5 px-1.5 py-0.5 text-xs font-bold text-center text-white bg-rose-500 rounded-full leading-none flex-shrink-0"
+              >
+                {{ unreadCount(item.notify) }}
+              </span>
             </router-link>
           </div>
         </div>
@@ -203,14 +178,14 @@
       <!-- Search Empty State -->
       <div
         v-if="searchQuery && coreLinks.length === 0 && filteredMenuSections.length === 0"
-        class="px-3 py-6 text-center text-xs text-slate-500"
+        class="px-3 py-8 text-center text-sm text-white/70"
       >
-        <p class="font-medium text-slate-700">No navigation items found</p>
-        <p class="mt-1 text-xs text-slate-400">Try a different search keyword</p>
+        <p class="font-medium text-white">No navigation items found</p>
+        <p class="mt-1 text-xs text-white/60">Try a different search keyword</p>
         <button
           type="button"
           @click="searchQuery = ''"
-          class="mt-2.5 inline-flex items-center px-2.5 py-1 text-xs font-semibold text-primary bg-primary/10 hover:bg-primary/20 rounded transition"
+          class="mt-3 inline-flex items-center px-3 py-1.5 text-xs font-semibold text-primary bg-white hover:bg-white/90 rounded-lg transition"
         >
           Clear Filter
         </button>
@@ -218,35 +193,29 @@
     </nav>
 
     <!-- Bottom Footer / User Activities -->
-    <div class="p-3 border-t border-slate-200 bg-white space-y-2 flex-shrink-0">
+    <div class="p-3 border-t border-white/15 space-y-2 flex-shrink-0">
       <router-link
         v-if="authStore.hasPermission('view-activity-logs')"
         :to="{ name: 'ActivityLog' }"
-        class="group flex items-center justify-between px-2.5 py-1.5 text-[12.5px] font-semibold rounded transition-all duration-150"
+        class="group flex items-center px-3 py-2.5 text-sm rounded-lg transition-colors duration-200"
         :class="[
           $route.name === 'ActivityLog'
-            ? 'bg-primary text-white shadow-xs'
-            : 'text-slate-700 hover:bg-slate-100 hover:text-slate-950'
+            ? 'bg-white text-primary font-semibold shadow-sm'
+            : 'text-white font-medium hover:bg-white/15'
         ]"
       >
-        <div class="flex items-center gap-2.5 min-w-0">
-          <Activity
-            class="w-4 h-4 flex-shrink-0 transition-colors"
-            :class="$route.name === 'ActivityLog' ? 'text-white' : 'text-slate-400 group-hover:text-primary'"
-          />
-          <span class="truncate">User Activities</span>
-        </div>
-        <span
-          v-if="$route.name === 'ActivityLog'"
-          class="h-1.5 w-1.5 rounded-sm bg-white"
-        ></span>
+        <Activity
+          class="w-5 h-5 mr-3 flex-shrink-0"
+          :class="$route.name === 'ActivityLog' ? 'text-primary' : 'text-white'"
+        />
+        <span class="truncate">User Activities</span>
       </router-link>
 
-      <!-- System Status / Version Indicator -->
-      <div class="flex items-center justify-between px-2 pt-1 text-xs text-slate-400">
-        <span class="font-medium text-slate-500">Jetze Admin</span>
-        <span class="inline-flex items-center gap-1.5 text-xs font-mono text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">
-          <span class="h-1.5 w-1.5 rounded-sm bg-emerald-500"></span>
+      <!-- System Status -->
+      <div class="flex items-center justify-between px-3 pt-1 text-xs">
+        <span class="font-medium text-white/70">Jetze Admin</span>
+        <span class="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-100 bg-emerald-400/20 px-2 py-0.5 rounded-full border border-emerald-300/30">
+          <span class="h-1.5 w-1.5 rounded-full bg-emerald-300"></span>
           Live
         </span>
       </div>
@@ -293,6 +262,7 @@ import { ADMIN_NOTIFICATION_SECTIONS, notificationKind } from "@/lib/notificatio
 import SocialLinks from "../common/SocialLinks.vue";
 import { useAuthStore } from "@/services/stores/auth";
 import apiService from "@/services/store/apiService";
+import { markTabOpened, refreshUnseenCounts, unseenCounts } from "@/services/adminUnseen";
 
 const store = useStore();
 const authStore = useAuthStore();
@@ -367,12 +337,6 @@ const menuSections = [
   {
     title: "Markups/Discounts",
     items: [
-      {
-        name: "Airlines",
-        to: { name: "Airlines" },
-        icon: Plane,
-        permission: "manage-airlines",
-      },
       {
         name: "Promotions",
         to: { name: "Promotions" },
@@ -476,23 +440,23 @@ async function loadPendingRequestsCount() {
 // Notifications Integration
 const fetchedNotifications = computed(() => store.getters["notification/notifications"] || []);
 
-const unreadByKind = computed(() => {
-  const counts = {};
-  for (const n of fetchedNotifications.value) {
-    if (n.read_at) continue;
-    const kind = notificationKind(n);
-    if (kind) counts[kind] = (counts[kind] || 0) + 1;
-  }
-  return counts;
-});
+// Sidebar numbers come from the server: rows nobody has opened that arrived
+// since this menu item was last opened. Row "New" tags are separate and stay
+// until each row is opened.
+const KIND_TAB = {
+  booking_created: "bookings",
+  deposit_submitted: "deposits",
+  new_user: "customers",
+  booking_request_submitted: "requests",
+  modify_request_submitted: "requests",
+};
 
-const unreadCount = (kind) => unreadByKind.value[kind] || 0;
-const requestInboxCount = computed(() => pendingRequestsCount.value + unreadCount("modify_request_submitted"));
+const unreadCount = (kind) => unseenCounts[KIND_TAB[kind]] || 0;
+const requestInboxCount = computed(() => unseenCounts.requests);
 
 const sectionUnreadCount = (section) =>
   (section?.items || []).reduce((sum, item) => sum + (item.notify ? unreadCount(item.notify) : 0), 0);
 
-watch(() => unreadCount("booking_request_submitted"), () => loadPendingRequestsCount());
 
 function markSectionNotificationsRead(routeName) {
   for (const [kind, routes] of Object.entries(ADMIN_NOTIFICATION_SECTIONS)) {
@@ -582,7 +546,7 @@ const coreLinks = computed(() => {
         "CustomerBookingDetails",
         "BookingDetails",
       ],
-      badge: unreadCount("booking_created"),
+      badge: unseenCounts.bookings,
       badgeColor: "bg-rose-500 text-white",
     },
     {
@@ -667,9 +631,38 @@ onBeforeUnmount(() => {
   window.removeEventListener("resize", handleResize);
 });
 
+// Which menu item a page belongs to: opening it clears that item's number.
+const TAB_ROUTES = {
+  bookings: ["AdminCustomerBookings", "AdminCustomerBookingsLayout", "AdminBookingsDetails", "Bookings", "AdminHotelBookings", "AdminHotelBookingDetails", "CustomerBookingDetails", "BookingDetails"],
+  requests: ["BookingRequests", "VoidBookings", "ModifyRequests"],
+  deposits: ["TopUpRequest", "DepositDetails"],
+  customers: ["Customers", "CustomerDetails", "UpdateCustomer"],
+};
+
+const currentTab = () =>
+  Object.keys(TAB_ROUTES).find((tab) => TAB_ROUTES[tab].includes(route.name));
+
+const refreshBadges = async () => {
+  const tab = currentTab();
+  if (tab) await markTabOpened(tab);
+  await refreshUnseenCounts();
+};
+
+let unseenTimer = null;
+
+onMounted(() => {
+  refreshBadges();
+  unseenTimer = window.setInterval(refreshBadges, 60000);
+});
+
+onBeforeUnmount(() => {
+  window.clearInterval(unseenTimer);
+});
+
 watch(
   () => route.name,
   (name) => {
+    refreshBadges();
     markSectionNotificationsRead(name);
     autoExpandActiveSection();
     if (window.innerWidth < 1024) {
@@ -683,7 +676,7 @@ watch(
 /* Custom slim scrollbar */
 .custom-sidebar-scroll {
   scrollbar-width: thin;
-  scrollbar-color: #cbd5e1 transparent;
+  scrollbar-color: rgba(255,255,255,0.3) transparent;
 }
 
 .custom-sidebar-scroll::-webkit-scrollbar {
@@ -695,7 +688,7 @@ watch(
 }
 
 .custom-sidebar-scroll::-webkit-scrollbar-thumb {
-  background-color: #cbd5e1;
+  background-color: rgba(255,255,255,0.3);
   border-radius: 2px;
 }
 </style>

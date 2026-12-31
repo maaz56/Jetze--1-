@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Airline;
 use App\Models\SegmentMargin;
+use App\Support\CustomerAudience;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
 
@@ -30,7 +31,7 @@ class SegmentMarginService
     {
         $airlineMap = $this->airlineIdToIata();
         $margin = $this->resolveBestMargin(
-            $this->activeMarginRules(),
+            $this->applicableMarginRules(),
             $this->buildFlightContext(
                 $flight,
                 $airlineMap,
@@ -80,7 +81,7 @@ class SegmentMarginService
         $bestRank = null;
         $bestEligibleSegmentCount = 0;
 
-        foreach ($this->activeMarginRules() as $margin) {
+        foreach ($this->applicableMarginRules() as $margin) {
             if (!$this->marginMatchesChannel($margin, $channels)) {
                 continue;
             }
@@ -92,7 +93,7 @@ class SegmentMarginService
 
             // A rule scoped to a carrier automatically overrides a matching
             // All Airlines default. Priority is intentionally not consulted.
-            $rank = [$this->targetsSpecificAirline($margin) ? 1 : 0, (int) $margin->id];
+            $rank = [$this->targetsSpecificAirline($margin) ? 1 : 0, CustomerAudience::specificity($margin->customer_mode), (int) $margin->id];
             if ($bestRank === null || $rank > $bestRank) {
                 $bestMargin = $margin;
                 $bestRank = $rank;
@@ -147,7 +148,7 @@ class SegmentMarginService
         }
 
         // 2. Fetch all segment margin rules from the database
-        $margins = $this->activeMarginRules();
+        $margins = $this->applicableMarginRules();
         if ($margins->isEmpty()) {
             return $transformedFlights;
         }
@@ -485,6 +486,7 @@ class SegmentMarginService
 
             $rank = [
                 $this->targetsSpecificAirline($margin) ? 1 : 0,
+                CustomerAudience::specificity($margin->customer_mode),
                 (int) $margin->id,
             ];
 
@@ -665,6 +667,16 @@ class SegmentMarginService
     {
         return $this->activeMargins
             ??= SegmentMargin::query()->where('is_active', true)->get();
+    }
+
+    /** Rules meant for the current shopper (all customers, or their B2C/B2B mode). */
+    private function applicableMarginRules(): Collection
+    {
+        $mode = CustomerAudience::current();
+
+        return $this->activeMarginRules()
+            ->filter(fn (SegmentMargin $margin): bool => CustomerAudience::ruleApplies($margin->customer_mode, $mode))
+            ->values();
     }
 
     /** Match a rule's sale channel without deciding its airline scope. */

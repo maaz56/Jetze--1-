@@ -3,65 +3,44 @@
 namespace Database\Seeders;
 
 use App\Models\Airport;
-use GuzzleHttp\Client;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
+/**
+ * Seeds airports from database/data/airports.json (exported from the live
+ * server). It makes no API calls. Re-running it updates existing airports
+ * by IATA code and adds any that are missing.
+ */
 class AirportSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
-        $accessToken = env('DUFFEL_API_KEY');
-        $baseUrl = env('DUFFEL_BASE_URL');
+        $path = database_path('data/airports.json');
+        $airports = json_decode((string) file_get_contents($path), true);
 
-        $client = new Client();
+        if (!is_array($airports)) {
+            throw new \RuntimeException("Could not read airports from {$path}");
+        }
 
-        $after = null; // Initial value for pagination
-        $limit = 100; // Number of airports to fetch per request
-
-        do {
-            $url = $baseUrl . '/air/airports' . '?limit=' . $limit;
-            if ($after) {
-                $url .= '&after=' . $after;
-            }
-
-            $response = $client->get($url, [
-                'headers' => [
-                    'Accept-Encoding' => 'gzip',
-                    'Accept' => 'application/json',
-                    'Duffel-Version' => env('DUFFEL_API_VERSION'),
-                    'Authorization' => 'Bearer ' . $accessToken,
-                ],
-            ]);
-
-            $data = json_decode($response->getBody(), true);
-
-            if (isset($data['data']) && is_array($data['data'])) {
-                $airports = $data['data'];
-
-                foreach ($airports as $airport) {
-                    $airportToSave = [
-                        "iata_city_code" => $airport['iata_city_code'],
-                        "city_name" => $airport['city_name'],
-                        "iata_country_code" => $airport['iata_country_code'],
-                        "iata_code" => $airport['iata_code'],
-                        "latitude" => $airport['latitude'],
-                        "longitude" => $airport['longitude'],
-                        "time_zone" => $airport['time_zone'],
-                        "name" => $airport['name'],
-                    ];
-
-                    // Use 'iata_code' as the unique identifier for updateOrCreate
-                    Airport::updateOrCreate(['iata_code' => $airportToSave['iata_code']], $airportToSave);
+        DB::transaction(function () use ($airports): void {
+            foreach ($airports as $airport) {
+                if (empty($airport['iata_code']) || empty($airport['name'])) {
+                    continue;
                 }
 
-                $after = $data['meta']['after'] ?? null; // Update pagination cursor
-            } else {
-                $after = null; // Stop loop if no more data or error occurred
+                Airport::updateOrCreate(
+                    ['iata_code' => $airport['iata_code']],
+                    [
+                        'name' => $airport['name'],
+                        'city_name' => $airport['city_name'] ?? null,
+                        'iata_city_code' => $airport['iata_city_code'] ?? null,
+                        'iata_country_code' => $airport['iata_country_code'] ?? null,
+                        'latitude' => $airport['latitude'] ?? null,
+                        'longitude' => $airport['longitude'] ?? null,
+                        'time_zone' => $airport['time_zone'] ?? null,
+                    ],
+                );
             }
-        } while ($after);
+        });
     }
 }

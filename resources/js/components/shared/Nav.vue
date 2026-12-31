@@ -303,20 +303,22 @@ onUnmounted(() => {
             <div class="container shared-nav-content mx-auto px-3 sm:px-4">
                 <div class="flex items-center justify-between h-16 sm:h-20 px-2 sm:px-4 lg:px-6">
                 
-                    <!-- Over the hero, a soft blurred light fades into the sky behind the logo so its colours stay legible -->
+                    <!-- Over the dark hero, a white logo (orange plane "t" kept) is used; the full-colour logo returns once the nav turns white -->
                     <router-link :to="{ name: 'Home' }" class="relative flex items-center shrink-0">
-                        <span
-                            v-if="isTransparent"
-                            aria-hidden="true"
-                            class="pointer-events-none absolute -inset-x-6 -inset-y-3 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.75)_0%,rgba(255,255,255,0.4)_45%,rgba(255,255,255,0)_72%)] blur-md"
-                        ></span>
                         <img 
-                            src="/public/assets/logo.png" 
+                            v-if="isTransparent"
+                            src="/public/assets/logo-light.png" 
                             alt="Logo" 
                             :class="[
-                                'relative h-8 sm:h-10 w-auto object-contain transition-transform duration-300 hover:scale-105 lg:h-11',
-                                isHomePage && isTransparent ? 'lg:h-12' : '',
+                                'relative h-8 sm:h-10 w-auto object-contain transition-transform duration-300 hover:scale-105 lg:h-11 drop-shadow-[0_2px_8px_rgba(2,6,23,0.45)]',
+                                isHomePage ? 'lg:h-12' : '',
                             ]" 
+                        />
+                        <img 
+                            v-else
+                            src="/public/assets/logo.png" 
+                            alt="Logo" 
+                            class="relative h-8 sm:h-10 w-auto object-contain transition-transform duration-300 hover:scale-105 lg:h-11" 
                         />
                     </router-link>
 

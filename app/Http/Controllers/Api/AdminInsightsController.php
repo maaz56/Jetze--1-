@@ -26,6 +26,19 @@ class AdminInsightsController extends Controller
         'deposits' => ['table' => 'deposit_data', 'permission' => 'manage-finance'],
         'booking_requests' => ['table' => 'booking_requests', 'permission' => 'manage-bookings'],
         'modify_requests' => ['table' => 'modify_requests', 'permission' => 'manage-bookings'],
+        // Customer details are opened by the login (user_id), not the customer row id.
+        'customers' => ['table' => 'customers', 'permission' => 'manage-customers', 'key' => 'user_id'],
+    ];
+
+    /**
+     * Sidebar menu item => the tables whose unopened rows it counts, and the
+     * permission that may see the number.
+     */
+    private const SIDEBAR_TABS = [
+        'bookings' => ['tables' => ['flight_bookings', 'hotel_bookings'], 'permission' => 'view-bookings'],
+        'requests' => ['tables' => ['booking_requests', 'modify_requests'], 'permission' => 'manage-bookings'],
+        'deposits' => ['tables' => ['deposit_data'], 'permission' => 'manage-finance'],
+        'customers' => ['tables' => ['customers'], 'permission' => 'manage-customers'],
     ];
 
     /** Bookings remain new until an administrator opens their details. */
@@ -63,9 +76,63 @@ class AdminInsightsController extends Controller
         );
 
         DB::table($config['table'])
-            ->where('id', $id)
+            ->where($config['key'] ?? 'id', $id)
             ->whereNull('admin_seen_at')
             ->update(['admin_seen_at' => now()]);
+    }
+
+    /**
+     * Sidebar numbers: rows nobody has opened that arrived after this admin last
+     * opened the menu item. The rows themselves stay "New" until opened.
+     */
+    public function unseenCounts(Request $request)
+    {
+        $user = $request->user();
+        $opened = DB::table('panel_views')
+            ->where('viewer', "user:{$user->id}")
+            ->where('record_id', 0)
+            ->pluck('seen_at', 'type');
+
+        $counts = [];
+        foreach (self::SIDEBAR_TABS as $tab => $config) {
+            $counts[$tab] = 0;
+
+            if (!$this->canSeeTab($user, $config['permission'])) {
+                continue;
+            }
+
+            foreach ($config['tables'] as $table) {
+                $query = DB::table($table)->whereNull('admin_seen_at');
+
+                if (!empty($opened[$tab])) {
+                    $query->where('created_at', '>', $opened[$tab]);
+                }
+
+                $counts[$tab] += $query->count();
+            }
+        }
+
+        return response()->json(['counts' => $counts]);
+    }
+
+    /** A sidebar menu item was opened: its number restarts from zero for this admin. */
+    public function markTab(Request $request)
+    {
+        $data = $request->validate([
+            'type' => ['required', 'string', 'in:' . implode(',', array_keys(self::SIDEBAR_TABS))],
+        ]);
+
+        DB::table('panel_views')->updateOrInsert(
+            ['viewer' => "user:{$request->user()->id}", 'type' => $data['type'], 'record_id' => 0],
+            ['seen_at' => now()]
+        );
+
+        return response()->noContent();
+    }
+
+    private function canSeeTab(?User $user, string $permission): bool
+    {
+        return $user && ($user->role === 'admin' || $user->can($permission));
     }
 
     public function overview(Request $request)

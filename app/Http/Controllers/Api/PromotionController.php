@@ -62,6 +62,7 @@ class PromotionController extends Controller
         $validated = $request->validate([
             'title' => 'required|string|max:255',
             'sale_channel' => 'required|string|max:100',
+            'customer_mode' => 'sometimes|in:ALL,B2C,B2B',
             'airline_id' => 'nullable|exists:airlines,id',
             'reservation_type' => 'required|in:ALL-SECTORS,INTERLINE,EX-PAKISTAN,SOTO,DOMESTIC,CODE-SHARE',
             'price_option' => 'required|in:markup,discount',
@@ -82,6 +83,7 @@ class PromotionController extends Controller
             ]);
         }
 
+        $validated['customer_mode'] = $validated['customer_mode'] ?? 'ALL';
         $validated['is_active'] = $validated['is_active'] ?? true;
         $validated['value_currency'] = 'AED';
 

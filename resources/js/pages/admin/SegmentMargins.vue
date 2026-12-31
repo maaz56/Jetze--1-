@@ -122,6 +122,7 @@ onMounted(() => {
                             <td class="px-6 py-4">
                                 <div class="flex flex-col gap-1">
                                     <span class="text-xs text-blue-600 font-bold uppercase">{{ margin.sale_channel }}</span>
+                                    <span v-if="margin.customer_mode && margin.customer_mode !== 'ALL'" class="w-fit rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800">{{ margin.customer_mode }} only</span>
                                     <div v-if="margin.airline_id" class="inline-flex items-center gap-1 px-2 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full text-[11px] font-medium">
                                         <img v-if="getAirlineTag(margin.airline_id, margin.airline).logo" :src="getAirlineTag(margin.airline_id, margin.airline).logo" class="w-3 h-3 object-contain" />
                                         {{ getAirlineTag(margin.airline_id, margin.airline).code }}

@@ -65,12 +65,22 @@ import { Badge } from "@/components/ui/badge";
 import { FETCH_CUSTOMERS, UPDATE_CUSTOMER_TYPE, RESEND_VERIFICATION_EMAIL } from "@/services/store/actions.type";
 import { useStore } from "vuex";
 import { useAuthStore } from "@/services/stores/auth";
+import apiService from "@/services/store/apiService";
 
 const userStore = useUserStore();
 const store = useStore();
 const route = useRoute();
 const router = useRouter();
 const authStore = useAuthStore();
+
+// A new customer stays tagged "New" until an admin opens or edits them.
+const isUnseenCustomer = (cust) => authStore.user?.role === "admin" && !cust?.admin_seen_at;
+
+function markCustomerSeen(cust) {
+  if (!isUnseenCustomer(cust)) return;
+  cust.admin_seen_at = new Date().toISOString();
+  apiService.markAdminSeen("customers", cust.user_id).catch(() => {});
+}
 
 const authUser = computed(() => authStore.user);
 const rawCustomers = computed(() => store.getters["customer/customers"]); // { data: [...], meta: {...} }
@@ -372,7 +382,7 @@ onMounted(() => {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                <TableRow v-for="(cust, index) in customers.data" :key="cust.id" class="border-b hover:bg-gray-100">
+                <TableRow v-for="(cust, index) in customers.data" :key="cust.id" class="border-b hover:bg-gray-100" :class="{ 'row-unseen': isUnseenCustomer(cust) }">
                   <TableCell class="px-4 py-2">
                     <span class="text-xs font-medium">
                       {{
@@ -496,6 +506,7 @@ onMounted(() => {
                   <TableCell class="px-4 py-2 space-x-2 whitespace-nowrap">
                     <!-- Show -->
                     <button @click="
+                      markCustomerSeen(cust);
                       $router.push({
                         name:
                           authUser.role === 'admin'
@@ -517,6 +528,7 @@ onMounted(() => {
                     <button
                       v-if="authUser.role === 'admin'"
                       @click="
+                        markCustomerSeen(cust);
                         $router.push({
                           name: 'UpdateCustomer',
                           query: { customer_id: cust.user_id },

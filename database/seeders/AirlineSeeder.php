@@ -3,67 +3,60 @@
 namespace Database\Seeders;
 
 use App\Models\Airline;
-use GuzzleHttp\Client;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
+/**
+ * Seeds airlines from database/data/airlines.json (exported from the live
+ * server). It makes no API calls. Logos are our own files in
+ * public/images/airlines; an airline without a file gets no logo.
+ * Existing margin settings on airline rows are never touched.
+ */
 class AirlineSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
-        $accessToken = env('DUFFEL_API_KEY');
-        $baseUrl = env('DUFFEL_BASE_URL');
+        $path = database_path('data/airlines.json');
+        $airlines = json_decode((string) file_get_contents($path), true);
 
-        $client = new Client();
+        if (!is_array($airlines)) {
+            throw new \RuntimeException("Could not read airlines from {$path}");
+        }
 
-        $after = null; // Initial value for pagination
-        $limit = 100; // Number of airlines to fetch per request
-
-        do {
-            $url = $baseUrl . '/air/airlines' . '?limit=' . $limit;
-            if ($after) {
-                $url .= '&after=' . $after;
-            }
-
-            $response = $client->get($url, [
-                'headers' => [
-                    'Accept-Encoding' => 'gzip',
-                    'Accept' => 'application/json',
-                    'Duffel-Version' => env('DUFFEL_API_VERSION'),
-                    'Authorization' => 'Bearer ' . $accessToken,
-                ],
-            ]);
-
-            $data = json_decode($response->getBody(), true);
-
-            if (isset($data['data']) && is_array($data['data'])) {
-                $airlines = $data['data'];
-
-                foreach ($airlines as $airline) {
-                    $airlineToSave = [
-                        'iata_code' => $airline['iata_code'],
-                        'name' => $airline['name'],
-                        'logo_url' => $airline['logo_symbol_url'],
-                        // Duffel can return condition URLs longer than this
-                        // legacy varchar column supports. These links are not
-                        // needed for airline lookup, so leave them unset.
-                        'carrier_condition_url' => null,
-                    ];
-
-                    // IATA codes are not globally unique in AT's carrier data.
-                    Airline::updateOrCreate([
-                        'iata_code' => $airlineToSave['iata_code'],
-                        'name' => $airlineToSave['name'],
-                    ], $airlineToSave);
+        DB::transaction(function () use ($airlines): void {
+            foreach ($airlines as $airline) {
+                if (empty($airline['name'])) {
+                    continue;
                 }
 
-                $after = $data['meta']['after'] ?? null; // Update pagination cursor
-            } else {
-                $after = null; // Stop loop if no more data or error occurred
+                // IATA codes are not globally unique in AT's carrier data, so match on code + name.
+                Airline::updateOrCreate(
+                    [
+                        'iata_code' => $airline['iata_code'] ?? null,
+                        'name' => $airline['name'],
+                    ],
+                    [
+                        'icao_code' => $airline['icao_code'] ?? null,
+                        'logo_url' => $this->localLogo($airline['iata_code'] ?? null, $airline['logo_url'] ?? null),
+                        'carrier_condition_url' => null,
+                    ],
+                );
             }
-        } while ($after);
+        });
+    }
+
+    /** Use our own logo file when it exists; never an external site's. */
+    private function localLogo(?string $iataCode, ?string $exported): ?string
+    {
+        $code = strtoupper(trim((string) $iataCode));
+
+        foreach (['png', 'svg'] as $extension) {
+            if ($code !== '' && is_file(public_path("images/airlines/{$code}.{$extension}"))) {
+                return "/images/airlines/{$code}.{$extension}";
+            }
+        }
+
+        // Keep a local path from the export; drop any external URL.
+        return $exported && str_starts_with($exported, '/images/airlines/') ? $exported : null;
     }
 }

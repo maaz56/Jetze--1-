@@ -646,6 +646,12 @@ export default {
     markAdminSeen(type, id) {
         return apiClient.post("/admin/mark-seen", { type, id });
     },
+    getAdminUnseenCounts() {
+        return apiClient.get("/admin/unseen-counts");
+    },
+    markSidebarTab(type) {
+        return apiClient.post("/admin/sidebar-tab", { type });
+    },
 
     // transactions
     getTransaction(params) {
