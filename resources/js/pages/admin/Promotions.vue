@@ -45,6 +45,12 @@ async function confirmDeletePromotion() {
 onMounted(() => {
     fetchPromotions();
 });
+
+function routeList(promo, end) {
+    const codes = [...(promo[`${end}_airports`] || []), ...(promo[`${end}_countries`] || [])];
+
+    return codes.length ? codes.join(", ") : "Any";
+}
 </script>
 
 
@@ -74,6 +80,7 @@ onMounted(() => {
                             <th class="px-6 py-4">Title</th>
                             <th class="px-6 py-4">Channel</th>
                             <th class="px-6 py-4">Airline</th>
+                            <th class="px-6 py-4">Route / Sector</th>
                             <th class="px-6 py-4">Type</th>
                             <th class="px-6 py-4">Commission</th>
                             <th class="px-6 py-4">Dates</th>
@@ -92,10 +99,6 @@ onMounted(() => {
                                 <span class="px-2.5 py-1 bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400 rounded-full text-xs font-medium">
                                     {{ promo.sale_channel }}
                                 </span>
-                                <span v-if="promo.customer_mode && promo.customer_mode !== 'ALL'"
-                                    class="ml-2 rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-800">
-                                    {{ promo.customer_mode }} only
-                                </span>
                             </td>
 
                             <td class="px-6 py-4">
@@ -104,6 +107,14 @@ onMounted(() => {
                                     <span>{{ promo.airline?.name }} ({{ promo.airline?.iata_code }})</span>
                                 </div>
                                 <div v-else class="text-gray-500 italic">All Airlines</div>
+                            </td>
+                            <td class="px-6 py-4 text-xs">
+                                <div v-if="!promo.promotion_type || promo.promotion_type === 'all'" class="text-gray-500 italic">All Sectors</div>
+                                <template v-else>
+                                    <div class="font-semibold capitalize">{{ promo.promotion_type }} wise</div>
+                                    <div>From: {{ routeList(promo, 'departure') }}</div>
+                                    <div>To: {{ routeList(promo, 'arrival') }}</div>
+                                </template>
                             </td>
                             <td class="px-6 py-4">
                                 {{ promo.reservation_type }}
@@ -127,7 +138,7 @@ onMounted(() => {
                             </td>
                         </tr>
                         <tr v-if="promotions.length === 0 && !isLoading">
-                            <td colspan="7" class="px-6 py-12 text-center text-gray-500">
+                            <td colspan="8" class="px-6 py-12 text-center text-gray-500">
                                 No promotions found. Click "Add Promotion" to create one.
                             </td>
                         </tr>

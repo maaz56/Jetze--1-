@@ -167,6 +167,9 @@ function describeLockedCommercialAdjustment(adjustment) {
     if (adjustment?.calculation_type === 'percentage') {
         return `${value}% of fare`;
     }
+    if (adjustment?.type === 'coupon') {
+        return `${formatAmountWithCurrency(value, 'AED')} off the fare`;
+    }
 
     const passengers = Number(adjustment?.passenger_count || 1);
     const segments = Number(adjustment?.segment_count || 1);
@@ -1385,7 +1388,7 @@ onMounted(async () => {
                             <div v-for="adjustment in lockedCommercialAdjustments"
                                 :key="`${adjustment.sequence}-${adjustment.type}-${adjustment.rule_id}-${adjustment.fare_reference}`">
                                 <span>
-                                    {{ adjustment.type === 'segment_margin' ? 'Segment Margin' : 'Promotion' }}
+                                    {{ adjustment.type === 'segment_margin' ? 'Segment Margin' : adjustment.type === 'coupon' ? 'Coupon' : 'Promotion' }}
                                     <template v-if="adjustment.title">— {{ adjustment.title }}</template>
                                     <small>{{ describeLockedCommercialAdjustment(adjustment) }}</small>
                                 </span>

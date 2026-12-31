@@ -34,16 +34,9 @@ const store = useStore();
 
 const isSaving = ref(false);
 
-const customerModeOptions = [
-    { value: "ALL", label: "All customers" },
-    { value: "B2C", label: "B2C only" },
-    { value: "B2B", label: "B2B only" },
-];
-
 const form = ref({
     title: "",
     sale_channel: "",
-    customer_mode: "ALL",
     airline_id: null,
     excluded_airline_ids: [],
     margin_type: "markup",
@@ -217,7 +210,7 @@ onMounted(() => {
                 <div class="bg-white dark:bg-gray-800 rounded-xl border p-6 shadow-sm space-y-6">
                     <div class="space-y-2">
                         <Label class="text-xs uppercase font-bold text-gray-500">Margin Title</Label>
-                        <Input v-model="form.title" placeholder="e.g. Summer Special B2B Markup" required class="h-10" />
+                        <Input v-model="form.title" placeholder="e.g. Summer Special Markup" required class="h-10" />
                     </div>
 
                     <div class="flex items-center gap-3 text-sm font-medium">
@@ -238,22 +231,6 @@ onMounted(() => {
                                     </SelectItem>
                                 </SelectContent>
                             </Select>
-                        </div>
-
-                        <div class="space-y-2">
-                            <Label class="text-xs uppercase font-bold text-gray-500">Applies To</Label>
-                            <div class="grid grid-cols-3 gap-1 rounded-lg bg-gray-100 p-1" role="radiogroup" aria-label="Applies to">
-                                <button v-for="opt in customerModeOptions" :key="opt.value" type="button" role="radio"
-                                    :aria-checked="form.customer_mode === opt.value"
-                                    @click="form.customer_mode = opt.value"
-                                    :class="['rounded-md px-2 py-2 text-sm font-medium transition',
-                                        form.customer_mode === opt.value ? 'bg-white text-primary shadow-sm' : 'text-gray-500 hover:text-gray-800']">
-                                    {{ opt.label }}
-                                </button>
-                            </div>
-                            <p class="text-xs text-gray-500">
-                                {{ form.customer_mode === 'ALL' ? 'Applies to every customer.' : 'Applies to ' + form.customer_mode + ' customers only.' }}
-                            </p>
                         </div>
 
                         <div class="space-y-2 lg:col-span-1">

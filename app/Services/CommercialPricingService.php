@@ -5,7 +5,7 @@ namespace App\Services;
 /** Build provider selling prices in AED while preserving source amounts for audit. */
 class CommercialPricingService
 {
-    private const FORMULA_VERSION = 'commercial-v3';
+    private const FORMULA_VERSION = 'commercial-v4';
 
     public function __construct(
         private readonly CurrencyConversionService $currencyConversionService,
@@ -70,18 +70,18 @@ class CommercialPricingService
                         continue;
                     }
 
-                    $promotion = $this->promotionService->commercialRuleForItinerary(
+                    $promotions = $this->applyPromotions(
                         $provider,
                         $itinerary,
-                        [$fareReference],
+                        [['flight' => $flight, 'fare' => $fare]],
+                        $costAed,
                     );
-                    $promotionResult = $this->applyAdjustment($costAed, $promotion);
                     $margin = $this->segmentMarginService->commercialRuleForItinerary(
                         $provider,
                         $itinerary,
                         [$fareReference],
                     );
-                    $marginResult = $this->applyAdjustment($promotionResult['amount_after'], $margin);
+                    $marginResult = $this->applyAdjustment($promotions['amount_after'], $margin);
 
                     $fare['selling_base_money'] = $this->currencyConversionService->makeMoney(
                         $marginResult['amount_after'],
@@ -93,8 +93,7 @@ class CommercialPricingService
                         $displayCurrency,
                     );
                     $fare['commercial_adjustments'] = $this->buildAdjustmentPayloads(
-                        $promotion,
-                        $promotionResult,
+                        $promotions['applied'],
                         $margin,
                         $marginResult,
                         [$fareReference],
@@ -255,18 +254,18 @@ class CommercialPricingService
                     $providerGrossAmount,
                     $providerCurrency,
                 );
-                $promotion = $this->promotionService->commercialRuleForItinerary(
+                $promotions = $this->applyPromotions(
                     $provider,
                     $itinerary,
-                    $fareReferences,
+                    $selectedFares,
+                    $costBaseMoney['amount'],
                 );
-                $promotionResult = $this->applyAdjustment($costBaseMoney['amount'], $promotion);
                 $margin = $this->segmentMarginService->commercialRuleForItinerary(
                     $provider,
                     $itinerary,
                     $fareReferences,
                 );
-                $marginResult = $this->applyAdjustment($promotionResult['amount_after'], $margin);
+                $marginResult = $this->applyAdjustment($promotions['amount_after'], $margin);
 
                 $combination['provider_booking_money'] = [
                     'amount' => $providerNetAmount,
@@ -288,8 +287,7 @@ class CommercialPricingService
                     $displayCurrency,
                 );
                 $combination['commercial_adjustments'] = $this->buildAdjustmentPayloads(
-                    $promotion,
-                    $promotionResult,
+                    $promotions['applied'],
                     $margin,
                     $marginResult,
                     $fareReferences,
@@ -334,22 +332,21 @@ class CommercialPricingService
             $flightReferences[] = (string) ($item['flight']['ref_id'] ?? '');
         }
 
-        $promotion = $this->promotionService->commercialRuleForItinerary(
+        $promotions = $this->applyPromotions(
             $flight['provider'] ?? [],
             $flight,
-            $fareReferences,
+            $selectedFares,
+            $costBaseMoney['amount'],
         );
-        $promotionResult = $this->applyAdjustment($costBaseMoney['amount'], $promotion);
         $margin = $this->segmentMarginService->commercialRuleForItinerary(
             $flight['provider'] ?? [],
             $flight,
             $fareReferences,
         );
-        $marginResult = $this->applyAdjustment($promotionResult['amount_after'], $margin);
+        $marginResult = $this->applyAdjustment($promotions['amount_after'], $margin);
         $sellingAed = $marginResult['amount_after'];
         $adjustments = $this->buildAdjustmentPayloads(
-            $promotion,
-            $promotionResult,
+            $promotions['applied'],
             $margin,
             $marginResult,
             $fareReferences,
@@ -364,6 +361,50 @@ class CommercialPricingService
             'selling_display_money' => $this->currencyConversionService->convertMoney($sellingAed, 'AED', $displayCurrency),
             'adjustments' => $adjustments,
         ];
+    }
+
+    /**
+     * Apply promotions leg by leg: each leg gets its own matching rule, on its
+     * share of the AED cost. A freshly repriced total is split in the ratio of
+     * the selected fares; the last leg takes the rounding remainder.
+     */
+    private function applyPromotions(array $provider, array $itinerary, array $selectedFares, string $costAed): array
+    {
+        $fareCosts = array_map(fn (array $item): string => $this->currencyConversionService->toBaseMoney(
+            data_get($item, 'fare.provider_booking_money.amount'),
+            data_get($item, 'fare.provider_booking_money.currency'),
+        )['amount'], $selectedFares);
+        $fareTotal = array_reduce($fareCosts, fn (string $sum, string $cost): string => bcadd($sum, $cost, 8), '0');
+
+        $unallocated = $costAed;
+        $running = $costAed;
+        $applied = [];
+
+        foreach ($selectedFares as $index => $item) {
+            $isLast = $index === array_key_last($selectedFares);
+            $legCost = $isLast || bccomp($fareTotal, '0', 8) <= 0
+                ? $unallocated
+                : bcdiv(bcmul($costAed, $fareCosts[$index], 12), $fareTotal, 2);
+            $unallocated = bcsub($unallocated, $legCost, 8);
+
+            $fareReference = (string) ($item['fare']['ref_id'] ?? '');
+            $rule = $this->promotionService->commercialRuleForItinerary($provider, $itinerary, [$fareReference]);
+            if (!$rule) {
+                continue;
+            }
+
+            $signedAmount = $this->applyAdjustment($legCost, $rule)['signed_amount'];
+            $amountAfter = bcadd($running, $signedAmount, 8);
+            $applied[] = [
+                'rule' => $rule,
+                'result' => ['amount_before' => $running, 'signed_amount' => $signedAmount, 'amount_after' => $amountAfter],
+                'fare_reference' => $fareReference,
+                'flight_reference' => (string) ($item['flight']['ref_id'] ?? ''),
+            ];
+            $running = $amountAfter;
+        }
+
+        return ['amount_after' => $running, 'applied' => $applied];
     }
 
     /** Apply one rule in AED and cap discounts so no intermediate total is negative. */
@@ -442,42 +483,51 @@ class CommercialPricingService
         return array_merge($rule, $audit);
     }
 
-    /** Build promotion then segment-margin audit rows for one complete selection. */
+    /** Build one audit row per promoted leg, then the segment margin for the whole selection. */
     private function buildAdjustmentPayloads(
-        ?array $promotion,
-        array $promotionResult,
+        array $promotions,
         ?array $margin,
         array $marginResult,
         array $fareReferences,
         array $flightReferences,
     ): array {
-        $fareReferences = array_values(array_unique(array_filter(
-            $fareReferences,
+        $rows = [];
+
+        foreach ($promotions as $index => $promotion) {
+            $rows[] = $this->withReferences(
+                $this->adjustmentPayload('promotion', $index + 1, $promotion['rule'], $promotion['result']),
+                [$promotion['fare_reference']],
+                [$promotion['flight_reference']],
+            );
+        }
+
+        if ($margin) {
+            $rows[] = $this->withReferences(
+                $this->adjustmentPayload('segment_margin', max(count($promotions), 1) + 1, $margin, $marginResult),
+                $fareReferences,
+                $flightReferences,
+            );
+        }
+
+        return $rows;
+    }
+
+    /** Record which fares and flights an adjustment row was calculated from. */
+    private function withReferences(array $adjustment, array $fareReferences, array $flightReferences): array
+    {
+        $clean = static fn (array $references): array => array_values(array_unique(array_filter(
+            $references,
             static fn ($reference): bool => is_string($reference) && $reference !== '',
         )));
-        $flightReferences = array_values(array_unique(array_filter(
-            $flightReferences,
-            static fn ($reference): bool => is_string($reference) && $reference !== '',
-        )));
+        $fareReferences = $clean($fareReferences);
+        $flightReferences = $clean($flightReferences);
 
-        return array_values(array_filter(array_map(
-            function (?array $adjustment) use ($fareReferences, $flightReferences): ?array {
-                if (!$adjustment) {
-                    return null;
-                }
+        $adjustment['fare_reference'] = implode('|', $fareReferences) ?: null;
+        $adjustment['flight_reference'] = implode('|', $flightReferences) ?: null;
+        $adjustment['snapshot']['fare_references'] = $fareReferences;
+        $adjustment['snapshot']['flight_references'] = $flightReferences;
 
-                $adjustment['fare_reference'] = implode('|', $fareReferences) ?: null;
-                $adjustment['flight_reference'] = implode('|', $flightReferences) ?: null;
-                $adjustment['snapshot']['fare_references'] = $fareReferences;
-                $adjustment['snapshot']['flight_references'] = $flightReferences;
-
-                return $adjustment;
-            },
-            [
-                $this->adjustmentPayload('promotion', 1, $promotion, $promotionResult),
-                $this->adjustmentPayload('segment_margin', 2, $margin, $marginResult),
-            ],
-        )));
+        return $adjustment;
     }
 
     /** Ensure provider cost plus every signed adjustment equals the locked selling total. */

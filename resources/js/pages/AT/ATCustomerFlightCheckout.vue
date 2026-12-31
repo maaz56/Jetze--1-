@@ -93,6 +93,7 @@ import { loadStripe } from "@stripe/stripe-js";
 import { toast } from "vue3-toastify";
 import Tesseract from "tesseract.js";
 import CountryDropdown from "@/components/common/CountryDropdown.vue";
+import CouponBox from "@/components/checkout/CouponBox.vue";
 import Calender from '@/components/common/CheckoutCalender.vue';
 import { isTravellerDobValid } from '@/lib/travellerDob';
 import { VueTelInput } from 'vue-tel-input';
@@ -1563,6 +1564,14 @@ async function fetchLockedPriceQuote() {
         isLockedPriceQuoteLoading.value = false;
     }
 }
+
+const appliedCoupon = computed(() => lockedPriceQuote.value?.coupon ?? null);
+const couponSavedText = computed(() => (
+    appliedCoupon.value ? formatConvertedMoney(appliedCoupon.value.display_money) : ""
+));
+const isCouponLocked = computed(() => (
+    !isLockedCheckoutTotalReady.value || isSubmitting.value || isAncillaryOptionsLoading.value
+));
 
 /** Format a converted money object, with legacy raw-price fallback. */
 function formatConvertedMoney(money, fallbackAmount = 0) {
@@ -3523,6 +3532,10 @@ watch(flight, () => {
                                                 </div>
                                             </div>
                                             <p v-if="!quoteTaxBreakdownAvailable" class="text-xs text-amber-700">Tax breakdown is unavailable because the provider's tax details do not reconcile. The quoted fare remains unchanged.</p>
+                                            <div v-if="appliedCoupon" class="flex items-center justify-between px-4 text-sm text-emerald-700">
+                                                <span>Coupon {{ appliedCoupon.code }}</span>
+                                                <span>-{{ couponSavedText }}</span>
+                                            </div>
                                             <div class="flex items-center justify-between rounded border border-gray-200 bg-gray-50 px-4 py-3">
                                                 <span class="text-sm font-semibold text-gray-800">Total Fare</span>
                                                 <span class="text-base font-bold text-primary">{{ fareBreakdownPriceDetails?.total_price?.currency && fareBreakdownPriceDetails?.total_price?.amount != null ? formatConvertedMoney(fareBreakdownPriceDetails.total_price) : 'Price unavailable' }}</span>
@@ -3638,6 +3651,10 @@ watch(flight, () => {
                                         <span class="text-xs text-gray-500">Discount</span>
                                         <span class="text-xs font-medium">-{{ formatConvertedMoney(fareBreakdownPriceDetails.discount) }}</span>
                                     </div>
+                                    <div v-if="appliedCoupon" class="flex justify-between items-center text-emerald-700">
+                                        <span class="text-xs">Coupon {{ appliedCoupon.code }}</span>
+                                        <span class="text-xs font-medium">-{{ couponSavedText }}</span>
+                                    </div>
                                     <div class="border-t border-gray-200 pt-2">
                                         <div class="flex justify-between items-center">
                                             <span class="text-sm font-medium text-gray-900">Subtotal</span>
@@ -3666,6 +3683,10 @@ watch(flight, () => {
                                                 </span>
                                             </div>
                                         </div>
+                                        <div v-if="appliedCoupon && !isHakimiCheckout" class="flex justify-between items-center text-emerald-700">
+                                            <span class="text-xs">Coupon {{ appliedCoupon.code }}</span>
+                                            <span class="text-xs font-medium">-{{ couponSavedText }}</span>
+                                        </div>
                                     </div>
                                 </div>
                                 <div class="flex justify-between mt-3 items-center bg-gray-50 p-3 rounded">
@@ -3689,6 +3710,10 @@ watch(flight, () => {
                                     </div>
                                     <div class="p-3">
                                         <div class="space-y-3">
+                                            <CouponBox v-if="lockedPriceQuote" :quote-id="String(route.query.quote_id)"
+                                                :coupon="appliedCoupon" :saved-text="couponSavedText"
+                                                :total-text="formatLockedCheckoutTotal()" :disabled="isCouponLocked"
+                                                @updated="lockedPriceQuote = $event" />
                                             <div class="flex items-start space-x-2">
                                                 <input id="terms" v-model="termsAccepted" type="checkbox"
                                                     class="mt-1 h-4 w-4 shrink-0 cursor-pointer rounded border-gray-300 text-primary focus:ring-primary" />
@@ -4260,6 +4285,9 @@ watch(flight, () => {
                                 </div>
                             </div>
                         </div>
+                        <CouponBox v-if="lockedPriceQuote" class="mt-3" :quote-id="String(route.query.quote_id)"
+                            :coupon="appliedCoupon" :saved-text="couponSavedText" :disabled="isCouponLocked"
+                            @updated="lockedPriceQuote = $event" />
                         <div class="flex justify-between mt-3 items-center bg-gray-50 p-3 rounded">
                             <span class="text-base sm:text-sm font-semibold text-gray-900">Add-ons Amount</span>
                             <span class="text-sm sm:text-lg font-bold text-primary">

@@ -59,7 +59,6 @@ class SegmentMarginController extends Controller
         $validated = $request->validate([
             'title' => 'required|string|max:255',
             'sale_channel' => 'required|string|max:100',
-            'customer_mode' => 'sometimes|in:ALL,B2C,B2B',
             'airline_id' => 'nullable|integer|exists:airlines,id',
             'excluded_airline_ids' => 'nullable|array',
             'excluded_airline_ids.*' => 'integer|distinct|exists:airlines,id',
@@ -82,7 +81,6 @@ class SegmentMarginController extends Controller
             'airline_id' => $airlineId,
             'airline_ids' => [],
             'disabled_airline_ids' => $excludedAirlineIds,
-            'customer_mode' => $validated['customer_mode'] ?? 'ALL',
             'is_active' => $validated['is_active'] ?? true,
             'value_currency' => 'AED',
         ]);

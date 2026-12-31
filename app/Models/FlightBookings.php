@@ -43,6 +43,12 @@ class FlightBookings extends Model
 
     protected static function booted(): void
     {
+        static::updated(function (FlightBookings $booking) {
+            if ($booking->wasChanged('status')) {
+                CouponRedemption::syncWithBooking($booking);
+            }
+        });
+
         // Keep passenger statuses in step with whole-booking status changes. Partial
         // statuses are set per passenger by BookingRequestService, and passengers
         // already voided or refunded keep their own status.

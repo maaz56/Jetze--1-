@@ -51,6 +51,30 @@ export const adminRoutes = [
             },
 
             {
+                path: "coupons",
+                name: "Coupons",
+                component: () => import("@/pages/admin/Coupons.vue"),
+                meta: { requiredRole: 'admin' },
+            },
+            {
+                path: "new-coupon",
+                name: "NewCoupon",
+                component: () => import("@/pages/admin/CouponForm.vue"),
+                meta: { requiredRole: 'admin' },
+            },
+            {
+                path: "update-coupon/:id",
+                name: "UpdateCoupon",
+                component: () => import("@/pages/admin/CouponForm.vue"),
+                meta: { requiredRole: 'admin' },
+            },
+            {
+                path: "generate-coupons",
+                name: "GenerateCoupons",
+                component: () => import("@/pages/admin/CouponForm.vue"),
+                meta: { requiredRole: 'admin' },
+            },
+            {
                 path: "new-promotion",
                 name: "NewPromotion",
                 component: () => import("@/pages/admin/NewPromotion.vue"),

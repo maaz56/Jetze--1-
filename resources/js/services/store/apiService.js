@@ -1116,6 +1116,31 @@ export default {
     getPromotionProviders() {
         return apiClient.get("/promotions/providers");
     },
+    getPromotionCountries() {
+        return apiClient.get("/promotions/countries");
+    },
+
+    getCoupons(params) {
+        return apiClient.get("/admin/coupons", { params });
+    },
+    getCoupon(id) {
+        return apiClient.get(`/admin/coupons/${id}`);
+    },
+    saveCoupon(params) {
+        return apiClient.post("/admin/coupons", params);
+    },
+    updateCoupon(id, params) {
+        return apiClient.put(`/admin/coupons/${id}`, params);
+    },
+    setCouponStatus(id, isActive) {
+        return apiClient.patch(`/admin/coupons/${id}/status`, { is_active: isActive });
+    },
+    deleteCoupon(id) {
+        return apiClient.delete(`/admin/coupons/${id}`);
+    },
+    generateCoupons(params) {
+        return apiClient.post("/admin/coupons/generate", params);
+    },
 
     getSegmentMargins(params) {
         return apiClient.get("/segment-margins", { params });

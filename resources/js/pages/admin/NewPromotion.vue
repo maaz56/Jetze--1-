@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/popover";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import PromotionTargetingFields from "@/components/admin/PromotionTargetingFields.vue";
 import {
     Select,
     SelectContent,
@@ -33,16 +34,9 @@ const store = useStore();
 
 const isSaving = ref(false);
 
-const customerModeOptions = [
-    { value: "ALL", label: "All customers" },
-    { value: "B2C", label: "B2C only" },
-    { value: "B2B", label: "B2B only" },
-];
-
 const form = ref({
     title: "",
     sale_channel: "",
-    customer_mode: "ALL",
     airline_id: null,
     reservation_type: "ALL-SECTORS",
     price_option: "markup",
@@ -53,6 +47,11 @@ const form = ref({
     travel_end_date: "",
     ticketing_start_date: "",
     ticketing_end_date: "",
+    promotion_type: "all",
+    departure_airports: [],
+    departure_countries: [],
+    arrival_airports: [],
+    arrival_countries: [],
 });
 
 const airlines = computed(() => store.getters["airline/airlines"] || []);
@@ -148,22 +147,6 @@ onMounted(() => {
                                     </SelectItem>
                                 </SelectContent>
                             </Select>
-                        </div>
-
-                        <div class="space-y-4">
-                            <Label class="text-base font-semibold">Applies To</Label>
-                            <div class="grid grid-cols-3 gap-1 rounded-lg bg-gray-100 p-1" role="radiogroup" aria-label="Applies to">
-                                <button v-for="opt in customerModeOptions" :key="opt.value" type="button" role="radio"
-                                    :aria-checked="form.customer_mode === opt.value"
-                                    @click="form.customer_mode = opt.value"
-                                    :class="['rounded-md px-2 py-2 text-sm font-medium transition',
-                                        form.customer_mode === opt.value ? 'bg-white text-primary shadow-sm' : 'text-gray-500 hover:text-gray-800']">
-                                    {{ opt.label }}
-                                </button>
-                            </div>
-                            <p class="text-sm text-gray-500">
-                                {{ form.customer_mode === 'ALL' ? 'Applies to every customer.' : 'Applies to ' + form.customer_mode + ' customers only.' }}
-                            </p>
                         </div>
 
                         <!-- Airline Search & Select -->
@@ -303,6 +286,8 @@ onMounted(() => {
                             </div>
                         </div>
                     </div>
+
+                    <PromotionTargetingFields v-model="form" />
 
                     <div class="flex justify-end gap-4 pt-8 border-t">
                         <Button type="button" variant="outline" @click="router.back()" class="h-12 px-8">Cancel</Button>

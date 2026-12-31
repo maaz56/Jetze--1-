@@ -165,6 +165,12 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::resource('users', UserController::class);
 });
 
+Route::prefix('admin')->middleware(['auth:sanctum', 'admin'])->group(function () {
+    Route::post('coupons/generate', [\App\Http\Controllers\Api\CouponController::class, 'generate']);
+    Route::apiResource('coupons', \App\Http\Controllers\Api\CouponController::class);
+    Route::patch('coupons/{coupon}/status', [\App\Http\Controllers\Api\CouponController::class, 'updateStatus']);
+});
+
 Route::middleware(['auth:sanctum', 'log.route'])->group(function () {
 
     Route::get('admin/insights', [\App\Http\Controllers\Api\AdminInsightsController::class, 'overview']);
@@ -214,6 +220,9 @@ Route::middleware(['auth:sanctum', 'log.route'])->group(function () {
     Route::get('flight-quotes/{quoteUuid}/ancillaries', [FlightController::class, 'showQuoteAncillaries'])->middleware('auth:sanctum');
     Route::put('flight-quotes/{quoteUuid}/ancillaries', [FlightController::class, 'updateQuoteAncillaries'])->middleware('auth:sanctum');
     Route::get('flight-quotes/{quoteUuid}', [FlightController::class, 'showPriceQuote'])->middleware('auth:sanctum');
+    // Throttled so codes cannot be guessed.
+    Route::post('flight-quotes/{quoteUuid}/coupon', [FlightController::class, 'applyQuoteCoupon'])->middleware(['auth:sanctum', 'throttle:10,1']);
+    Route::delete('flight-quotes/{quoteUuid}/coupon', [FlightController::class, 'removeQuoteCoupon'])->middleware('auth:sanctum');
     Route::get('flight/{id}/{supplier}/{isSooperFlight}', [FlightController::class, 'show']);
     Route::get('flight-quotation', [FlightController::class, 'sendQuotation']);
 
@@ -392,6 +401,7 @@ Route::middleware(['auth:sanctum', 'log.route'])->group(function () {
 
 // Route::get('/auth/google', [GoogleController::class, 'redirect']);
 Route::get('promotions/providers', [FlightController::class, 'fetchProviders']);
+Route::get('promotions/countries', [PromotionController::class, 'getCountries']);
 Route::resource('promotions', PromotionController::class);
 
 Route::get('airports', [AirportController::class, 'index']);

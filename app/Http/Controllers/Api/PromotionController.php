@@ -3,8 +3,11 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Airport;
 use App\Models\Promotion;
+use App\Support\RouteTargetingInput;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class PromotionController extends Controller
@@ -56,13 +59,26 @@ class PromotionController extends Controller
     }
 
 
+    /** Countries that have airports, for sector and region targeting. */
+    public function getCountries()
+    {
+        $countries = Airport::query()
+            ->select('iata_country_code', DB::raw('COUNT(id) as airport_count'))
+            ->whereNotNull('iata_country_code')
+            ->where('iata_country_code', '!=', '')
+            ->groupBy('iata_country_code')
+            ->orderBy('iata_country_code')
+            ->get();
+
+        return response()->json(['success' => true, 'data' => $countries]);
+    }
+
     /** Validate rule conditions and force all flat commercial values into AED. */
     private function validatedPromotion(Request $request): array
     {
-        $validated = $request->validate([
+        $validated = $request->validate(RouteTargetingInput::rules() + [
             'title' => 'required|string|max:255',
             'sale_channel' => 'required|string|max:100',
-            'customer_mode' => 'sometimes|in:ALL,B2C,B2B',
             'airline_id' => 'nullable|exists:airlines,id',
             'reservation_type' => 'required|in:ALL-SECTORS,INTERLINE,EX-PAKISTAN,SOTO,DOMESTIC,CODE-SHARE',
             'price_option' => 'required|in:markup,discount',
@@ -83,10 +99,9 @@ class PromotionController extends Controller
             ]);
         }
 
-        $validated['customer_mode'] = $validated['customer_mode'] ?? 'ALL';
         $validated['is_active'] = $validated['is_active'] ?? true;
         $validated['value_currency'] = 'AED';
 
-        return $validated;
+        return RouteTargetingInput::normalize($validated);
     }
 }

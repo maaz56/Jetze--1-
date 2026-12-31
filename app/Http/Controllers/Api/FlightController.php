@@ -7,6 +7,7 @@ use App\Models\Currency;
 use App\Services\AtApiService;
 use App\Services\AncillaryPricingService;
 use App\Services\CommercialPricingService;
+use App\Services\CouponService;
 use App\Services\FareBreakdownPricingService;
 use App\Services\FlightAggregationService;
 use App\Services\HakimiApiService;
@@ -46,6 +47,7 @@ class FlightController extends Controller
         HakimiApiService $hakimiApiService,
         CommercialPricingService $commercialPricingService,
         FareBreakdownPricingService $fareBreakdownPricingService,
+        private readonly CouponService $couponService,
     )
     {
         $this->flightAggregator = $flightAggregationService;
@@ -877,6 +879,30 @@ class FlightController extends Controller
         ]);
     }
 
+    /** Apply a coupon code to the shopper's own active quote. */
+    public function applyQuoteCoupon(Request $request, string $quoteUuid)
+    {
+        $validated = $request->validate(['code' => ['required', 'string', 'max:40']]);
+        $quote = $this->priceQuoteService->findActive($quoteUuid, $request->user());
+        $quote = $this->couponService->apply($quote, $validated['code']);
+
+        return response()->json([
+            'message' => 'Coupon applied successfully',
+            'quote' => $this->quoteResponse($quote),
+        ]);
+    }
+
+    public function removeQuoteCoupon(Request $request, string $quoteUuid)
+    {
+        $quote = $this->priceQuoteService->findActive($quoteUuid, $request->user());
+        $quote = $this->couponService->remove($quote);
+
+        return response()->json([
+            'message' => 'Coupon removed successfully',
+            'quote' => $this->quoteResponse($quote),
+        ]);
+    }
+
     // Helper functions
 
     /**
@@ -1189,6 +1215,7 @@ class FlightController extends Controller
                 ])
                 ->values(),
             'provider_pricing' => $quote->provider_pricing_data,
+            'coupon' => $this->couponService->summary($quote),
             'fare_breakdown' => $quote->fare_breakdown_data,
             'expires_at' => $quote->expires_at->toIso8601String(),
             'server_now' => now()->toIso8601String(),

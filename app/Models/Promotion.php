@@ -11,12 +11,22 @@ class Promotion extends Model
 
     protected $guarded = [];
 
+    protected $attributes = [
+        'promotion_type' => 'all',
+        'departure_type' => 'all',
+        'arrival_type' => 'all',
+    ];
+
     protected function casts(): array
     {
         return [
             'is_active' => 'boolean',
             'priority' => 'integer',
             'commission_value' => 'decimal:2',
+            'departure_airports' => 'array',
+            'departure_countries' => 'array',
+            'arrival_airports' => 'array',
+            'arrival_countries' => 'array',
             'travel_start_date' => 'date:Y-m-d',
             'travel_end_date' => 'date:Y-m-d',
             'ticketing_start_date' => 'date:Y-m-d',

@@ -248,6 +248,7 @@ import {
   Settings,
   Shield,
   TagIcon,
+  TicketPercent,
   TrendingUp,
   Truck,
   UserPlus,
@@ -342,6 +343,12 @@ const menuSections = [
         to: { name: "Promotions" },
         icon: TagIcon,
         permission: ["airlines_view"],
+      },
+      {
+        name: "Coupons",
+        to: { name: "Coupons" },
+        icon: TicketPercent,
+        adminOnly: true,
       },
       {
         name: "Segment Margins",
@@ -499,6 +506,7 @@ function isItemActive(item) {
     TopUpRequest: ["TopUpRequest", "DepositDetails"],
     Staff: ["Staff", "NewStaff", "UpdateStaff"],
     Promotions: ["Promotions", "NewPromotion", "UpdatePromotion"],
+    Coupons: ["Coupons", "NewCoupon", "UpdateCoupon", "GenerateCoupons"],
     SegmentMargins: ["SegmentMargins", "NewSegmentMargin", "UpdateSegmentMargin"],
     HotelMargins: ["HotelMargins", "NewHotelMargin", "EditHotelMargin"],
     Customers: ["Customers", "CustomerDetails", "UpdateCustomer"],
@@ -593,7 +601,9 @@ const filteredMenuSections = computed(() => {
   return menuSections
     .map((section, sectionIndex) => {
       const authorizedItems = section.items.filter(
-        (item) => !item.permission || authStore.hasPermission(item.permission)
+        (item) =>
+          (!item.adminOnly || authStore.user?.role === "admin") &&
+          (!item.permission || authStore.hasPermission(item.permission))
       );
 
       if (!query) {

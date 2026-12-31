@@ -27,6 +27,7 @@ use App\Services\BookingPricingService;
 use App\Services\Booking\BookingRequestService;
 use App\Services\BookingVoidSettlementService;
 use App\Services\PriceQuoteService;
+use App\Services\CouponService;
 use App\Services\ProviderBookingEventService;
 use App\Transformers\AtAncillaryTransformer;
 
@@ -62,6 +63,7 @@ class BookingController extends Controller
     protected $providerBookingEventService;
     protected $atPreBookingSsrLimitService;
     protected $hakimiApiService;
+    protected $couponService;
 
     public function __construct(
         PriceQuoteService $priceQuoteService,
@@ -72,7 +74,9 @@ class BookingController extends Controller
         ProviderBookingEventService $providerBookingEventService,
         AtPreBookingSsrLimitService $atPreBookingSsrLimitService,
         HakimiApiService $hakimiApiService,
+        CouponService $couponService,
     ) {
+        $this->couponService = $couponService;
         // $this->safepayService = $safepayService;
         $this->priceQuoteService = $priceQuoteService;
         $this->agentWalletBalanceService = $agentWalletBalanceService;
@@ -354,12 +358,38 @@ class BookingController extends Controller
 
         $this->ensureMainContactCountry($request);
 
+        if (!$request->filled('quote_id')) {
+            return $this->bookQuote($request);
+        }
+
+        return $this->couponService->withQuoteLock(
+            $request->string('quote_id')->toString(),
+            fn () => $this->bookQuote($request),
+        );
+    }
+
+    /** Hold the coupon use for this booking and give it back if none is created. */
+    private function bookQuote(Request $request)
+    {
         $priceQuote = $this->loadBookingQuote($request);
 
         if (strtolower((string) $request->input('flight_provider')) === 'hakimi') {
             $this->validateHakimiBookingRequest($request);
         }
 
+        // Held before the provider books, so the last use cannot be taken twice.
+        $couponRedemption = $this->couponService->reserveForBooking($priceQuote);
+
+        try {
+            return $this->createBooking($request, $priceQuote, $couponRedemption);
+        } finally {
+            $this->couponService->releaseIfUnbooked($couponRedemption);
+        }
+    }
+
+    /** Book with the provider and store the booking, its price snapshot and travellers. */
+    private function createBooking(Request $request, $priceQuote, $couponRedemption)
+    {
         $pnrResponse = null;
         $airlinePnr = null;
         $transactionId = null;
@@ -665,6 +695,8 @@ class BookingController extends Controller
                 ? 'pending_payment'
                 : ($request->booking_status ?? 'booked'),
         ]);
+
+        $this->couponService->attachToBooking($couponRedemption, $flightBooking);
 
         if ($priceQuote) {
             $this->bookingPricingService->createSnapshot($flightBooking, $priceQuote);

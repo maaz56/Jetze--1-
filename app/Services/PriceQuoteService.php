@@ -19,6 +19,7 @@ class PriceQuoteService
         private readonly CurrencyConversionService $currencyConversionService,
         private readonly CommercialPricingService $commercialPricingService,
         private readonly FareBreakdownPricingService $fareBreakdownPricingService,
+        private readonly CouponService $couponService,
     )
     {
     }
@@ -211,9 +212,13 @@ class PriceQuoteService
                 'fare_breakdown_data' => $fareBreakdownData,
             ]);
 
+            $coupon = $this->couponService->appliedCoupon($lockedQuote);
             $lockedQuote->adjustments()->delete();
             foreach ($commercial['adjustments'] as $adjustment) {
                 $this->persistAdjustment($lockedQuote, $adjustment);
+            }
+            if ($coupon) {
+                $this->couponService->writeDiscount($lockedQuote, $coupon, $commercial['selling_base_money']['amount']);
             }
 
             return $lockedQuote->refresh()->load('adjustments');
