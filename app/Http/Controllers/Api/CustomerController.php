@@ -152,6 +152,21 @@ class CustomerController extends Controller
             $settings->tabby_fixed_charge = $request->input('tabby_fixed_charge') ?? 0; // blank input means no charge
         }
 
+        if ($request->has('tamara_percentage_charge') || $request->has('tamara_fixed_charge')) {
+            abort_unless($request->user()?->role === 'admin', 403, 'Only admins can change Tamara charges.');
+            $request->validate([
+                'tamara_percentage_charge' => ['nullable', 'numeric', 'min:0', 'max:100'],
+                'tamara_fixed_charge' => ['nullable', 'numeric', 'min:0', 'max:1000000'],
+            ]);
+        }
+
+        if ($request->has('tamara_percentage_charge')) {
+            $settings->tamara_percentage_charge = $request->input('tamara_percentage_charge') ?? 0; // blank input means no charge
+        }
+        if ($request->has('tamara_fixed_charge')) {
+            $settings->tamara_fixed_charge = $request->input('tamara_fixed_charge') ?? 0; // blank input means no charge
+        }
+
         if ($request->has('is_card_allowed')) {
             $settings->is_card_allowed = $request->boolean('is_card_allowed');
         }

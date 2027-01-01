@@ -320,6 +320,12 @@ export default {
     getTabbyPaymentStatus(paymentAttempt) {
         return apiClient.get(`/payments/tabby/${paymentAttempt}/status`);
     },
+    createTamaraCheckout(bookingId) {
+        return apiClient.post("/payments/tamara/checkout", { booking_id: bookingId });
+    },
+    getTamaraPaymentStatus(paymentAttempt) {
+        return apiClient.get(`/payments/tamara/${paymentAttempt}/status`);
+    },
     checkPaymentStatus(params) {
         return apiClient.get("/check-payment-status", {
             params: params,

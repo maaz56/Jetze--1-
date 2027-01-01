@@ -16,6 +16,11 @@ return new class extends Migration
             $table->string('status')->default('booked')->after('total_amount');
         });
 
+        // Join-update backfill is MySQL-only; a fresh sqlite test database has no rows.
+        if (DB::getDriverName() === 'sqlite') {
+            return;
+        }
+
         DB::table('flight_passengers')
             ->join('flight_bookings', 'flight_bookings.id', '=', 'flight_passengers.booking_id')
             ->update([

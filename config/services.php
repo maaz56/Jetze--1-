@@ -105,4 +105,33 @@ return [
         ],
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Tamara (Pay in 3 / instalments)
+    |--------------------------------------------------------------------------
+    |
+    | The API token and notification token must only ever be used by Laravel.
+    | The notification token verifies the JWT Tamara sends with every webhook.
+    | The public key is only for frontend widgets. Tamara settles in the
+    | configured currency (AED or SAR), so other booking currencies are converted.
+    |
+    */
+    'tamara' => [
+        'api_token' => trim((string) env('TAMARA_API_TOKEN')),
+        'notification_token' => trim((string) env('TAMARA_NOTIFICATION_TOKEN')),
+        'public_key' => trim((string) env('TAMARA_PUBLIC_KEY')),
+        'base_url' => rtrim(env('TAMARA_API_BASE_URL', 'https://api-sandbox.tamara.co'), '/'),
+        'currency' => strtoupper(env('TAMARA_CURRENCY', 'AED')),
+        // Tamara is only offered when the customer's mobile has one of these
+        // country calling codes (KSA, UAE, Bahrain, Kuwait, Oman).
+        'allowed_phone_codes' => array_values(array_filter(array_map('trim', explode(',', env('TAMARA_ALLOWED_PHONE_CODES', '971,966,973,965,968'))))),
+        'timeout' => (int) env('TAMARA_TIMEOUT_SECONDS', 15),
+        'webhook_url' => env('TAMARA_WEBHOOK_URL', rtrim(env('APP_URL', ''), '/').'/api/webhooks/tamara'),
+        'redirects' => [
+            'success' => env('TAMARA_SUCCESS_URL', rtrim(env('APP_URL', ''), '/').'/payment/tamara/success'),
+            'failure' => env('TAMARA_FAILURE_URL', rtrim(env('APP_URL', ''), '/').'/payment/tamara/failure'),
+            'cancelled' => env('TAMARA_CANCELLED_URL', rtrim(env('APP_URL', ''), '/').'/payment/tamara/cancelled'),
+        ],
+    ],
+
 ];

@@ -12,6 +12,8 @@ class HotelPaymentAttempt extends Model
 
     public const PROVIDER_TABBY = 'tabby';
 
+    public const PROVIDER_TAMARA = 'tamara';
+
     public const STATUS_INITIATING = 'initiating';
 
     public const STATUS_CREATED = 'created';

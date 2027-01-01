@@ -2720,8 +2720,8 @@ watch(flight, () => {
 
 
                         <!-- Contact Information Card -->
-                        <div class="order-2 bg-white shadow-sm border border-gray-200 rounded-xl overflow-hidden">
-                            <div class="bg-gray-50 border-b border-gray-200 p-3">
+                        <div class="order-2 bg-white shadow-sm border border-gray-200 rounded-xl">
+                            <div class="bg-gray-50 border-b border-gray-200 p-3 rounded-t-xl">
                                 <h2 class="text-base font-medium text-gray-900">Contact Information</h2>
                                 <p class="text-xs text-gray-500 mt-1">We'll use this information to send you booking
                                     confirmations</p>
@@ -4753,10 +4753,30 @@ label {
 
 .phone-input :deep(.vti__dropdown-list) {
     z-index: 60;
+    width: min(22rem, calc(100vw - 3rem));
+    max-height: 16rem;
     border: 1px solid #e5e7eb;
     border-radius: 0.375rem;
     background: #ffffff;
     box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12);
+}
+
+.phone-input :deep(.vti__search_box) {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    border: 0;
+    border-bottom: 1px solid #e5e7eb;
+    background: #ffffff;
+    font-size: 0.875rem;
+}
+
+.phone-input :deep(.vti__search_box:focus) {
+    outline: none;
 }
 
 .phone-input :deep(.vti__dropdown-item) {

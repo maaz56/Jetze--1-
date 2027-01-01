@@ -42,7 +42,7 @@ class CancelBookingJob implements ShouldQueue
 
         $nomodAttempt = PaymentAttempt::query()
             ->where('booking_id', $booking->id)
-            ->whereIn('provider', [PaymentAttempt::PROVIDER_NOMOD, PaymentAttempt::PROVIDER_TABBY])
+            ->whereIn('provider', [PaymentAttempt::PROVIDER_NOMOD, PaymentAttempt::PROVIDER_TABBY, PaymentAttempt::PROVIDER_TAMARA])
             ->latest('id')
             ->first();
 

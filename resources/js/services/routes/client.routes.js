@@ -206,6 +206,15 @@ export const clientRoutes = [
                     gateway: "tabby",
                 },
             },
+            {
+                path: "payment/tamara/:outcome(success|failure|cancelled)",
+                name: "TamaraPaymentReturn",
+                component: () => import("@/pages/payment/NomodReturn.vue"),
+                meta: {
+                    requiresAuth: true,
+                    gateway: "tamara",
+                },
+            },
             // Blog pages are rendered by Laravel Blade.
             // {
             //     path: "/blog",

@@ -35,6 +35,8 @@ use App\Http\Controllers\Api\NomodCheckoutController;
 use App\Http\Controllers\Api\NomodWebhookController;
 use App\Http\Controllers\Api\TabbyCheckoutController;
 use App\Http\Controllers\Api\TabbyWebhookController;
+use App\Http\Controllers\Api\TamaraCheckoutController;
+use App\Http\Controllers\Api\TamaraWebhookController;
 use App\Http\Controllers\Api\OfflineBookingController;
 use App\Http\Controllers\Api\PaymentController;
 use App\Http\Controllers\Api\PromoImageController;
@@ -159,6 +161,15 @@ Route::middleware(['auth:sanctum', 'throttle:30,1'])
     ->get('payments/tabby/{paymentAttempt}/status', [TabbyCheckoutController::class, 'show'])
     ->whereUuid('paymentAttempt');
 Route::post('webhooks/tabby', [TabbyWebhookController::class, 'handle'])
+    ->middleware('throttle:120,1');
+
+// Tamara: the status endpoint also authorises and captures through the Tamara API.
+Route::middleware(['auth:sanctum', 'throttle:10,1'])
+    ->post('payments/tamara/checkout', [TamaraCheckoutController::class, 'store']);
+Route::middleware(['auth:sanctum', 'throttle:30,1'])
+    ->get('payments/tamara/{paymentAttempt}/status', [TamaraCheckoutController::class, 'show'])
+    ->whereUuid('paymentAttempt');
+Route::post('webhooks/tamara', [TamaraWebhookController::class, 'handle'])
     ->middleware('throttle:120,1');
 
 Route::middleware(['auth:sanctum'])->group(function () {

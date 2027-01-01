@@ -8,7 +8,8 @@ abstract class TestCase extends BaseTestCase
 {
     protected function setUp(): void
     {
-        $connection = config('database.default');
+        // Read the env directly: the application is not booted yet, so config() is unavailable.
+        $connection = env('DB_CONNECTION', 'mysql');
 
         if ($connection !== 'sqlite') {
             throw new \RuntimeException(

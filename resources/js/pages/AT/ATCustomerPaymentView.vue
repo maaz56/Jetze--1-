@@ -38,7 +38,7 @@
             <div class="grid grid-cols-1 lg:grid-cols-[190px_minmax(0,1fr)]">
               <!-- Payment methods are intentionally visual only until their payment flows are enabled. -->
               <aside class="border-b border-slate-200 bg-slate-50/80 lg:border-b-0 lg:border-r">
-                <div :class="['grid lg:block', isTabbyAvailable ? 'grid-cols-4' : 'grid-cols-3']">
+                <div :class="['grid lg:block', paymentTabsGridClass]">
                     <button type="button" @click="activePaymentTab = 'wallet'" :class="[
                       'flex min-w-0 flex-col items-center justify-center gap-1.5 border-r border-slate-200 px-2 py-3 text-center text-xs font-semibold transition-colors lg:w-full lg:flex-row lg:justify-start lg:gap-3 lg:border-r-0 lg:px-4 lg:py-4 lg:text-left lg:text-sm',
                       activePaymentTab === 'wallet' ? 'border-b-2 border-b-primary bg-white text-primary lg:border-b lg:border-l-4' : 'text-slate-600 hover:bg-white'
@@ -68,12 +68,22 @@
                     </button>
                     <button v-if="isTabbyAvailable" type="button" v-on:click="activePaymentTab = 'tabby'" :class="[
                       'flex min-w-0 flex-col items-center justify-center gap-1.5 px-2 py-3 text-center text-xs font-semibold transition-colors lg:w-full lg:flex-row lg:justify-start lg:gap-3 lg:px-4 lg:py-4 lg:text-left lg:text-sm',
+                      isTamaraAvailable ? 'border-r border-slate-200 lg:border-r-0' : '',
                       activePaymentTab === 'tabby' ? 'border-b-2 border-b-primary bg-white text-primary lg:border-b lg:border-l-4' : 'text-slate-600 hover:bg-white'
                     ]" :aria-current="activePaymentTab === 'tabby' ? 'page' : undefined">
                       <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-primary/20 bg-primary/10 text-xs font-black text-primary lg:h-8 lg:w-8 lg:rounded">
                         t
                       </span>
                       <span>Tabby</span>
+                    </button>
+                    <button v-if="isTamaraAvailable" type="button" v-on:click="activePaymentTab = 'tamara'" :class="[
+                      'flex min-w-0 flex-col items-center justify-center gap-1.5 px-2 py-3 text-center text-xs font-semibold transition-colors lg:w-full lg:flex-row lg:justify-start lg:gap-3 lg:px-4 lg:py-4 lg:text-left lg:text-sm',
+                      activePaymentTab === 'tamara' ? 'border-b-2 border-b-primary bg-white text-primary lg:border-b lg:border-l-4' : 'text-slate-600 hover:bg-white'
+                    ]" :aria-current="activePaymentTab === 'tamara' ? 'page' : undefined">
+                      <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-primary/20 bg-primary/10 text-xs font-black text-primary lg:h-8 lg:w-8 lg:rounded">
+                        T
+                      </span>
+                      <span>Tamara</span>
                     </button>
                   <!-- <button type="button" @click="activePaymentTab = 'credit-card'" :class="[
                     'flex w-full min-w-[155px] items-center gap-3 border-r px-4 py-4 text-left text-sm font-medium transition-colors lg:border-b lg:border-r-0',
@@ -178,7 +188,7 @@
                       <button type="button" class="mt-4 rounded bg-slate-100 px-4 py-2 text-sm font-medium text-slate-700">View options</button>
                     </div>
                     <ul class="space-y-3 text-sm text-slate-700">
-                      <li class="flex items-center gap-3"><span class="text-primary">✦</span>Charged in AED by Tabby</li>
+                      <li class="flex items-center gap-3"><span class="text-primary">✦</span>Charged in AED by {{ activePaymentTab === 'tabby' ? 'Tabby' : 'Tamara' }}</li>
                       <li class="flex items-center gap-3"><span class="text-primary">▣</span>Use any card</li>
                       <li class="flex items-center gap-3"><span class="text-primary">♧</span>Buyer protection</li>
                     </ul>
@@ -188,10 +198,15 @@
                     <div>
                       <p class="text-sm text-slate-500">Total payable amount</p>
                       <p class="mt-1 text-2xl font-bold text-slate-950">{{ formatSummaryTotal() }}</p>
-                      <p v-if="activePaymentTab === 'tabby'" class="mt-1 text-xs text-slate-500">Converted to AED at checkout.</p>
+                      <p class="mt-1 text-xs text-slate-500">Converted to AED at checkout.</p>
                     </div>
                     <TabbyCheckoutButton
                       v-if="activePaymentTab === 'tabby' && booking_id"
+                      :booking-id="booking_id"
+                      :disabled="isBookingExpired"
+                    />
+                    <TamaraCheckoutButton
+                      v-else-if="activePaymentTab === 'tamara' && booking_id"
                       :booking-id="booking_id"
                       :disabled="isBookingExpired"
                     />
@@ -639,7 +654,7 @@
                     </div>
                   </details>
                   <div v-if="isCardPaymentTab && paymentMoney" class="flex p-2 justify-between items-center">
-                    <span class="text-xs sm:text-sm text-gray-600">{{ activePaymentTab === 'tabby' ? 'Tabby' : 'Card' }} Processing Fee ({{ activeCharge.percentage }}%)</span>
+                    <span class="text-xs sm:text-sm text-gray-600">{{ activePaymentTab === 'tabby' ? 'Tabby' : activePaymentTab === 'tamara' ? 'Tamara' : 'Card' }} Processing Fee ({{ activeCharge.percentage }}%)</span>
                     <span class="text-xs sm:text-sm font-medium">{{ formatCardFeeAmount() }}</span>
                   </div>
                   <div class="flex justify-between items-center bg-gray-50 p-2 rounded">
@@ -811,7 +826,9 @@ import ATFlowLoader from "@/components/common/ATFlowLoader.vue";
 import CheckoutLoadingOverlay from "@/components/common/CheckoutLoadingOverlay.vue";
 import NomodCheckoutButton from "@/components/payment/NomodCheckoutButton.vue";
 import TabbyCheckoutButton from "@/components/payment/TabbyCheckoutButton.vue";
+import TamaraCheckoutButton from "@/components/payment/TamaraCheckoutButton.vue";
 import { isTabbyEligiblePhone } from "@/lib/tabbyEligibility";
+import { isTamaraEligiblePhone } from "@/lib/tamaraEligibility";
 import { loadStripe } from "@stripe/stripe-js";
 import axios from "axios";
 import apiService from "@/services/store/apiService";
@@ -923,6 +940,20 @@ watch(isTabbyAvailable, (available) => {
   if (!available && activePaymentTab.value === 'tabby') activePaymentTab.value = 'wallet';
 });
 
+/** Tamara is offered for KSA, UAE, Bahrain, Kuwait and Oman mobile numbers. */
+const isTamaraAvailable = computed(() => isTamaraEligiblePhone(bookingContact.value.phone));
+
+watch(isTamaraAvailable, (available) => {
+  if (!available && activePaymentTab.value === 'tamara') activePaymentTab.value = 'wallet';
+});
+
+/** Tailwind needs complete class names, so map the visible tab count to one. */
+const paymentTabsGridClass = computed(() => {
+  const visibleTabs = 3 + (isTabbyAvailable.value ? 1 : 0) + (isTamaraAvailable.value ? 1 : 0);
+
+  return { 3: 'grid-cols-3', 4: 'grid-cols-4', 5: 'grid-cols-5' }[visibleTabs];
+});
+
 /**
  * Read the permanent amount created from the checkout quote for this booking.
  */
@@ -942,12 +973,18 @@ const paymentMoney = computed(() => {
   };
 });
 
-/** Admin-configured Nomod/Tabby charges, used only to preview the total. */
+/** Admin-configured Nomod/Tabby/Tamara charges, used only to preview the total. */
 const nomodCharge = ref({ percentage: 2.5, fixed: 0 });
 const tabbyCharge = ref({ percentage: 0, fixed: 0 });
+const tamaraCharge = ref({ percentage: 0, fixed: 0 });
 
-const isCardPaymentTab = computed(() => ['debit-card', 'credit-card', 'tabby'].includes(activePaymentTab.value));
-const activeCharge = computed(() => (activePaymentTab.value === 'tabby' ? tabbyCharge.value : nomodCharge.value));
+const isCardPaymentTab = computed(() => ['debit-card', 'credit-card', 'tabby', 'tamara'].includes(activePaymentTab.value));
+const activeCharge = computed(() => {
+  if (activePaymentTab.value === 'tabby') return tabbyCharge.value;
+  if (activePaymentTab.value === 'tamara') return tamaraCharge.value;
+
+  return nomodCharge.value;
+});
 
 /** Mirror the backend checkoutMoney(); the backend stays the source of truth. */
 const cardFeeAmount = computed(() => {
@@ -974,6 +1011,13 @@ async function fetchNomodCharge() {
     tabbyCharge.value = {
       percentage: Number.isFinite(tabbyPercentage) ? tabbyPercentage : 0,
       fixed: Number.isFinite(tabbyFixed) ? tabbyFixed : 0,
+    };
+
+    const tamaraPercentage = Number(settings?.tamara_percentage_charge);
+    const tamaraFixed = Number(settings?.tamara_fixed_charge);
+    tamaraCharge.value = {
+      percentage: Number.isFinite(tamaraPercentage) ? tamaraPercentage : 0,
+      fixed: Number.isFinite(tamaraFixed) ? tamaraFixed : 0,
     };
   } catch (error) {
     console.error('Failed to load card charge settings:', error);

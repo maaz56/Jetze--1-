@@ -8,7 +8,8 @@ const route = useRoute();
 const router = useRouter();
 const paymentAttempt = computed(() => String(route.query.payment_attempt || ""));
 const isHotelPayment = computed(() => String(route.query.payment_type || "") === "hotel");
-const isTabby = computed(() => route.meta.gateway === "tabby");
+const gateway = computed(() => String(route.meta.gateway || "nomod"));
+const gatewayLabel = computed(() => ({ tabby: "Tabby", tamara: "Tamara" }[gateway.value] || "Nomod"));
 const outcome = computed(() => String(route.params.outcome || "success"));
 const payment = ref(null);
 const error = ref("");
@@ -45,7 +46,7 @@ const progressMessage = computed(() => {
             : "Your payment is verified. Please wait while we confirm your booking and issue the ticket.";
     }
 
-    return `Please wait while we securely verify your payment with ${isTabby.value ? "Tabby" : "Nomod"}.`;
+    return `Please wait while we securely verify your payment with ${gatewayLabel.value}.`;
 });
 
 const stateHeading = computed(() => {
@@ -76,6 +77,28 @@ const stateMessage = computed(() => {
     return "No successful payment has been confirmed. You can return to the booking and try again.";
 });
 
+/** Pick the status endpoint for the gateway that sent the customer back. */
+const fetchPaymentStatus = () => {
+    const attempt = paymentAttempt.value;
+
+    if (gateway.value === "tabby") {
+        return isHotelPayment.value
+            ? apiService.getHotelTabbyPaymentStatus(attempt)
+            : apiService.getTabbyPaymentStatus(attempt);
+    }
+
+    // Tamara is only enabled for flights; a hotel return link is not valid for it.
+    if (gateway.value === "tamara") {
+        return isHotelPayment.value
+            ? Promise.reject(new Error("Tamara is not available for hotel payments."))
+            : apiService.getTamaraPaymentStatus(attempt);
+    }
+
+    return isHotelPayment.value
+        ? apiService.getHotelNomodPaymentStatus(attempt)
+        : apiService.getNomodPaymentStatus(attempt);
+};
+
 const loadStatus = async () => {
     if (!paymentAttempt.value) {
         error.value = "This payment return link is missing its payment reference.";
@@ -84,13 +107,7 @@ const loadStatus = async () => {
     }
 
     try {
-        const response = isTabby.value
-            ? (isHotelPayment.value
-                ? await apiService.getHotelTabbyPaymentStatus(paymentAttempt.value)
-                : await apiService.getTabbyPaymentStatus(paymentAttempt.value))
-            : (isHotelPayment.value
-                ? await apiService.getHotelNomodPaymentStatus(paymentAttempt.value)
-                : await apiService.getNomodPaymentStatus(paymentAttempt.value));
+        const response = await fetchPaymentStatus();
         payment.value = response.data;
         error.value = "";
 
